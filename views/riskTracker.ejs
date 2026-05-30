@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatriCare — Health Risk Tracker</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="dash.css" />
+    <style>
+      /* ── Page wrapper ── */
+      .tracker-page {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 0 0 60px;
+      }
+
+      .tracker-header {
+        margin-bottom: 28px;
+      }
+      .tracker-header h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 26px;
+        line-height: 1.2;
+        margin-bottom: 6px;
+      }
+      .tracker-header h1 em {
+        font-style: italic;
+        color: var(--rose-deep);
+      }
+      .tracker-header p {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      /* ── Form card ── */
+      .tracker-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+
+      .form-section {
+        padding: 22px 24px 4px;
+      }
+      .form-section + .form-section {
+        border-top: 1px solid var(--border);
+      }
+
+      .form-section-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--rose-deep);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .form-section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .fields-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .field label {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .field label span {
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 10px;
+      }
+      .field input {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1.5px solid var(--border);
+        background: var(--cream);
+        font-family: "DM Sans", sans-serif;
+        font-size: 14px;
+        color: var(--text);
+        outline: none;
+        width: 100%;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        -moz-appearance: textfield;
+      }
+      .field input::-webkit-outer-spin-button,
+      .field input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+      }
+      .field input::placeholder {
+        color: #c0b0a8;
+        font-size: 13px;
+      }
+      .field input:focus {
+        border-color: var(--rose);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(232, 160, 168, 0.18);
+      }
+      .field .hint {
+        font-size: 10px;
+        color: var(--muted);
+        opacity: 0.75;
+      }
+
+      /* ── Submit ── */
+      .form-footer {
+        padding: 20px 24px 24px;
+        border-top: 1px solid var(--border);
+      }
+      .submit-btn {
+        width: 100%;
+        background: linear-gradient(135deg, var(--rose-deep), #a85060);
+        color: #fff;
+        border: none;
+        border-radius: 50px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        padding: 14px 24px;
+        cursor: pointer;
+        letter-spacing: 0.02em;
+        box-shadow: 0 6px 18px rgba(196, 112, 122, 0.3);
+        transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      }
+      .submit-btn:hover {
+        opacity: 0.91;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba(196, 112, 122, 0.38);
+      }
+      .submit-btn:active {
+        transform: translateY(0);
+      }
+      .submit-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* ── Result card ── */
+      #resultCard {
+        margin-top: 20px;
+        border-radius: 20px;
+        padding: 24px;
+        display: none;
+        border: 1.5px solid transparent;
+      }
+      #resultCard.no-risk {
+        background: linear-gradient(135deg, #eaf8f1, #f3fcf6);
+        border-color: rgba(123, 166, 138, 0.35);
+        display: block;
+      }
+      #resultCard.high-risk {
+        background: linear-gradient(135deg, #faeef0, #fef5f5);
+        border-color: rgba(196, 112, 122, 0.35);
+        display: block;
+      }
+      .result-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+      .result-icon-circle {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+      .no-risk .result-icon-circle {
+        background: rgba(123, 166, 138, 0.18);
+      }
+      .high-risk .result-icon-circle {
+        background: rgba(196, 112, 122, 0.15);
+      }
+      .result-title {
+        font-family: "Playfair Display", serif;
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 3px;
+      }
+      .no-risk .result-title {
+        color: #3d7a52;
+      }
+      .high-risk .result-title {
+        color: var(--rose-deep);
+      }
+      .result-sub {
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+
+      /* probability bars */
+      .prob-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .prob-item label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+        display: block;
+      }
+      .bar-track {
+        background: rgba(44, 32, 24, 0.07);
+        border-radius: 100px;
+        height: 7px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        border-radius: 100px;
+        transition: width 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      .bar-fill.safe {
+        background: var(--sage);
+      }
+      .bar-fill.danger {
+        background: var(--rose-deep);
+      }
+      .bar-val {
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 5px;
+      }
+      .bar-val.safe {
+        color: #3d7a52;
+      }
+      .bar-val.danger {
+        color: var(--rose-deep);
+      }
+
+      /* disclaimer */
+      .disclaimer {
+        margin-top: 20px;
+        padding: 13px 16px;
+        background: var(--sand);
+        border-radius: 12px;
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      @media (max-width: 600px) {
+        .fields-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .prob-row {
+          grid-template-columns: 1fr;
+        }
+        .form-section {
+          padding: 18px 16px 4px;
+        }
+        .form-footer {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <%- include("includes/topbar.ejs") %> <%- include("includes/sidebar.ejs") %>
+
+    <main class="main-content">
+      <div class="tracker-page">
+        <!-- Back link + heading -->
+        <div class="greeting">
+          <a
+            href="/home"
+            style="
+              font-size: 12px;
+              color: var(--muted);
+              text-decoration: none;
+              display: inline-flex;
+              align-items: center;
+              gap: 5px;
+              margin-bottom: 10px;
+            "
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              width="13"
+              height="13"
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            Back to Dashboard
+          </a>
+          <h1>Track Your <em>Health</em></h1>
+          <p>
+            Enter your clinical values below. Our model will assess your
+            maternal risk level instantly.
+          </p>
+        </div>
+
+        <div class="tracker-card">
+          <!-- SECTION 1 — Demographics -->
+          <div class="form-section">
+            <div class="form-section-label">Patient Demographics</div>
+            <div class="fields-grid">
+              <div class="field">
+                <label>Age <span>(years)</span></label>
+                <input
+                  type="number"
+                  id="Age"
+                  placeholder="e.g. 28"
+                  min="10"
+                  max="65"
+                />
+              </div>
+              <div class="field">
+                <label>G <span>Gravida</span></label>
+                <input type="number" id="G" placeholder="e.g. 2" min="0" />
+              </div>
+              <div class="field">
+                <label>P <span>Para</span></label>
+                <input type="number" id="P" placeholder="e.g. 1" min="0" />
+              </div>
+              <div class="field">
+                <label>L <span>Living</span></label>
+                <input type="number" id="L" placeholder="e.g. 1" min="0" />
+              </div>
+              <div class="field">
+                <label>A <span>Abortion</span></label>
+                <input type="number" id="A" placeholder="e.g. 0" min="0" />
+              </div>
+              <div class="field">
+                <label>D <span>Death</span></label>
+                <input type="number" id="D" placeholder="e.g. 0" min="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 2 — Vital Signs -->
+          <div class="form-section">
+            <div class="form-section-label">Vital Signs</div>
+            <div class="fields-grid">
+              <div class="field">
+                <label>Systolic BP <span>(mmHg)</span></label>
+                <input type="number" id="SystolicBP" placeholder="e.g. 120" />
+              </div>
+              <div class="field">
+                <label>Diastolic BP <span>(mmHg)</span></label>
+                <input type="number" id="DiastolicBP" placeholder="e.g. 80" />
+              </div>
+              <div class="field">
+                <label>Body Temp <span>(°F)</span></label>
+                <input
+                  type="number"
+                  id="BodyTemp"
+                  placeholder="e.g. 98.6"
+                  step="0.1"
+                />
+              </div>
+              <div class="field">
+                <label>Heart Rate <span>(bpm)</span></label>
+                <input type="number" id="HeartRate" placeholder="e.g. 75" />
+              </div>
+              <div class="field">
+                <label>RR <span>(breaths/min)</span></label>
+                <input type="number" id="RR" placeholder="e.g. 16" />
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 3 — Lab Values -->
+          <div class="form-section">
+            <div class="form-section-label">Lab Values</div>
+            <div class="fields-grid">
+              <div class="field">
+                <label>RBS <span>(mg/dL)</span></label>
+                <input type="number" id="RBS" placeholder="e.g. 100" />
+                <span class="hint">Random Blood Sugar</span>
+              </div>
+              <div class="field">
+                <label>HB <span>(g/dL)</span></label>
+                <input type="number" id="HB" placeholder="e.g. 12" step="0.1" />
+                <span class="hint">Hemoglobin</span>
+              </div>
+              <div class="field">
+                <label>HBA1C <span>(%)</span></label>
+                <input
+                  type="number"
+                  id="HBA1C"
+                  placeholder="e.g. 5.5"
+                  step="0.1"
+                />
+                <span class="hint">Glycated Hemoglobin</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer: submit -->
+          <div class="form-footer">
+            <button class="submit-btn" id="submitBtn" onclick="runPrediction()">
+              Run Risk Assessment
+            </button>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div id="resultCard">
+          <div class="result-row">
+            <div class="result-icon-circle" id="resultIcon"></div>
+            <div>
+              <div class="result-title" id="resultTitle"></div>
+              <div class="result-sub" id="resultSub">
+                Model confidence breakdown
+              </div>
+            </div>
+          </div>
+          <div class="prob-row">
+            <div class="prob-item">
+              <label>No Risk</label>
+              <div class="bar-track">
+                <div class="bar-fill safe" id="barSafe" style="width: 0%"></div>
+              </div>
+              <div class="bar-val safe" id="valSafe"></div>
+            </div>
+            <div class="prob-item">
+              <label>High Risk</label>
+              <div class="bar-track">
+                <div
+                  class="bar-fill danger"
+                  id="barDanger"
+                  style="width: 0%"
+                ></div>
+              </div>
+              <div class="bar-val danger" id="valDanger"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          ⚕️ <strong>Medical Disclaimer:</strong> This tool is for research and
+          educational purposes only. Predictions are generated by a machine
+          learning model and should not replace professional clinical judgment
+          or diagnosis. Always consult your doctor.
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const FIELDS = [
+        "Age",
+        "G",
+        "P",
+        "L",
+        "A",
+        "D",
+        "SystolicBP",
+        "DiastolicBP",
+        "BodyTemp",
+        "HeartRate",
+        "RR",
+        "RBS",
+        "HB",
+        "HBA1C",
+      ];
+
+      async function runPrediction() {
+        const btn = document.getElementById("submitBtn");
+        const resultCard = document.getElementById("resultCard");
+
+        // Validate
+        for (const f of FIELDS) {
+          const v = document.getElementById(f).value;
+          if (v === "" || v === null) {
+            document.getElementById(f).focus();
+            document.getElementById(f).style.borderColor = "var(--rose-deep)";
+            document.getElementById(f).style.boxShadow =
+              "0 0 0 3px rgba(196,112,122,0.2)";
+            setTimeout(() => {
+              document.getElementById(f).style.borderColor = "";
+              document.getElementById(f).style.boxShadow = "";
+            }, 2000);
+            return;
+          }
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Analysing…";
+        resultCard.style.display = "";
+        resultCard.className = "";
+
+        const data = {};
+        FIELDS.forEach(
+          (f) => (data[f] = parseFloat(document.getElementById(f).value))
+        );
+
+        try {
+          const res = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          const json = await res.json();
+          if (json.error) throw new Error(json.error);
+
+          const isRisk = json.prediction === 1;
+          resultCard.className = isRisk ? "high-risk" : "no-risk";
+          resultCard.style.display = "block";
+          document.getElementById("resultIcon").textContent = isRisk
+            ? "⚠️"
+            : "✅";
+          document.getElementById("resultTitle").textContent = json.label;
+          document.getElementById("valSafe").textContent =
+            json.probability.no_risk + "%";
+          document.getElementById("valDanger").textContent =
+            json.probability.high_risk + "%";
+
+          setTimeout(() => {
+            document.getElementById("barSafe").style.width =
+              json.probability.no_risk + "%";
+            document.getElementById("barDanger").style.width =
+              json.probability.high_risk + "%";
+          }, 60);
+
+          // scroll the main-content container so result is visible
+          setTimeout(() => {
+            const main = document.querySelector(".main-content") || window;
+            const card = document.getElementById("resultCard");
+            if (main === window) {
+              card.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else {
+              const cardTop = card.getBoundingClientRect().top;
+              const mainTop = main.getBoundingClientRect().top;
+              main.scrollBy({ top: cardTop - mainTop - 20, behavior: "smooth" });
+            }
+          }, 80);
+        } catch (err) {
+          resultCard.className = "high-risk";
+          resultCard.style.display = "block";
+          document.getElementById("resultIcon").textContent = "✕";
+          document.getElementById("resultTitle").textContent = "Error";
+          document.getElementById("resultSub").textContent = err.message;
+        }
+
+        btn.disabled = false;
+        btn.textContent = "Run Risk Assessment";
+      }
+    </script>
+    <script src="dash.js"></script>
+  </body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatriCare — Login</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="auth-page">
+      <!-- ===== LEFT PANEL ===== -->
+      <div class="auth-panel">
+        <div class="panel-brand">
+          <div class="panel-brand-dot">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"
+              />
+            </svg>
+          </div>
+          <span class="panel-brand-name">MatriCare</span>
+        </div>
+
+        <div class="panel-headline">
+          <h2>Your maternal <em>care</em> companion</h2>
+          <p>
+            Track your pregnancy, connect with ASHA workers, and get AI-powered
+            health insights — all in one place.
+          </p>
+        </div>
+
+        <ul class="panel-features">
+          <li>
+            <div class="feat-pip rose">🩺</div>
+            AI-powered complication detection
+          </li>
+          <li>
+            <div class="feat-pip sage">🧘</div>
+            Trimester-safe yoga &amp; exercises
+          </li>
+          <li>
+            <div class="feat-pip sand">📍</div>
+            Locate nearby ASHA centres
+          </li>
+        </ul>
+
+        <div class="panel-card">
+          <div class="pc-label">Priya's Dashboard</div>
+          <div class="pc-name">Week 24 · 2nd Trimester</div>
+          <div class="pc-badge">✓ All Vitals Normal</div>
+          <div class="pc-stat-row">
+            <div class="pc-stat">
+              <div class="n">120/80</div>
+              <div class="l">BP</div>
+            </div>
+            <div class="pc-stat">
+              <div class="n">72</div>
+              <div class="l">Heart Rate</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== FORM SIDE ===== -->
+      <div class="auth-form-side">
+        <div class="auth-card">
+          <div class="auth-heading">
+            <h1>Welcome <em>back</em></h1>
+            <p>Sign in to continue your maternal care journey.</p>
+          </div>
+          <div class="auth-divider"></div>
+
+          <div class="auth-tabs" role="tablist">
+            <div class="tab active" role="tab" onclick="showTab('password')">
+              Password
+            </div>
+            <div class="tab" role="tab" onclick="showTab('otp')">OTP</div>
+          </div>
+
+          <!-- PASSWORD -->
+          <div id="passwordLogin">
+            <div class="input-group">
+              <label for="pw-mobile">Mobile Number</label>
+              <div class="input-wrap">
+                <span class="input-icon"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="5" y="2" width="14" height="20" rx="2" />
+                    <line x1="12" y1="18" x2="12.01" y2="18" /></svg
+                ></span>
+                <input
+                  id="pw-mobile"
+                  type="tel"
+                  placeholder="Enter your mobile number"
+                  autocomplete="tel"
+                />
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="pw-pass">Password</label>
+              <div class="input-wrap">
+                <span class="input-icon"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                ></span>
+                <input
+                  id="pw-pass"
+                  type="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                />
+                <button
+                  class="toggle-eye"
+                  type="button"
+                  onclick="togglePw('pw-pass',this)"
+                  aria-label="Show password"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <a href="#" class="forgot">Forgot password?</a>
+            <button class="btn-primary" onclick="handleLogin()">
+              Sign In →
+            </button>
+          </div>
+
+          <!-- OTP -->
+          <div id="otpLogin" class="hidden">
+            <div class="input-group">
+              <label for="otp-mobile">Mobile Number</label>
+              <div class="input-wrap">
+                <span class="input-icon"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="5" y="2" width="14" height="20" rx="2" />
+                    <line x1="12" y1="18" x2="12.01" y2="18" /></svg
+                ></span>
+                <input
+                  id="otp-mobile"
+                  type="tel"
+                  placeholder="Enter your mobile number"
+                  autocomplete="tel"
+                />
+              </div>
+            </div>
+            <div class="otp-row">
+              <div class="input-group">
+                <label for="otp-code">One-Time Password</label>
+                <div class="input-wrap">
+                  <span class="input-icon"
+                    ><svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" /></svg
+                  ></span>
+                  <input
+                    id="otp-code"
+                    type="text"
+                    placeholder="6-digit code"
+                    maxlength="6"
+                    inputmode="numeric"
+                  />
+                </div>
+              </div>
+              <button class="btn-otp" type="button" onclick="sendOtp(this)">
+                Send OTP
+              </button>
+            </div>
+            <button class="btn-primary" onclick="handleLogin()">
+              Verify &amp; Sign In →
+            </button>
+          </div>
+
+          <div class="auth-switch">
+            New to MatriCare?
+            <a href="http://localhost:8080/signup">Create account</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="auth.js"></script>
+  </body>
+</html>

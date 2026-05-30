@@ -1,0 +1,958 @@
+/* ========================= */
+/* nutrition.css — MatriCare */
+/* ========================= */
+
+:root {
+  --pink: #c96f6f;
+  --rose: #d88c8c;
+  --blush: #f0dcdc;
+  --cream: #f6f1ec;
+  --beige: #e8ded5;
+  --white: #ffffff;
+  --green: #7faf9a;
+  --sage: #ddeae4;
+  --dark-green: #4a8870;
+  --text: #2c2c2c;
+  --muted: #7a7a7a;
+  --alert: #b85c5c;
+  --r: 16px;
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+  --shadow-pink: 0 8px 32px rgba(201, 111, 111, 0.18);
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--cream);
+  color: var(--text);
+  font-family: "Nunito", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ===== SIDEBAR-AWARE LAYOUT ===== */
+.main-content {
+  margin-left: 258px !important;
+  margin-top: 64px !important;
+  padding: 28px 28px 100px;
+  transition: margin-left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.main-content.expanded {
+  margin-left: 0 !important;
+}
+
+@media (max-width: 860px) {
+  .main-content {
+    margin-left: 0 !important;
+    margin-top: 64px !important;
+  }
+}
+/* ===== PAGE IDENTITY BANNER ===== */
+.page-identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: linear-gradient(
+    120deg,
+    var(--pink) 0%,
+    var(--rose) 55%,
+    #e8a8a8 100%
+  );
+  border-radius: 22px;
+  padding: 28px 32px;
+  margin-bottom: 36px;
+  position: relative;
+  overflow: hidden;
+  flex-wrap: wrap;
+}
+
+.page-identity::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      ellipse at 10% 90%,
+      rgba(255, 255, 255, 0.18) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 90% 10%,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 50%
+    );
+  pointer-events: none;
+}
+
+.page-identity::after {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  top: -80px;
+  right: -60px;
+  pointer-events: none;
+}
+
+.pid-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.pid-icon-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pid-icon {
+  font-size: 2rem;
+  position: relative;
+  z-index: 1;
+  display: block;
+  animation: floatIcon 3s ease-in-out infinite;
+}
+
+.pid-icon-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  animation: pulseRing 2.5s ease-in-out infinite;
+}
+
+@keyframes floatIcon {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes pulseRing {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.15;
+  }
+}
+
+.pid-text {
+  position: relative;
+  z-index: 1;
+}
+
+.pid-eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 4px;
+}
+
+.pid-title {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+
+.pid-title em {
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+  text-underline-offset: 4px;
+}
+
+.pid-desc {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.6);
+  max-width: 380px;
+}
+
+.pid-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.pid-pill {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50px;
+  padding: 6px 16px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.pid-pill:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+/* ===== TRIMESTER SECTION ===== */
+.trim-section {
+  margin-bottom: 0;
+}
+.trim-intro {
+  margin-bottom: 28px;
+}
+
+.trim-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--pink);
+  margin-bottom: 6px;
+}
+
+.trim-heading {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.trim-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.trim-card {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  border-radius: 20px;
+  padding: 36px 26px 28px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  transition: transform 0.3s, box-shadow 0.3s;
+  min-height: 200px;
+  font-family: "Nunito", sans-serif;
+}
+.trim-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-pink);
+}
+.trim-card.active {
+  box-shadow: 0 0 0 3px var(--pink), var(--shadow-pink);
+}
+
+.trim-card-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  transition: opacity 0.3s;
+  z-index: 0;
+}
+.trim-card:hover .trim-card-bg {
+  opacity: 0.14;
+}
+.bg1 {
+  background: radial-gradient(circle at 80% 20%, #c96f6f 0%, transparent 70%);
+}
+.bg2 {
+  background: radial-gradient(circle at 80% 20%, #7faf9a 0%, transparent 70%);
+}
+.bg3 {
+  background: radial-gradient(circle at 80% 20%, #d88c8c 0%, transparent 70%);
+}
+
+.trim-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.trim-week {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.trim-num {
+  font-family: "Playfair Display", serif;
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  margin-top: 8px;
+}
+.trim-num sup {
+  font-size: 1.2rem;
+  font-family: "Nunito", sans-serif;
+  font-weight: 600;
+  vertical-align: super;
+  color: var(--pink);
+}
+.trim-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: -4px;
+}
+.trim-tag {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 10px;
+  background: var(--cream);
+  border-radius: 20px;
+  padding: 3px 10px;
+  display: inline-block;
+}
+.trim-arrow {
+  margin-top: auto;
+  font-size: 1.2rem;
+  color: var(--pink);
+  transition: transform 0.2s;
+}
+.trim-card:hover .trim-arrow {
+  transform: translateX(5px);
+}
+
+/* ===== DETAIL SECTION ===== */
+.detail-section {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1), margin 0.4s;
+  margin-top: 0;
+}
+.detail-section.open {
+  max-height: 2000px;
+  margin-top: 28px;
+}
+
+.detail-panel {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+  animation: fadeUp 0.4s ease both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.back-btn {
+  background: none;
+  border: 1.5px solid var(--beige);
+  border-radius: 30px;
+  padding: 7px 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  margin-bottom: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.2s;
+  font-family: "Nunito", sans-serif;
+}
+.back-btn:hover {
+  background: var(--cream);
+  color: var(--text);
+  border-color: var(--rose);
+}
+
+.panel-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+  border-bottom: 2px solid var(--beige);
+  flex-wrap: wrap;
+}
+.ptab {
+  background: none;
+  border: none;
+  padding: 10px 18px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s;
+  font-family: "Nunito", sans-serif;
+  border-radius: 8px 8px 0 0;
+}
+.ptab:hover {
+  color: var(--pink);
+  background: var(--blush);
+}
+.ptab.active {
+  color: var(--pink);
+  border-bottom-color: var(--pink);
+  background: none;
+}
+
+.ptab-content {
+  display: none;
+  animation: fadeUp 0.35s ease both;
+}
+.ptab-content.active {
+  display: block;
+}
+
+.panel-focus {
+  background: linear-gradient(120deg, var(--blush), #fff);
+  border-radius: var(--r);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  font-size: 0.88rem;
+  color: var(--text);
+  border-left: 4px solid var(--pink);
+}
+
+.eat-grid,
+.avoid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.eat-card {
+  background: var(--cream);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.eat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+.eat-card-icon {
+  font-size: 1.6rem;
+}
+.eat-card-cat {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--dark-green);
+}
+.eat-card h4 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.eat-card ul {
+  list-style: none;
+  margin-top: 4px;
+}
+.eat-card li {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 2px 0;
+  border-bottom: 1px dashed var(--beige);
+}
+.eat-card li:last-child {
+  border: none;
+}
+
+.avoid-card {
+  background: #fff5f5;
+  border-radius: var(--r);
+  padding: 16px 18px;
+  border-left: 3px solid #e8a0a0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.2s;
+}
+.avoid-card:hover {
+  transform: translateY(-3px);
+}
+.avoid-card-icon {
+  font-size: 1.6rem;
+}
+.avoid-card-cat {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--alert);
+}
+.avoid-card h4 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.avoid-card p {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.meal-plan-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.meal-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--cream);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  transition: background 0.2s, transform 0.2s;
+}
+.meal-row:hover {
+  background: var(--blush);
+  transform: translateX(4px);
+}
+.meal-row-time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pink);
+  min-width: 68px;
+  text-align: right;
+}
+.meal-row-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rose);
+  flex-shrink: 0;
+}
+.meal-row-text {
+  flex: 1;
+}
+.meal-row-food {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.meal-row-why {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* ===== FLOATING CRAVING BUTTON ===== */
+.craving-fab {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--white);
+  color: var(--pink);
+  border: 2px solid var(--blush);
+  border-radius: 50px;
+  padding: 13px 22px;
+  font-family: "Nunito", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(201, 111, 111, 0.2);
+  transition: all 0.25s;
+}
+.craving-fab:hover {
+  background: var(--pink);
+  color: #fff;
+  border-color: var(--pink);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(201, 111, 111, 0.35);
+}
+.craving-fab span:first-child {
+  font-size: 1.15rem;
+}
+
+/* ===== OVERLAY ===== */
+.craving-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(44, 28, 28, 0.3);
+  backdrop-filter: blur(3px);
+  z-index: 400;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.craving-overlay.show {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ===== SLIDE-UP DRAWER ===== */
+.craving-drawer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 500;
+  background: var(--white);
+  border-radius: 24px 24px 0 0;
+  padding: 8px 28px 40px;
+  box-shadow: 0 -6px 40px rgba(0, 0, 0, 0.1);
+  transform: translateY(100%);
+  transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.craving-drawer.open {
+  transform: translateY(0);
+}
+
+.drawer-handle {
+  width: 40px;
+  height: 4px;
+  background: var(--beige);
+  border-radius: 4px;
+  margin: 10px auto 20px;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.drawer-title {
+  font-family: "Playfair Display", serif;
+  font-size: 1.4rem;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.drawer-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.drawer-close {
+  background: var(--cream);
+  border: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drawer-close:hover {
+  background: var(--blush);
+  color: var(--pink);
+}
+
+/* Chips inside drawer */
+.craving-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.chip {
+  background: var(--cream);
+  border: 1.5px solid var(--beige);
+  border-radius: 50px;
+  padding: 9px 18px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: "Nunito", sans-serif;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.chip:hover {
+  border-color: var(--rose);
+  color: var(--pink);
+  background: var(--blush);
+}
+.chip.selected {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(201, 111, 111, 0.3);
+}
+
+/* Craving result inside drawer */
+.craving-result {
+  display: none;
+  animation: fadeUp 0.35s ease both;
+}
+.craving-result.show {
+  display: block;
+}
+
+.craving-result-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.cr-section h4 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.cr-section.good h4 {
+  color: var(--dark-green);
+}
+.cr-section.caution h4 {
+  color: var(--alert);
+}
+
+.cr-reason {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: italic;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--cream);
+  border-radius: 10px;
+}
+
+.cr-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cr-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+}
+.cr-item.good {
+  background: var(--sage);
+}
+.cr-item.bad {
+  background: #fde8e8;
+}
+.cr-item-emoji {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.cr-item-text strong {
+  display: block;
+  font-weight: 600;
+  color: var(--text);
+}
+.cr-item-text span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .main-content {
+    padding: 32px 18px 100px;
+    margin-left: 0;
+  }
+  .page-identity {
+    padding: 24px;
+    gap: 16px;
+  }
+  .pid-title {
+    font-size: 1.6rem;
+  }
+  .trim-cards {
+    gap: 12px;
+  }
+  .trim-card {
+    padding: 28px 18px 22px;
+    min-height: 180px;
+  }
+  .trim-num {
+    font-size: 2.4rem;
+  }
+  .eat-grid,
+  .avoid-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .page-identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .pid-pills {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .trim-cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .trim-card {
+    min-height: auto;
+    padding: 20px;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .trim-card-bg {
+    display: none;
+  }
+  .trim-week {
+    order: -1;
+    width: 100%;
+  }
+  .trim-num {
+    font-size: 2rem;
+    margin-top: 0;
+  }
+  .trim-arrow {
+    margin-top: 0;
+    margin-left: auto;
+  }
+  .detail-panel {
+    padding: 20px 16px;
+  }
+  .panel-tabs {
+    gap: 0;
+  }
+  .ptab {
+    padding: 9px 13px;
+    font-size: 0.8rem;
+  }
+  .eat-grid,
+  .avoid-grid {
+    grid-template-columns: 1fr;
+  }
+  .craving-result-inner {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .meal-row-time {
+    min-width: 56px;
+    font-size: 0.68rem;
+  }
+  .craving-fab {
+    bottom: 20px;
+    right: 16px;
+    padding: 11px 18px;
+    font-size: 0.84rem;
+  }
+  .craving-drawer {
+    padding: 8px 18px 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 20px 12px 90px;
+  }
+  .page-identity {
+    padding: 20px 18px;
+    border-radius: 16px;
+  }
+  .pid-icon-wrap {
+    width: 48px;
+    height: 48px;
+  }
+  .pid-icon {
+    font-size: 1.6rem;
+  }
+  .pid-title {
+    font-size: 1.35rem;
+  }
+  .pid-desc {
+    display: none;
+  }
+  .pid-pill {
+    padding: 5px 12px;
+    font-size: 0.72rem;
+  }
+  .trim-heading {
+    font-size: 1.4rem;
+  }
+  .trim-num {
+    font-size: 1.7rem;
+  }
+  .back-btn {
+    font-size: 0.78rem;
+    padding: 6px 13px;
+  }
+  .ptab {
+    padding: 8px 10px;
+    font-size: 0.75rem;
+  }
+  .drawer-title {
+    font-size: 1.2rem;
+  }
+  .chip {
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+  .craving-fab span:last-child {
+    display: none;
+  }
+  .craving-fab {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    justify-content: center;
+    padding: 0;
+  }
+  .craving-fab span:first-child {
+    font-size: 1.4rem;
+  }
+}
