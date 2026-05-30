@@ -2,7 +2,7 @@
 
 MatriCare is a healthcare platform designed to support pregnant women and ASHA workers.
 
-## Features
+# Features
 
 - User authentication
 - Risk tracking
@@ -10,7 +10,7 @@ MatriCare is a healthcare platform designed to support pregnant women and ASHA w
 - Yoga & exercise recommendations
 - Maternal health monitoring
 
-## Tech Stack
+# Tech Stack
 
 - Node.js
 - Express.js
