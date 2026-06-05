@@ -1409,3 +1409,122 @@ body {
     justify-content: center;
   }
 }
+
+
+.logout-btn{
+
+  margin:20px;
+
+  display:flex;
+
+  align-items:center;
+
+  justify-content:center;
+
+  gap:10px;
+
+  text-decoration:none;
+
+  background:#fff5f5;
+
+  color:#c4707a;
+
+  border:1px solid rgba(196,112,122,.2);
+
+  padding:12px;
+
+  border-radius:14px;
+
+  font-weight:600;
+
+  transition:.3s;
+}
+
+.logout-btn:hover{
+
+  background:#c4707a;
+
+  color:white;
+}
+
+
+/* =========================
+   LOGOUT BUTTON
+========================= */
+
+.logout-btn{
+  margin:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+
+  text-decoration:none;
+
+  background:#fff5f5;
+  color:#c4707a;
+
+  border:1px solid rgba(196,112,122,.2);
+
+  padding:12px;
+  border-radius:14px;
+
+  font-weight:600;
+
+  transition:.3s;
+}
+
+.logout-btn:hover{
+  background:#c4707a;
+  color:white;
+}
+
+.profile-alert-card{
+
+  background:linear-gradient(
+    135deg,
+    #faeef0,
+    #fff
+  );
+
+  border:1px solid rgba(196,112,122,.18);
+
+  border-radius:20px;
+
+  padding:24px;
+
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  margin-bottom:24px;
+}
+
+.profile-alert-card h3{
+
+  color:#c4707a;
+
+  margin-bottom:8px;
+}
+
+.profile-alert-card p{
+
+  color:#8a7a6e;
+}
+
+.complete-profile-btn{
+
+  text-decoration:none;
+
+  background:#c4707a;
+
+  color:white;
+
+  padding:12px 20px;
+
+  border-radius:999px;
+
+  font-weight:600;
+}
