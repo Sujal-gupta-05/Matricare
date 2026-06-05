@@ -1,9 +1,29 @@
 const express = require("express");
 const app = express();
+const db=require("./config/db");
+console.log(db);
+const bcrypt = require("bcrypt");
 const port = 8080;
 const path = require("path");
 const { spawn } = require("child_process");
 const axios = require("axios");
+const session =require("express-session");
+app.use(express.urlencoded({ extended: true }));
+
+app.use(session({
+
+    secret: "matricareSecretKey",
+
+    resave: false,
+
+    saveUninitialized: false,
+
+    cookie: {
+        secure: false
+    }
+
+}));
+
 
 // ── Auto-start Python model server ──────────────────────────────
 const modelScript = path.join(__dirname, "model_server.py");
@@ -33,6 +53,9 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+
+
+
 app.listen(port, () => {
   console.log("✅ MatriCare running at http://localhost:8080");
 });
@@ -43,12 +66,295 @@ app.get("/", (req, res) => {
 app.get("/signup", (req, res) => {
   res.render("signup");
 });
+
+
+app.post("/signup", async (req, res) => {
+
+    try{
+
+        const { name, mobile, password, role } = req.body;
+
+        // Hash Password
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        // SQL Query
+        const sql = `
+            INSERT INTO users(name, mobile, password, role)
+            VALUES (?, ?, ?, ?)
+        `;
+
+        const values = [
+            name,
+            mobile,
+            hashedPassword,
+            role
+        ];
+
+        await db.execute(sql, values);
+
+        res.send("User Registered Successfully");
+
+    } catch(err){
+
+        console.log(err);
+
+        res.send("Signup Failed");
+
+    }
+
+});
+
 app.get("/login", (req, res) => {
   res.render("login");
 });
-app.get("/home", (req, res) => {
-  res.render("home");
+
+app.get("/logout", (req, res) => {
+
+    req.session.destroy((err) => {
+
+        if(err){
+            console.log(err);
+            return res.send("Error logging out");
+        }
+
+        res.redirect("/login");
+
+    });
+
 });
+
+
+app.post("/login", async (req, res) => {
+
+    try{
+
+        const { mobile, password } = req.body;
+
+        console.log("MOBILE:", mobile);
+        console.log("PASSWORD:", password);
+
+        // Find user
+        const sql = `
+            SELECT * FROM users
+            WHERE mobile = ?
+        `;
+
+        const [users] = await db.execute(sql, [mobile]);
+
+        console.log("USERS FOUND:", users);
+
+        // User not found
+        if(users.length === 0){
+
+            return res.send("User Not Found");
+
+        }
+
+        const user = users[0];
+
+        console.log("DB HASH:", user.password);
+
+        // Compare passwords
+        const isMatch = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        console.log("MATCH RESULT:", isMatch);
+
+        if(!isMatch){
+
+            return res.send("Incorrect Password");
+
+        }
+
+       
+// Store user in session
+
+req.session.user = {
+    id: user.id,
+    name: user.name,
+    role: user.role
+};
+
+// Check if profile exists
+const [profiles] = await db.execute(
+    "SELECT * FROM mother_profiles WHERE user_id = ?",
+    [user.id]
+);
+
+if(profiles.length === 0){
+
+    return res.send("SETUP_PROFILE");
+
+}
+
+return res.send("HOME");
+
+    }
+     catch(err){
+
+        console.log(err);
+
+        res.send("Login Failed");
+
+    }
+
+});
+
+
+function isLoggedIn(req, res, next){
+
+    if(req.session.user){
+
+        next();
+
+    } else {
+
+        res.redirect("/login");
+
+    }
+
+}
+
+app.get("/setup-profile", isLoggedIn, async (req, res) => {
+
+    const hour = new Date().getHours();
+
+    let greeting;
+
+    if(hour < 12){
+        greeting = "Good Morning";
+    }
+    else if(hour < 17){
+        greeting = "Good Afternoon";
+    }
+    else{
+        greeting = "Good Evening";
+    }
+
+    const [profiles] = await db.execute(
+        "SELECT * FROM mother_profiles WHERE user_id = ?",
+        [req.session.user.id]
+    );
+
+    const profile =
+        profiles.length > 0
+        ? profiles[0]
+        : null;
+
+    res.render("setupProfile", {
+        user: req.session.user,
+        greeting,
+        profile
+    });
+
+});
+
+app.post("/setup-profile", isLoggedIn, async (req, res) => {
+
+    try{
+
+        const {
+            age,
+            height,
+            weight,
+            pregnancy_week,
+            due_date,
+            blood_group
+        } = req.body;
+
+        const sql = `
+            INSERT INTO mother_profiles
+            (
+                user_id,
+                age,
+                height,
+                pregnancy_week,
+                due_date,
+                blood_group,
+                weight
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        `;
+
+        await db.execute(sql, [
+
+            req.session.user.id,
+
+            age,
+
+            height,
+
+            pregnancy_week,
+
+            due_date,
+
+            blood_group,
+
+            weight
+
+        ]);
+
+        res.redirect("/home");
+
+    } catch(err){
+
+        console.log(err);
+
+        res.send("Profile Save Failed");
+
+    }
+
+});
+
+
+app.get("/home", isLoggedIn, async (req, res) => {
+
+    try{
+
+        const [profiles] = await db.execute(
+            "SELECT * FROM mother_profiles WHERE user_id = ?",
+            [req.session.user.id]
+        );
+
+        let profile = null;
+
+        if(profiles.length > 0){
+            profile = profiles[0];
+        }
+
+        const hour = new Date().getHours();
+
+        let greeting = "Good Evening";
+
+        if(hour < 12){
+            greeting = "Good Morning";
+        }
+        else if(hour < 17){
+            greeting = "Good Afternoon";
+        }
+
+        res.render("home", {
+            user: req.session.user,
+            profile,
+            greeting
+        });
+
+    }catch(err){
+
+        console.log("HOME ERROR");
+        console.log(err);
+        res.send(err.message);
+
+    }
+
+});
+
+
+
+
+
 app.get("/yogaAndExercises", (req, res) => {
   res.render("yogaAndExercises");
 });

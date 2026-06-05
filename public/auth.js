@@ -70,20 +70,146 @@ function checkStrength(val) {
   lbl.style.color = colors[s] || "var(--muted)";
 }
 
-function handleSignup() {
-  const pw = document.getElementById("newPassword").value;
-  const pw2 = document.getElementById("confirmPassword").value;
-  if (pw.length < 8) {
-    alert("Password must be at least 8 characters.");
-    return;
-  }
-  if (pw !== pw2) {
-    alert("Passwords do not match.");
-    return;
-  }
-  alert("Account created! Redirecting to login…");
-  window.location.href = "/login";
+// function handleSignup() {
+//   const pw = document.getElementById("newPassword").value;
+//   const pw2 = document.getElementById("confirmPassword").value;
+//   if (pw.length < 8) {
+//     alert("Password must be at least 8 characters.");
+//     return;
+//   }
+//   if (pw !== pw2) {
+//     alert("Passwords do not match.");
+//     return;
+//   }
+//   alert("Account created! Redirecting to login…");
+//   window.location.href = "/login";
+// }
+
+
+async function handleSignup() {
+
+    const firstName = document.getElementById("firstName").value;
+
+    const lastName = document.getElementById("lastName").value;
+
+    const mobile = document.getElementById("mobile").value;
+
+    const password = document.getElementById("newPassword").value;
+
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    // Selected role
+    let role = "mother";
+
+    if(document.getElementById("roleAsha").classList.contains("selected")){
+        role = "asha";
+    }
+
+    // Full Name
+    const name = firstName + " " + lastName;
+
+    // Password Validation
+    if(password !== confirmPassword){
+
+        alert("Passwords do not match");
+
+        return;
+    }
+
+    try{
+
+        const response = await fetch("/signup", {
+
+            method: "POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body: JSON.stringify({
+                name,
+                mobile,
+                password,
+                role
+            })
+
+        });
+
+        const result = await response.text();
+
+        alert(result);
+
+        if(result === "User Registered Successfully"){
+
+            window.location.href = "/login";
+
+        }
+
+    } catch(err){
+
+        console.log(err);
+
+        alert("Signup Failed");
+
+    }
+
 }
+
+
+
+
+async function handleLogin() {
+
+    // Get input values
+    const mobile = document.getElementById("pw-mobile").value;
+
+    const password = document.getElementById("pw-pass").value;
+
+    try{
+
+        const response = await fetch("/login", {
+
+            method: "POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body: JSON.stringify({
+                mobile,
+                password
+            })
+
+        });
+
+        const result = await response.text();
+
+        alert(result);
+
+        // Successful Login
+     
+if(result === "SETUP_PROFILE"){
+
+    window.location.href = "/setup-profile";
+
+}
+else if(result === "HOME"){
+
+    window.location.href = "/home";
+
+}
+
+    } catch(err){
+
+        console.log(err);
+
+        alert("Login Failed");
+
+    }
+
+}
+
+
 
 function validateStep1() {
   const pregnantSelected = document
@@ -165,6 +291,4 @@ function sendOtp(btn) {
     }
   }, 1000);
 }
-function handleLogin() {
-  alert("Login functionality coming soon!");
-}
+

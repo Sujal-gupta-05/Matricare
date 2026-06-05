@@ -23,13 +23,45 @@
     ============================================================ -->
     <main class="main-content">
       <!-- Page greeting -->
-      <div class="greeting">
-        <h1>Your <em>health</em> at a glance</h1>
-        <p>Sunday, 29 March 2026 · Everything looks great today 🌸</p>
-      </div>
+     <div class="greeting">
+  <h1>
+    <%= greeting %>,
+    <em><%= user.name %></em> 👋
+  </h1>
+
+  <p>
+    <% if(profile){ %>
+      Week <%= profile.pregnancy_week %> · Due Date:
+      <%= profile.due_date %>
+    <% } else { %>
+      Complete your profile to unlock personalized insights 🌸
+    <% } %>
+  </p>
+</div>
 
       <!-- ── Stat Cards ── -->
-      <p class="section-label">Today's Overview</p>
+    <% if(!profile){ %>
+
+<div class="profile-alert-card">
+
+  <div>
+
+    <h3>Complete Your Pregnancy Profile</h3>
+
+    <p>
+      Add your pregnancy details to receive
+      personalized recommendations.
+    </p>
+
+  </div>
+
+  <a href="/setup-profile" class="complete-profile-btn">
+    Complete Now
+  </a>
+
+</div>
+
+<% } %>
       <div class="stats-row">
         <!-- Blood Pressure -->
         <div class="stat-card">
@@ -48,7 +80,25 @@
                 <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
               </svg>
             </div>
-            <span class="stat-trend up">Normal</span>
+          <span class="stat-trend up" style="font-size:11px">
+
+<% if(profile){ %>
+
+  <% if(profile.pregnancy_week <= 12){ %>
+      1st Trimester
+  <% } else if(profile.pregnancy_week <= 26){ %>
+      2nd Trimester
+  <% } else { %>
+      3rd Trimester
+  <% } %>
+
+<% } else { %>
+
+  Profile Pending
+
+<% } %>
+
+</span>
           </div>
           <div class="stat-value" data-count="120" data-suffix="/80">—</div>
           <div class="stat-name">Blood Pressure</div>
@@ -100,14 +150,9 @@
             </div>
             <span class="stat-trend up">Normal</span>
           </div>
-          <div
-            class="stat-value"
-            data-count="98.4"
-            data-suffix="°F"
-            data-decimals="1"
-          >
-            —
-          </div>
+         <div class="stat-value">
+  <%= profile ? profile.weight : "--" %> kg
+</div>
           <div class="stat-name">Temperature</div>
         </div>
 
@@ -371,12 +416,26 @@
                 />
               </svg>
               <div class="ring-label">
-                <div class="ring-num">24</div>
+               <div class="ring-num">
+  <%= profile ? profile.pregnancy_week : 0 %>
+</div>
                 <div class="ring-sub">of 40 wks</div>
               </div>
             </div>
             <div class="ring-info">
-              <div class="ri-title">Week 24 of 40</div>
+             <div class="ri-title">
+
+<% if(profile){ %>
+
+Week <%= profile.pregnancy_week %> of 40
+
+<% } else { %>
+
+Profile Incomplete
+
+<% } %>
+
+</div>
               <div class="ri-line">
                 <span
                   ><span
@@ -402,7 +461,9 @@
                   ><span class="ri-dot" style="background: var(--sage)"></span
                   >Due Date</span
                 >
-                <span>14 Jul</span>
+             <span>
+  <%= profile ? profile.due_date : "Not Set" %>
+</span>
               </div>
             </div>
           </div>

@@ -16,7 +16,9 @@
     </svg>
   </button>
 
-  <h1 class="topbar-title">Good morning, <span>Priya</span> 👋</h1>
+  <h1 class="topbar-title">
+    <%= greeting %>, <span><%= user.name %></span> 👋
+</h1>
 
   <!-- Search bar -->
   <div class="topbar-search">
@@ -39,8 +41,19 @@
   </div>
 
   <!-- Pregnancy week pill -->
-  <div class="week-pill">Week 24</div>
+ <div class="week-pill">
 
+  <% if(profile){ %>
+
+      Week <%= profile.pregnancy_week %>
+
+  <% } else { %>
+
+      Setup Profile
+
+  <% } %>
+
+</div>
   <!-- Topbar action icons -->
   <div class="topbar-actions">
     <!-- Notifications -->
@@ -61,20 +74,21 @@
       <span class="notif-dot"></span>
     </div>
     <!-- Profile -->
-    <div class="topbar-icon-btn" title="Profile">
-      <svg
-        width="15"
-        height="15"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-        <circle cx="12" cy="7" r="4" />
-      </svg>
-    </div>
+   <!-- Profile -->
+<div class="topbar-icon-btn" title="Profile">
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+    <circle cx="12" cy="7" r="4" />
+  </svg>
+</div>
   </div>
 </header>
