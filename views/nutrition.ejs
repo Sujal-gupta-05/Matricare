@@ -3,40 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pregnancy Nutrition</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Nunito:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <title>MatriCare - Nutrition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="dash.css" />
     <link rel="stylesheet" href="nutrition.css" />
   </head>
   <body>
     <div id="sidebarOverlay" class="sidebar-overlay"></div>
-    <%- include("includes/topbar.ejs") %> <%- include("includes/sidebar.ejs") %>
+    <%- include("includes/topbar.ejs") %>
+    <%- include("includes/sidebar.ejs") %>
 
     <div class="main-content" id="mainContent">
-      <div class="page-identity">
-        <div class="pid-left">
-          <div class="pid-icon-wrap">
-            <span class="pid-icon">🥗</span>
-            <div class="pid-icon-ring"></div>
-          </div>
-          <div class="pid-text">
-            <span class="pid-eyebrow">MatriCare</span>
-            <h1 class="pid-title">Pregnancy <em>Nutrition</em></h1>
-            <p class="pid-desc">
-              Trimester-wise food guide + smart craving help — everything in one
-              place.
-            </p>
-          </div>
-        </div>
-        <div class="pid-pills">
-          <span class="pid-pill">🌱 Eat Right</span>
-          <span class="pid-pill">🚫 What to Skip</span>
-          <span class="pid-pill">🤤 Craving Fix</span>
-        </div>
-      </div>
+      <%- include("includes/pageHero.ejs", { pageBadge: "Nutrition Guide", pageTitle: "Pregnancy <em>Nutrition</em>", pageSub: "Trimester-wise food guide and smart craving help - everything in one place." }) %>
 
       <section class="trim-section">
         <div class="trim-intro">
@@ -46,38 +24,38 @@
         <div class="trim-cards">
           <button class="trim-card" data-trim="1">
             <div class="trim-card-bg bg1"></div>
-            <span class="trim-week">Week 1–12</span>
+            <span class="trim-week">Week 1-12</span>
             <span class="trim-num">1<sup>st</sup></span>
             <span class="trim-name">Trimester</span>
-            <span class="trim-tag">Folic Acid & Nausea Care</span>
-            <div class="trim-arrow">→</div>
+            <span class="trim-tag">Folic Acid &amp; Nausea Care</span>
+            <div class="trim-arrow">&#8594;</div>
           </button>
           <button class="trim-card" data-trim="2">
             <div class="trim-card-bg bg2"></div>
-            <span class="trim-week">Week 13–26</span>
+            <span class="trim-week">Week 13-26</span>
             <span class="trim-num">2<sup>nd</sup></span>
             <span class="trim-name">Trimester</span>
-            <span class="trim-tag">Iron, Calcium & Growth</span>
-            <div class="trim-arrow">→</div>
+            <span class="trim-tag">Iron, Calcium &amp; Growth</span>
+            <div class="trim-arrow">&#8594;</div>
           </button>
           <button class="trim-card" data-trim="3">
             <div class="trim-card-bg bg3"></div>
-            <span class="trim-week">Week 27–40</span>
+            <span class="trim-week">Week 27-40</span>
             <span class="trim-num">3<sup>rd</sup></span>
             <span class="trim-name">Trimester</span>
-            <span class="trim-tag">Energy, Fiber & Final Prep</span>
-            <div class="trim-arrow">→</div>
+            <span class="trim-tag">Energy, Fiber &amp; Final Prep</span>
+            <div class="trim-arrow">&#8594;</div>
           </button>
         </div>
       </section>
 
       <section class="detail-section" id="detailSection">
         <div class="detail-panel" id="detailPanel">
-          <button class="back-btn" id="backBtn">← Change Trimester</button>
+          <button class="back-btn" id="backBtn">&#8592; Change Trimester</button>
           <div class="panel-tabs">
-            <button class="ptab active" data-ptab="eat">🥗 What to Eat</button>
-            <button class="ptab" data-ptab="avoid">🚫 What to Avoid</button>
-            <button class="ptab" data-ptab="meal">🕒 Meal Plan</button>
+            <button class="ptab active" data-ptab="eat">&#x1F957; What to Eat</button>
+            <button class="ptab" data-ptab="avoid">&#x1F6AB; What to Avoid</button>
+            <button class="ptab" data-ptab="meal">&#x1F552; Meal Plan</button>
           </div>
           <div class="ptab-content active" id="ptab-eat">
             <div class="panel-focus" id="panelFocus"></div>
@@ -91,10 +69,12 @@
           </div>
         </div>
       </section>
+
+      <%- include("includes/pageFooter.ejs") %>
     </div>
 
     <button class="craving-fab" id="cravingFab">
-      <span>🤤</span>
+      <span>&#x1F924;</span>
       <span>Craving something?</span>
     </button>
 
@@ -105,21 +85,19 @@
       <div class="drawer-header">
         <div>
           <h3 class="drawer-title">What are you craving?</h3>
-          <p class="drawer-sub">
-            Pick one — we'll give you a healthy swap right away.
-          </p>
+          <p class="drawer-sub">Pick one - we will give you a healthy swap right away.</p>
         </div>
-        <button class="drawer-close" id="drawerClose">✕</button>
+        <button class="drawer-close" id="drawerClose">&#x2715;</button>
       </div>
       <div class="craving-chips" id="cravingChips">
-        <button class="chip" data-craving="sweet">🍫 Sweet</button>
-        <button class="chip" data-craving="salty">🧂 Salty</button>
-        <button class="chip" data-craving="cold">🍦 Cold / Icy</button>
-        <button class="chip" data-craving="junk">🍟 Junk Food</button>
-        <button class="chip" data-craving="sour">🍋 Sour</button>
-        <button class="chip" data-craving="spicy">🌶️ Spicy</button>
-        <button class="chip" data-craving="meat">🥩 Meat / Protein</button>
-        <button class="chip" data-craving="crunchy">🥨 Crunchy</button>
+        <button class="chip" data-craving="sweet">&#x1F36B; Sweet</button>
+        <button class="chip" data-craving="salty">&#x1F9C2; Salty</button>
+        <button class="chip" data-craving="cold">&#x1F366; Cold / Icy</button>
+        <button class="chip" data-craving="junk">&#x1F35F; Junk Food</button>
+        <button class="chip" data-craving="sour">&#x1F34B; Sour</button>
+        <button class="chip" data-craving="spicy">&#x1F336;&#xFE0F; Spicy</button>
+        <button class="chip" data-craving="meat">&#x1F969; Meat / Protein</button>
+        <button class="chip" data-craving="crunchy">&#x1F968; Crunchy</button>
       </div>
       <div class="craving-result" id="cravingResult"></div>
     </div>

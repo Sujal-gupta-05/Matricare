@@ -294,39 +294,38 @@
 
     <main class="main-content">
       <div class="tracker-page">
-        <!-- Back link + heading -->
-        <div class="greeting">
-          <a
-            href="/home"
-            style="
-              font-size: 12px;
-              color: var(--muted);
-              text-decoration: none;
-              display: inline-flex;
-              align-items: center;
-              gap: 5px;
-              margin-bottom: 10px;
-            "
+        <!-- Back link -->
+        <a
+          href="/home"
+          style="
+            font-size: 12px;
+            color: var(--muted);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0 24px 0;
+          "
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            width="13"
+            height="13"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              width="13"
-              height="13"
-            >
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-            Back to Dashboard
-          </a>
-          <h1>Track Your <em>Health</em></h1>
-          <p>
-            Enter your clinical values below. Our model will assess your
-            maternal risk level instantly.
-          </p>
-        </div>
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          Back to Dashboard
+        </a>
+
+        <%- include("includes/pageHero.ejs", {
+          pageBadge: "Health Tracker",
+          pageTitle: 'Track Your <em>Health</em>',
+          pageSub: "Enter your clinical values below. Our model will assess your maternal risk level instantly."
+        }) %>
 
         <div class="tracker-card">
           <!-- SECTION 1 — Demographics -->
@@ -472,6 +471,7 @@
           learning model and should not replace professional clinical judgment
           or diagnosis. Always consult your doctor.
         </div>
+        <%- include("includes/pageFooter.ejs") %>
       </div>
     </main>
 

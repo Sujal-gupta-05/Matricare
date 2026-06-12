@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MatriCare Yoga</title>
+    <title>MatriCare — Yoga & Exercises</title>
 
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="dash.css" />
@@ -14,16 +14,15 @@
   </head>
 
   <body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
     <%- include("includes/topbar.ejs") %> <%- include("includes/sidebar.ejs") %>
-    <div class="hero">
-      <p class="hero-eyebrow">✦ Maternal Wellness Program</p>
-      <h1>MatriCare <em>Yoga</em></h1>
-      <p>
-        Gentle, trimester-safe routines crafted to nurture both body and mind
-        throughout your pregnancy journey.
-      </p>
-      <div class="hero-dots"><span></span><span></span><span></span></div>
-    </div>
+
+    <main class="main-content">
+      <%- include("includes/pageHero.ejs", {
+        pageBadge: "Maternal Wellness",
+        pageTitle: 'MatriCare <em>Yoga</em>',
+        pageSub: "Gentle, trimester-safe routines crafted to nurture both body and mind throughout your pregnancy journey."
+      }) %>
 
     <div class="container">
       <!-- TABS -->
@@ -79,14 +78,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('cat-cow')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -118,14 +110,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('breathing')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -158,14 +143,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('mountain')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -197,14 +175,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('sidestretch')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -235,14 +206,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('neckrolls')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -275,14 +239,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('balance')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -327,14 +284,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('butterfly')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -367,14 +317,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('childs')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -407,14 +350,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('pelvictiits')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -447,14 +383,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('walking')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -486,14 +415,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('legraises')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -526,14 +448,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('wallsquats')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -578,14 +493,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('meditation')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -618,14 +526,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('squat')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -658,14 +559,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('chair')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -698,14 +592,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('labourbreathing')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -738,14 +625,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('kegel')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -778,14 +658,7 @@
               </div>
               <button class="btn-steps" onclick="openModal('fullstretch')">
                 View Steps
-                <svg
-                  width="14"
-                  height="14"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -796,12 +669,9 @@
     </div>
 
     <!-- FOOTER -->
-    <div class="footer">
-      <p>
-        © 2026 <span>MatriCare</span> · Designed for maternal wellness · Always
-        consult your healthcare provider
-      </p>
-    </div>
+    <%- include("includes/pageFooter.ejs") %>
+
+    </main>
 
     <!-- MODAL -->
     <div
@@ -822,7 +692,8 @@
         </div>
       </div>
     </div>
+
+    <script src="dash.js"></script>
+    <script src="yoga.js"></script>
   </body>
-  <script src="dash.js"></script>
-  <script src="yoga.js"></script>
 </html>

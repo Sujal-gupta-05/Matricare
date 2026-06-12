@@ -1,144 +1,231 @@
 .setup-wrapper {
-
     padding: 32px;
 }
 
 .profile-card {
-
     max-width: 900px;
-
     margin: auto;
-
     background: white;
-
     border-radius: 24px;
-
     padding: 32px;
-
     box-shadow: 0 12px 40px rgba(0,0,0,.08);
 }
 
 .profile-badge {
-
     display: inline-block;
-
     padding: 8px 14px;
-
     border-radius: 999px;
-
     background: rgba(232,160,168,.18);
-
     color: #c4707a;
-
     font-size: 12px;
-
     font-weight: 600;
-
     margin-bottom: 16px;
 }
 
 .profile-title {
-
     font-family: "Playfair Display", serif;
-
     font-size: 34px;
-
     margin-bottom: 10px;
-
     color: #2c2018;
 }
 
 .profile-subtitle {
-
     color: #8a7a6e;
-
     margin-bottom: 30px;
-
     line-height: 1.7;
 }
 
 .form-grid {
-
     display: grid;
-
-    grid-template-columns: repeat(2,1fr);
-
+    grid-template-columns: repeat(2, 1fr);
     gap: 18px;
 }
 
 .field {
-
     display: flex;
-
     flex-direction: column;
 }
 
 .field label {
-
     margin-bottom: 8px;
-
     font-size: 13px;
-
     font-weight: 600;
 }
 
 .field input {
-
     padding: 14px;
-
     border: 1px solid #eadcdf;
-
     border-radius: 14px;
-
     font-size: 14px;
-
     outline: none;
 }
 
 .field input:focus {
-
     border-color: #c4707a;
 }
 
 .save-btn {
-
     width: 100%;
-
     margin-top: 28px;
-
     border: none;
-
     background: #c4707a;
-
     color: white;
-
     padding: 16px;
-
     border-radius: 999px;
-
     font-size: 15px;
-
     font-weight: 600;
-
     cursor: pointer;
-
     transition: .3s;
 }
 
 .save-btn:hover {
-
     transform: translateY(-2px);
 }
 
-@media(max-width:768px){
-
-    .form-grid{
-
-        grid-template-columns:1fr;
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
     }
+    .profile-card {
+        padding: 24px;
+    }
+}
 
-    .profile-card{
+/* ---- View mode (completed profile) ---- */
+.view-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
 
-        padding:24px;
+.view-field {
+    display: flex;
+    flex-direction: column;
+    background: #fbf3f1;
+    border: 1px solid #eadcdf;
+    border-radius: 14px;
+    padding: 14px;
+}
+
+.view-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #a99086;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 6px;
+}
+
+.view-value {
+    font-size: 16px;
+    font-weight: 500;
+    color: #2c2018;
+}
+
+/* ---- Form actions ---- */
+.form-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 28px;
+}
+
+.form-actions .save-btn {
+    margin-top: 0;
+    flex: 1;
+}
+
+.edit-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.cancel-btn {
+    text-decoration: none;
+    color: #a99086;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 16px 22px;
+    border: 1px solid #eadcdf;
+    border-radius: 999px;
+    transition: .3s;
+    white-space: nowrap;
+}
+
+.cancel-btn:hover {
+    background: #fbf3f1;
+    color: #c4707a;
+}
+
+/* ---- Completion bar ---- */
+.completion-section {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1px solid #eadcdf;
+}
+
+.completion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c2018;
+}
+
+.completion-percent {
+    color: #c4707a;
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+}
+
+.completion-bar {
+    width: 100%;
+    height: 12px;
+    background: #f3e6e8;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.completion-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e8a0a8, #c4707a);
+    border-radius: 999px;
+    transition: width .5s ease;
+}
+
+.completion-hint {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #a99086;
+}
+
+/* ---- Field hints & readonly ---- */
+.field-hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: #a99086;
+}
+
+.field input[readonly] {
+    background: #fbf3f1;
+    cursor: not-allowed;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .view-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-actions {
+        flex-direction: column;
+    }
+    .cancel-btn {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
     }
 }

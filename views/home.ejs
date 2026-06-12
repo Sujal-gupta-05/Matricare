@@ -22,642 +22,132 @@
          This section is PAGE-SPECIFIC. Replace with each page's content.
     ============================================================ -->
     <main class="main-content">
-      <!-- Page greeting -->
-     <div class="greeting">
-  <h1>
-    <%= greeting %>,
-    <em><%= user.name %></em> 👋
-  </h1>
+      <!-- ── Hero ── -->
+      <section class="home-hero">
+        <span class="home-hero-badge">MatriCare</span>
+        <h1 class="home-hero-title">
+          Caring for <em>two heartbeats</em>, every step of the way.
+        </h1>
+        <p class="home-hero-sub">
+          A calm, simple space to look after your health, your baby, and
+          everything in between.
+        </p>
+      </section>
 
-  <p>
-    <% if(profile){ %>
-      Week <%= profile.pregnancy_week %> · Due Date:
-      <%= profile.due_date %>
-    <% } else { %>
-      Complete your profile to unlock personalized insights 🌸
-    <% } %>
-  </p>
-</div>
-
-      <!-- ── Stat Cards ── -->
-    <% if(!profile){ %>
-
-<div class="profile-alert-card">
-
-  <div>
-
-    <h3>Complete Your Pregnancy Profile</h3>
-
-    <p>
-      Add your pregnancy details to receive
-      personalized recommendations.
-    </p>
-
-  </div>
-
-  <a href="/setup-profile" class="complete-profile-btn">
-    Complete Now
-  </a>
-
-</div>
-
-<% } %>
-      <div class="stats-row">
-        <!-- Blood Pressure -->
-        <div class="stat-card">
-          <div class="stat-card-top">
-            <div class="stat-icon rose">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                width="20"
-                height="20"
-              >
-                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-              </svg>
-            </div>
-          <span class="stat-trend up" style="font-size:11px">
-
-<% if(profile){ %>
-
-  <% if(profile.pregnancy_week <= 12){ %>
-      1st Trimester
-  <% } else if(profile.pregnancy_week <= 26){ %>
-      2nd Trimester
-  <% } else { %>
-      3rd Trimester
-  <% } %>
-
-<% } else { %>
-
-  Profile Pending
-
-<% } %>
-
-</span>
+      <!-- ── Profile completion prompt ── -->
+      <% if(!profile){ %>
+        <div class="profile-alert-card">
+          <div>
+            <h3>Complete Your Pregnancy Profile</h3>
+            <p>
+              Add your pregnancy details to receive
+              personalized recommendations.
+            </p>
           </div>
-          <div class="stat-value" data-count="120" data-suffix="/80">—</div>
-          <div class="stat-name">Blood Pressure</div>
+          <a href="/setup-profile" class="complete-profile-btn">
+            Complete Now
+          </a>
         </div>
+      <% } %>
 
-        <!-- Heart Rate -->
-        <div class="stat-card">
-          <div class="stat-card-top">
-            <div class="stat-icon sage">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                width="20"
-                height="20"
-              >
-                <path
-                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-                />
-              </svg>
-            </div>
-            <span class="stat-trend up">Good</span>
-          </div>
-          <div class="stat-value" data-count="72" data-suffix=" bpm">—</div>
-          <div class="stat-name">Heart Rate</div>
-        </div>
-
-        <!-- Temperature -->
-        <div class="stat-card">
-          <div class="stat-card-top">
-            <div class="stat-icon sand">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                width="20"
-                height="20"
-              >
-                <path
-                  d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"
-                />
-              </svg>
-            </div>
-            <span class="stat-trend up">Normal</span>
-          </div>
-         <div class="stat-value">
-  <%= profile ? profile.weight : "--" %> kg
-</div>
-          <div class="stat-name">Temperature</div>
-        </div>
-
-        <!-- Weight -->
-        <div class="stat-card">
-          <div class="stat-card-top">
-            <div class="stat-icon amber">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                width="20"
-                height="20"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="12" x2="15" y2="15" />
-                <path d="M12 6v1" />
-              </svg>
-            </div>
-            <span class="stat-trend warn">+0.3 kg</span>
-          </div>
-          <div
-            class="stat-value"
-            data-count="62.4"
-            data-suffix=" kg"
-            data-decimals="1"
+      <!-- ── Track Your Health — centerpiece ── -->
+      <section
+        class="track-health-hero"
+        onclick="window.location.href='/riskTracker'"
+        role="button"
+        tabindex="0"
+      >
+        <div class="track-health-hero-glow"></div>
+        <div class="track-health-hero-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            width="34"
+            height="34"
           >
-            —
-          </div>
-          <div class="stat-name">Weight</div>
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
         </div>
-      </div>
-
-      <!-- ── Main two-column grid ── -->
-      <div class="dash-grid">
-        <!-- LEFT: Vitals detail + Quick Actions -->
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Vitals Detail</span>
-            <button class="card-action">Log new →</button>
-          </div>
-          <div class="card-body">
-            <div class="vitals-grid">
-              <div class="vital-item">
-                <div class="vital-icon-wrap rose">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    width="14"
-                    height="14"
-                  >
-                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                  </svg>
-                </div>
-                <div class="vital-label">Blood Pressure</div>
-                <div class="vital-value">120/80</div>
-                <span class="vital-status ok">Normal</span>
-              </div>
-
-              <div class="vital-item">
-                <div class="vital-icon-wrap sage">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    width="14"
-                    height="14"
-                  >
-                    <path
-                      d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-                    />
-                  </svg>
-                </div>
-                <div class="vital-label">Heart Rate</div>
-                <div class="vital-value">72</div>
-                <span class="vital-status ok">Healthy</span>
-              </div>
-
-              <div class="vital-item">
-                <div class="vital-icon-wrap sand">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    width="14"
-                    height="14"
-                  >
-                    <path
-                      d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"
-                    />
-                  </svg>
-                </div>
-                <div class="vital-label">Temperature</div>
-                <div class="vital-value">98.4°</div>
-                <span class="vital-status ok">Normal</span>
-              </div>
-
-              <div class="vital-item">
-                <div class="vital-icon-wrap amber">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    width="14"
-                    height="14"
-                  >
-                    <circle cx="12" cy="12" r="2" />
-                    <path
-                      d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"
-                    />
-                  </svg>
-                </div>
-                <div class="vital-label">Fetal Movement</div>
-                <div class="vital-value">12</div>
-                <span class="vital-status ok">Active</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Actions inside this card -->
-          <div style="padding: 0 20px; margin-bottom: 6px">
-            <p class="section-label">Quick Actions</p>
-          </div>
-          <div class="quick-actions">
-            <button class="qa-btn" data-action="log-vitals">
-              <span class="qa-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  width="22"
-                  height="22"
-                >
-                  <path
-                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
-                  />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="12" y1="18" x2="12" y2="12" />
-                  <line x1="9" y1="15" x2="15" y2="15" />
-                </svg>
-              </span>
-              Log Vitals
-            </button>
-
-            <button class="qa-btn" data-action="yoga">
-              <span class="qa-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  width="22"
-                  height="22"
-                >
-                  <circle cx="12" cy="4" r="1.5" />
-                  <path d="M12 6c0 0-2 2-2 5" />
-                  <path d="M12 6c0 0 2 2 2 5" />
-                  <path d="M10 11l-3 5" />
-                  <path d="M14 11l3 5" />
-                  <path d="M7 16l-2 3" />
-                  <path d="M17 16l2 3" />
-                </svg>
-              </span>
-              Yoga
-            </button>
-
-            <button class="qa-btn" data-action="asha">
-              <span class="qa-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  width="22"
-                  height="22"
-                >
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-              </span>
-              Find ASHA
-            </button>
-
-            <button class="qa-btn" data-action="ai">
-              <span class="qa-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  width="22"
-                  height="22"
-                >
-                  <path
-                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-                  />
-                  <circle cx="9" cy="10" r="1" fill="currentColor" />
-                  <circle cx="12" cy="10" r="1" fill="currentColor" />
-                  <circle cx="15" cy="10" r="1" fill="currentColor" />
-                </svg>
-              </span>
-              Ask AI
-            </button>
-          </div>
+        <h2 class="track-health-hero-title">Track Your Health</h2>
+        <p class="track-health-hero-sub">
+          Enter your clinical parameters and get an instant AI-powered
+          maternal risk assessment — built to help you stay informed and
+          confident.
+        </p>
+        <div class="track-health-hero-tags">
+          <span class="th-tag">Blood Pressure</span>
+          <span class="th-tag">Blood Sugar</span>
+          <span class="th-tag">Heart Rate</span>
+          <span class="th-tag">Hemoglobin</span>
+          <span class="th-tag">+more</span>
         </div>
-
-        <!-- RIGHT: Pregnancy Progress -->
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Pregnancy Progress</span>
-            <span class="stat-trend up" style="font-size: 11px"
-              >2nd Trimester</span
-            >
-          </div>
-          <div class="progress-wrap">
-            <!-- SVG progress ring -->
-            <div class="ring-container">
-              <svg width="110" height="110" viewBox="0 0 120 120">
-                <defs>
-                  <linearGradient
-                    id="ringGrad"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="0%"
-                  >
-                    <stop offset="0%" stop-color="#e8a0a8" />
-                    <stop offset="100%" stop-color="#c4707a" />
-                  </linearGradient>
-                </defs>
-                <circle class="ring-bg" cx="60" cy="60" r="52" />
-                <circle
-                  class="ring-fill"
-                  cx="60"
-                  cy="60"
-                  r="52"
-                  id="ringFill"
-                  data-pct="0.571"
-                />
-              </svg>
-              <div class="ring-label">
-               <div class="ring-num">
-  <%= profile ? profile.pregnancy_week : 0 %>
-</div>
-                <div class="ring-sub">of 40 wks</div>
-              </div>
-            </div>
-            <div class="ring-info">
-             <div class="ri-title">
-
-<% if(profile){ %>
-
-Week <%= profile.pregnancy_week %> of 40
-
-<% } else { %>
-
-Profile Incomplete
-
-<% } %>
-
-</div>
-              <div class="ri-line">
-                <span
-                  ><span
-                    class="ri-dot"
-                    style="background: var(--rose-deep)"
-                  ></span
-                  >Completed</span
-                >
-                <span>60%</span>
-              </div>
-              <div class="ri-line">
-                <span
-                  ><span
-                    class="ri-dot"
-                    style="background: var(--rose-light)"
-                  ></span
-                  >Remaining</span
-                >
-                <span>16 wks</span>
-              </div>
-              <div class="ri-line">
-                <span
-                  ><span class="ri-dot" style="background: var(--sage)"></span
-                  >Due Date</span
-                >
-             <span>
-  <%= profile ? profile.due_date : "Not Set" %>
-</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- ML Status banner -->
-          <div style="padding: 0 20px 18px">
-            <div class="ml-status-banner">
-              <div class="ml-status-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  width="18"
-                  height="18"
-                >
-                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-                </svg>
-              </div>
-              <div>
-                <div
-                  style="
-                    font-size: 12.5px;
-                    font-weight: 600;
-                    color: var(--text);
-                  "
-                >
-                  ML Status: All Clear
-                </div>
-                <div style="font-size: 11px; color: var(--muted)">
-                  No complications detected · Updated 2 min ago
-                </div>
-              </div>
-            </div>
-          </div>
+        <div class="track-health-hero-cta">
+          <span>Run Assessment</span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            width="16"
+            height="16"
+          >
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
         </div>
-      </div>
+      </section>
 
-      <!-- ── Alerts + Appointments row ── -->
-      <div class="full-row">
-        <!-- Recent Alerts -->
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Recent Alerts</span>
-            <button class="card-action">View all →</button>
+      <!-- ── Quick links ── -->
+      <section class="home-quicklinks">
+        <a href="/nutrition" class="ql-card">
+          <div class="ql-icon sage">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+              <path d="M11 2a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36A5.5 5.5 0 0 1 13 4.1c-.44-.06-.9-.1-1.36-.1Z"/>
+            </svg>
           </div>
-          <div class="alert-list">
-            <div class="alert-item">
-              <div class="alert-dot-wrap rose">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  width="16"
-                  height="16"
-                >
-                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                </svg>
-              </div>
-              <div class="alert-content">
-                <div class="alert-title">Blood Pressure Check</div>
-                <div class="alert-sub">
-                  Slightly elevated yesterday — continue monitoring
-                </div>
-              </div>
-              <div class="alert-time">2h ago</div>
-            </div>
-
-            <div class="alert-item">
-              <div class="alert-dot-wrap sage">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  width="16"
-                  height="16"
-                >
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </div>
-              <div class="alert-content">
-                <div class="alert-title">ASHA Visit Reminder</div>
-                <div class="alert-sub">Sunita Devi scheduled for Tuesday</div>
-              </div>
-              <div class="alert-time">1d ago</div>
-            </div>
-
-            <div class="alert-item">
-              <div class="alert-dot-wrap amber">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  width="16"
-                  height="16"
-                >
-                  <path d="M9 2h6l1 5H8L9 2z" />
-                  <path d="M3 7h18v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
-                  <line x1="12" y1="12" x2="12" y2="17" />
-                  <line x1="9.5" y1="14.5" x2="14.5" y2="14.5" />
-                </svg>
-              </div>
-              <div class="alert-content">
-                <div class="alert-title">Iron Supplement Due</div>
-                <div class="alert-sub">Take with your evening meal</div>
-              </div>
-              <div class="alert-time">Today</div>
-            </div>
+          <div>
+            <div class="ql-title">Nutrition</div>
+            <div class="ql-sub">Personalised meal &amp; diet guidance</div>
           </div>
-        </div>
+        </a>
 
-        <!-- Upcoming Appointments -->
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Upcoming Appointments</span>
-            <button class="card-action">Add new →</button>
+        <a href="/yogaAndExercises" class="ql-card">
+          <div class="ql-icon rose">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+              <circle cx="12" cy="4" r="1.5" />
+              <path d="M12 6c0 0-2 2-2 5" />
+              <path d="M12 6c0 0 2 2 2 5" />
+              <path d="M10 11l-3 5" />
+              <path d="M14 11l3 5" />
+              <path d="M7 16l-2 3" />
+              <path d="M17 16l2 3" />
+            </svg>
           </div>
-          <div class="appt-list">
-            <div class="appt-item">
-              <div class="appt-date">
-                <div class="d">1</div>
-                <div class="m">Apr</div>
-              </div>
-              <div class="appt-info">
-                <div class="ai-title">Routine Check-up</div>
-                <div class="ai-sub">Dr. Meena Kapoor · City Hospital</div>
-              </div>
-              <div class="appt-time">10:30 AM</div>
-            </div>
+          <div>
+            <div class="ql-title">Yoga &amp; Exercises</div>
+            <div class="ql-sub">Safe routines for every trimester</div>
+          </div>
+        </a>
 
-            <div class="appt-item">
-              <div class="appt-date">
-                <div class="d">5</div>
-                <div class="m">Apr</div>
-              </div>
-              <div class="appt-info">
-                <div class="ai-title">Ultrasound Scan</div>
-                <div class="ai-sub">Radiology Dept · Apollo Clinic</div>
-              </div>
-              <div class="appt-time">2:00 PM</div>
-            </div>
-
-            <div class="appt-item">
-              <div class="appt-date">
-                <div class="d">8</div>
-                <div class="m">Apr</div>
-              </div>
-              <div class="appt-info">
-                <div class="ai-title">Yoga Session</div>
-                <div class="ai-sub">Online · Expert guided</div>
-              </div>
-              <div class="appt-time">8:00 AM</div>
-            </div>
+        <a href="/setup-profile" class="ql-card">
+          <div class="ql-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
           </div>
-        </div>
-      </div>
-
-      <!-- ── Track Your Health — Risk Predictor ── -->
-      <div class="card track-health-card" onclick="window.location.href='/riskTracker'" style="cursor:pointer;">
-        <div class="track-health-inner">
-          <div class="track-health-left">
-            <div class="track-health-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-              </svg>
-            </div>
-            <div>
-              <div class="track-health-title">Track Your Health</div>
-              <div class="track-health-sub">Enter your clinical parameters and get an instant AI-powered maternal risk prediction</div>
-              <div class="track-health-tags">
-                <span class="th-tag">Blood Pressure</span>
-                <span class="th-tag">Blood Sugar</span>
-                <span class="th-tag">Heart Rate</span>
-                <span class="th-tag">Hemoglobin</span>
-                <span class="th-tag">+more</span>
-              </div>
-            </div>
+          <div>
+            <div class="ql-title">My Profile</div>
+            <div class="ql-sub">View or update your pregnancy details</div>
           </div>
-          <div class="track-health-cta">
-            <span>Run Assessment</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </div>
-        </div>
-      </div>
-      <!-- ── Track Your Health — END ── -->
+        </a>
+      </section>
 
       <!-- ── Find ASHA — NEW SECTION ── -->
       <div class="card find-asha-card">
@@ -920,10 +410,112 @@ Profile Incomplete
         </div>
       </div>
       <!-- ── Find ASHA — END ── -->
-    </main>
+    
+      <!-- ── Maternal Guide — Footer ── -->
+      <footer class="maternal-guide">
+        <div class="mg-header">
+          <span class="mg-badge">Maternal Guide</span>
+          <h2 class="mg-title">How to make the best use of MatriCare</h2>
+          <p class="mg-sub">
+            A quick walkthrough of every part of the app, so you can get the
+            most out of your pregnancy journey.
+          </p>
+        </div>
+
+        <div class="mg-grid">
+          <div class="mg-item">
+            <div class="mg-num">01</div>
+            <div>
+              <div class="mg-item-title">Complete your profile first</div>
+              <div class="mg-item-text">
+                Add your age, height, weight, pregnancy week and due date so
+                every recommendation across the app is personalised to you.
+              </div>
+            </div>
+          </div>
+
+          <div class="mg-item">
+            <div class="mg-num">02</div>
+            <div>
+              <div class="mg-item-title">Track Your Health regularly</div>
+              <div class="mg-item-text">
+                Use the Risk Tracker to log clinical readings like blood
+                pressure, sugar and hemoglobin. The AI model flags potential
+                risks early so you can act on time.
+              </div>
+            </div>
+          </div>
+
+          <div class="mg-item">
+            <div class="mg-num">03</div>
+            <div>
+              <div class="mg-item-title">Follow your nutrition plan</div>
+              <div class="mg-item-text">
+                Visit the Nutrition page for diet guidance tailored to your
+                trimester — helping you and your baby get the right
+                nourishment.
+              </div>
+            </div>
+          </div>
+
+          <div class="mg-item">
+            <div class="mg-num">04</div>
+            <div>
+              <div class="mg-item-title">Stay active with safe yoga</div>
+              <div class="mg-item-text">
+                Explore the Yoga &amp; Exercises section for routines designed
+                to be safe and beneficial at every stage of pregnancy.
+              </div>
+            </div>
+          </div>
+
+          <div class="mg-item">
+            <div class="mg-num">05</div>
+            <div>
+              <div class="mg-item-title">Connect with an ASHA worker</div>
+              <div class="mg-item-text">
+                Find a nearby ASHA worker for in-person guidance, routine
+                check-ups and community health support whenever you need it.
+              </div>
+            </div>
+          </div>
+
+          <div class="mg-item">
+            <div class="mg-num">06</div>
+            <div>
+              <div class="mg-item-title">Keep your profile updated</div>
+              <div class="mg-item-text">
+                As your pregnancy progresses, update your week, weight and
+                health details so the app continues to give you accurate,
+                relevant insights.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mg-footer-note">
+          MatriCare — built to support mothers and ASHA workers with simple,
+          accessible maternal health tools. 🌸
+        </div>
+      </footer>
+
+</main>
     <!-- ============================================================
          MAIN CONTENT — DASHBOARD PAGE — END
     ============================================================ -->
+
+    <!-- Track Health card keyboard accessibility -->
+    <script>
+      const trackHero = document.querySelector(".track-health-hero");
+      if (trackHero) {
+        trackHero.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            window.location.href = "/riskTracker";
+          }
+        });
+      }
+    </script>
 
     <!-- ASHA live search filter -->
     <script>

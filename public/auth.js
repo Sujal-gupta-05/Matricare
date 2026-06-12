@@ -1,4 +1,4 @@
-//signup
+// ── Signup ────────────────────────────────────────────────────────
 
 let currentStep = 1;
 const headings = {
@@ -70,146 +70,44 @@ function checkStrength(val) {
   lbl.style.color = colors[s] || "var(--muted)";
 }
 
-// function handleSignup() {
-//   const pw = document.getElementById("newPassword").value;
-//   const pw2 = document.getElementById("confirmPassword").value;
-//   if (pw.length < 8) {
-//     alert("Password must be at least 8 characters.");
-//     return;
-//   }
-//   if (pw !== pw2) {
-//     alert("Passwords do not match.");
-//     return;
-//   }
-//   alert("Account created! Redirecting to login…");
-//   window.location.href = "/login";
-// }
-
-
 async function handleSignup() {
+  const firstName = document.getElementById("firstName").value.trim();
+  const lastName = document.getElementById("lastName").value.trim();
+  const mobile = document.getElementById("mobile").value.trim();
+  const password = document.getElementById("newPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
 
-    const firstName = document.getElementById("firstName").value;
+  // Map UI role value to DB-safe value: "pregnant" → "mother"
+  let role = "mother";
+  if (document.getElementById("roleAsha").classList.contains("selected")) {
+    role = "asha";
+  }
 
-    const lastName = document.getElementById("lastName").value;
+  const name = firstName + " " + lastName;
 
-    const mobile = document.getElementById("mobile").value;
+  if (password !== confirmPassword) {
+    alert("Passwords do not match");
+    return;
+  }
 
-    const password = document.getElementById("newPassword").value;
+  try {
+    const response = await fetch("/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, mobile, password, role }),
+    });
 
-    const confirmPassword = document.getElementById("confirmPassword").value;
+    const result = await response.text();
+    alert(result);
 
-    // Selected role
-    let role = "mother";
-
-    if(document.getElementById("roleAsha").classList.contains("selected")){
-        role = "asha";
+    if (result === "User Registered Successfully") {
+      window.location.href = "/login";
     }
-
-    // Full Name
-    const name = firstName + " " + lastName;
-
-    // Password Validation
-    if(password !== confirmPassword){
-
-        alert("Passwords do not match");
-
-        return;
-    }
-
-    try{
-
-        const response = await fetch("/signup", {
-
-            method: "POST",
-
-            headers:{
-                "Content-Type":"application/json"
-            },
-
-            body: JSON.stringify({
-                name,
-                mobile,
-                password,
-                role
-            })
-
-        });
-
-        const result = await response.text();
-
-        alert(result);
-
-        if(result === "User Registered Successfully"){
-
-            window.location.href = "/login";
-
-        }
-
-    } catch(err){
-
-        console.log(err);
-
-        alert("Signup Failed");
-
-    }
-
+  } catch (err) {
+    console.error(err);
+    alert("Signup Failed");
+  }
 }
-
-
-
-
-async function handleLogin() {
-
-    // Get input values
-    const mobile = document.getElementById("pw-mobile").value;
-
-    const password = document.getElementById("pw-pass").value;
-
-    try{
-
-        const response = await fetch("/login", {
-
-            method: "POST",
-
-            headers:{
-                "Content-Type":"application/json"
-            },
-
-            body: JSON.stringify({
-                mobile,
-                password
-            })
-
-        });
-
-        const result = await response.text();
-
-        alert(result);
-
-        // Successful Login
-     
-if(result === "SETUP_PROFILE"){
-
-    window.location.href = "/setup-profile";
-
-}
-else if(result === "HOME"){
-
-    window.location.href = "/home";
-
-}
-
-    } catch(err){
-
-        console.log(err);
-
-        alert("Login Failed");
-
-    }
-
-}
-
-
 
 function validateStep1() {
   const pregnantSelected = document
@@ -252,7 +150,42 @@ function validateStep2() {
   }
   goStep(3);
 }
-//login
+
+// ── Login ─────────────────────────────────────────────────────────
+// The server now redirects after login (server-side redirect).
+// We submit the form via fetch and follow the redirect response URL.
+
+async function handleLogin() {
+  const mobile = document.getElementById("pw-mobile").value.trim();
+  const password = document.getElementById("pw-pass").value;
+
+  if (!mobile || !password) {
+    alert("Please enter your mobile number and password.");
+    return;
+  }
+
+  try {
+    const response = await fetch("/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mobile, password }),
+    });
+
+    const result = await response.json();
+
+    if (response.ok && result.redirect) {
+      window.location.href = result.redirect;
+      return;
+    }
+
+    alert(result.error || "Login Failed");
+  } catch (err) {
+    console.error(err);
+    alert("Login Failed");
+  }
+}
+
+// ── Login UI helpers ──────────────────────────────────────────────
 
 function showTab(type) {
   const tabs = document.querySelectorAll(".tab");
@@ -268,10 +201,7 @@ function showTab(type) {
     tabs[0].classList.remove("active");
   }
 }
-function togglePw(id) {
-  const inp = document.getElementById(id);
-  inp.type = inp.type === "text" ? "password" : "text";
-}
+
 let otpTimer;
 function sendOtp(btn) {
   const mob = document.getElementById("otp-mobile").value.trim();
@@ -291,4 +221,3 @@ function sendOtp(btn) {
     }
   }, 1000);
 }
-
