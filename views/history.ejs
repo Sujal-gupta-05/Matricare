@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatriCare — Health History</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="dash.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+      /* ── Page wrapper ── */
+      .history-page { max-width: 900px; margin: 0 auto; padding: 0 0 72px; }
+
+      /* ── Toggle bar ── */
+      .view-toggle {
+        display: flex; align-items: center; gap: 8px;
+        background: #fff; border: 1px solid var(--border);
+        border-radius: 50px; padding: 4px;
+        width: fit-content; margin: 0 24px 28px;
+      }
+      .vt-btn {
+        display: flex; align-items: center; gap: 7px;
+        padding: 8px 18px; border-radius: 50px; border: none;
+        background: transparent; cursor: pointer;
+        font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 500;
+        color: var(--muted); transition: background .2s, color .2s;
+      }
+      .vt-btn svg { width: 14px; height: 14px; }
+      .vt-btn.active {
+        background: var(--rose-deep); color: #fff;
+        box-shadow: 0 3px 10px rgba(196,112,122,.28);
+      }
+
+      /* ── Empty state ── */
+      .empty-state {
+        text-align: center; padding: 64px 24px;
+        background: #fff; border-radius: 20px;
+        border: 1px solid var(--border); margin: 0 24px;
+      }
+      .empty-icon { font-size: 40px; margin-bottom: 16px; }
+      .empty-state h3 { font-family: "Playfair Display", serif; font-size: 20px; margin-bottom: 8px; }
+      .empty-state p { font-size: 13px; color: var(--muted); max-width: 320px; margin: 0 auto 24px; line-height: 1.6; }
+      .empty-cta {
+        display: inline-block; padding: 11px 28px;
+        background: linear-gradient(135deg, var(--rose-deep), #a85060);
+        color: #fff; border-radius: 50px; text-decoration: none;
+        font-size: 13px; font-weight: 600;
+        box-shadow: 0 6px 18px rgba(196,112,122,.3);
+      }
+
+      /* ── Summary strip ── */
+      .summary-strip {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 12px; margin: 0 24px 28px;
+      }
+      .ss-card {
+        background: #fff; border: 1px solid var(--border);
+        border-radius: 16px; padding: 16px 18px;
+      }
+      .ss-label { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+      .ss-value { font-size: 22px; font-weight: 600; color: var(--text); }
+      .ss-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+      .ss-card.risk-high .ss-value { color: #c0392b; }
+      .ss-card.risk-ok  .ss-value { color: #27ae60; }
+
+      /* ── Chart grid ── */
+      .chart-grid {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 16px; margin: 0 24px 28px;
+      }
+      .chart-card {
+        background: #fff; border: 1px solid var(--border);
+        border-radius: 18px; padding: 18px 20px 16px;
+      }
+      .chart-card.wide { grid-column: 1 / -1; }
+      .chart-title {
+        font-size: 12px; font-weight: 700; letter-spacing: .08em;
+        text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+      }
+      .chart-sub { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+      .chart-wrap { position: relative; height: 160px; }
+      .chart-card.wide .chart-wrap { height: 200px; }
+
+      /* ── Risk legend ── */
+      .risk-legend {
+        display: flex; gap: 16px; flex-wrap: wrap;
+        margin: 0 24px 20px; font-size: 12px; color: var(--muted);
+      }
+      .rl-item { display: flex; align-items: center; gap: 6px; }
+      .rl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+      .rl-dot.safe   { background: #27ae60; }
+      .rl-dot.mod    { background: #f39c12; }
+      .rl-dot.danger { background: #c0392b; }
+
+      /* ── Table view ── */
+      #tableView { display: none; }
+      .param-group { margin: 0 24px 24px; }
+      .param-group-title {
+        font-size: 10px; font-weight: 700; letter-spacing: .12em;
+        text-transform: uppercase; color: var(--rose-deep);
+        margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+      }
+      .param-group-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+      .param-table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); }
+      table.param-table {
+        width: 100%; border-collapse: collapse;
+        background: #fff; font-size: 12.5px;
+      }
+      table.param-table thead th {
+        padding: 10px 14px; text-align: left;
+        font-size: 10px; font-weight: 700; letter-spacing: .08em;
+        text-transform: uppercase; color: var(--muted);
+        background: var(--cream); border-bottom: 1px solid var(--border);
+      }
+      table.param-table tbody td {
+        padding: 11px 14px; border-bottom: 1px solid var(--border);
+        color: var(--text); vertical-align: middle;
+      }
+      table.param-table tbody tr:last-child td { border-bottom: none; }
+      table.param-table tbody tr:hover { background: var(--cream); }
+
+      /* coloured value pill */
+      .val-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3px 10px; border-radius: 20px; font-weight: 600; font-size: 12px;
+      }
+      .val-pill.safe   { background: #e8f8f0; color: #1e8449; }
+      .val-pill.mod    { background: #fef5e4; color: #b7770d; }
+      .val-pill.danger { background: #fdecea; color: #c0392b; }
+      .val-pill.neutral{ background: var(--cream); color: var(--text); }
+      .val-pill .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+      .dot.safe   { background: #27ae60; }
+      .dot.mod    { background: #f39c12; }
+      .dot.danger { background: #c0392b; }
+
+      .normal-range { font-size: 10.5px; color: var(--muted); }
+
+      /* assessment date badge */
+      .date-badge {
+        font-size: 11px; font-weight: 600; color: var(--muted);
+        background: var(--cream); border-radius: 6px;
+        padding: 2px 8px; white-space: nowrap;
+      }
+      .result-badge {
+        display: inline-block; padding: 3px 10px; border-radius: 20px;
+        font-size: 11px; font-weight: 700;
+      }
+      .result-badge.safe   { background: #e8f8f0; color: #1e8449; }
+      .result-badge.danger { background: #fdecea; color: #c0392b; }
+
+      @media (max-width: 640px) {
+        .chart-grid { grid-template-columns: 1fr; }
+        .chart-card.wide { grid-column: 1; }
+        .summary-strip { grid-template-columns: 1fr 1fr; }
+        .view-toggle { margin: 0 16px 24px; }
+        .chart-grid, .summary-strip, .param-group, .risk-legend { margin-left: 16px; margin-right: 16px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <%- include("includes/topbar.ejs") %>
+    <%- include("includes/sidebar.ejs") %>
+
+    <main class="main-content">
+      <div class="history-page">
+
+        <!-- Back link -->
+        <a href="/home" style="font-size:12px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;margin:0 24px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="13" height="13"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Dashboard
+        </a>
+
+        <%- include("includes/pageHero.ejs", { pageBadge: "Health History", pageTitle: "Your <em>Assessment</em> History", pageSub: "Track how your clinical parameters change over time. Green = safe, amber = moderate, red = high risk." }) %>
+
+        <% if (!assessments || assessments.length === 0) { %>
+          <!-- Empty state -->
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h3>No assessments yet</h3>
+            <p>Complete your first health risk assessment to start building your history. Your data will appear here as charts and a detailed table.</p>
+            <a href="/riskTracker" class="empty-cta">Run First Assessment →</a>
+          </div>
+        <% } else {
+          const total   = assessments.length;
+          const highRisk = assessments.filter(a => a.prediction === 1).length;
+          const latest  = assessments[assessments.length - 1]; // newest (array is oldest→newest)
+        %>
+
+        <!-- Summary strip -->
+        <div class="summary-strip">
+          <div class="ss-card">
+            <div class="ss-label">Total Assessments</div>
+            <div class="ss-value"><%= total %></div>
+            <div class="ss-sub">Last 30 records</div>
+          </div>
+          <div class="ss-card <%= highRisk > 0 ? 'risk-high' : 'risk-ok' %>">
+            <div class="ss-label">High-Risk Results</div>
+            <div class="ss-value"><%= highRisk %></div>
+            <div class="ss-sub"><%= total - highRisk %> clear</div>
+          </div>
+          <div class="ss-card">
+            <div class="ss-label">Latest Result</div>
+            <div class="ss-value" style="font-size:15px;margin-top:4px;">
+              <span class="result-badge <%= latest.prediction === 1 ? 'danger' : 'safe' %>">
+                <%= latest.risk_label %>
+              </span>
+            </div>
+            <div class="ss-sub"><%= new Date(latest.assessed_at).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) %></div>
+          </div>
+        </div>
+
+        <!-- View toggle -->
+        <div class="view-toggle">
+          <button class="vt-btn active" id="btnChart" onclick="switchView('chart')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Charts
+          </button>
+          <button class="vt-btn" id="btnTable" onclick="switchView('table')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            Table
+          </button>
+        </div>
+
+        <!-- ══ CHART VIEW ══ -->
+        <div id="chartView">
+
+          <div class="risk-legend">
+            <span class="rl-item"><span class="rl-dot safe"></span> Safe / Normal</span>
+            <span class="rl-item"><span class="rl-dot mod"></span> Moderate risk</span>
+            <span class="rl-item"><span class="rl-dot danger"></span> High risk</span>
+          </div>
+
+          <div class="chart-grid">
+
+            <!-- Blood Pressure -->
+            <div class="chart-card">
+              <div class="chart-title">Blood Pressure</div>
+              <div class="chart-sub">Systolic (mmHg) &amp; Diastolic (mmHg) — Normal: 90–120 / 60–80</div>
+              <div class="chart-wrap"><canvas id="chartBP"></canvas></div>
+            </div>
+
+            <!-- Blood Sugar -->
+            <div class="chart-card">
+              <div class="chart-title">Blood Sugar (RBS)</div>
+              <div class="chart-sub">mg/dL — Normal: 70–140</div>
+              <div class="chart-wrap"><canvas id="chartRBS"></canvas></div>
+            </div>
+
+            <!-- Heart Rate -->
+            <div class="chart-card">
+              <div class="chart-title">Heart Rate</div>
+              <div class="chart-sub">bpm — Normal: 60–100</div>
+              <div class="chart-wrap"><canvas id="chartHR"></canvas></div>
+            </div>
+
+            <!-- Hemoglobin -->
+            <div class="chart-card">
+              <div class="chart-title">Hemoglobin (HB)</div>
+              <div class="chart-sub">g/dL — Normal: 11–16</div>
+              <div class="chart-wrap"><canvas id="chartHB"></canvas></div>
+            </div>
+
+            <!-- HbA1c -->
+            <div class="chart-card">
+              <div class="chart-title">HbA1c</div>
+              <div class="chart-sub">% — Normal: &lt;5.7</div>
+              <div class="chart-wrap"><canvas id="chartHBA1C"></canvas></div>
+            </div>
+
+            <!-- Body Temp -->
+            <div class="chart-card">
+              <div class="chart-title">Body Temperature</div>
+              <div class="chart-sub">°F — Normal: 97–99</div>
+              <div class="chart-wrap"><canvas id="chartTemp"></canvas></div>
+            </div>
+
+            <!-- Respiratory Rate -->
+            <div class="chart-card">
+              <div class="chart-title">Respiratory Rate (RR)</div>
+              <div class="chart-sub">breaths/min — Normal: 12–20</div>
+              <div class="chart-wrap"><canvas id="chartRR"></canvas></div>
+            </div>
+
+          </div>
+        </div><!-- /chartView -->
+
+        <!-- ══ TABLE VIEW ══ -->
+        <div id="tableView">
+
+          <!-- Vital Signs group -->
+          <div class="param-group">
+            <div class="param-group-title">Vital Signs</div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Systolic BP<br><span class="normal-range">Normal 90–120 mmHg</span></th>
+                    <th>Diastolic BP<br><span class="normal-range">Normal 60–80 mmHg</span></th>
+                    <th>Body Temp<br><span class="normal-range">Normal 97–99 °F</span></th>
+                    <th>Heart Rate<br><span class="normal-range">Normal 60–100 bpm</span></th>
+                    <th>RR<br><span class="normal-range">Normal 12–20 /min</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% assessments.slice().reverse().forEach(a => { %>
+                  <tr>
+                    <td><span class="date-badge"><%= new Date(a.assessed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %><br><span style="font-weight:400;font-size:10px"><%= new Date(a.assessed_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) %></span></span></td>
+                    <td><%- valuePill(a.systolic_bp, 90, 120, 140, 'mmHg') %></td>
+                    <td><%- valuePill(a.diastolic_bp, 60, 80, 90, 'mmHg') %></td>
+                    <td><%- valuePill(a.body_temp, 97, 99, 100.5, '°F') %></td>
+                    <td><%- valuePill(a.heart_rate, 60, 100, 120, 'bpm') %></td>
+                    <td><%- valuePill(a.rr, 12, 20, 25, '/min') %></td>
+                  </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Lab Values group -->
+          <div class="param-group">
+            <div class="param-group-title">Lab Values</div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Blood Sugar (RBS)<br><span class="normal-range">Normal 70–140 mg/dL</span></th>
+                    <th>Hemoglobin (HB)<br><span class="normal-range">Normal 11–16 g/dL</span></th>
+                    <th>HbA1c<br><span class="normal-range">Normal &lt;5.7 %</span></th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% assessments.slice().reverse().forEach(a => { %>
+                  <tr>
+                    <td><span class="date-badge"><%= new Date(a.assessed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></span></td>
+                    <td><%- valuePill(a.rbs, 70, 140, 200, 'mg/dL') %></td>
+                    <td><%- valuePill(a.hb, 11, 16, null, 'g/dL', true) %></td>
+                    <td><%- hba1cPill(a.hba1c) %></td>
+                    <td><span class="result-badge <%= a.prediction === 1 ? 'danger' : 'safe' %>"><%= a.risk_label %></span></td>
+                  </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Demographics group -->
+          <div class="param-group">
+            <div class="param-group-title">Obstetric History (at time of assessment)</div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Age</th>
+                    <th>Gravida (G)</th>
+                    <th>Para (P)</th>
+                    <th>Living (L)</th>
+                    <th>Abortion (A)</th>
+                    <th>Death (D)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% assessments.slice().reverse().forEach(a => { %>
+                  <tr>
+                    <td><span class="date-badge"><%= new Date(a.assessed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></span></td>
+                    <td><span class="val-pill neutral"><%= a.age %></span></td>
+                    <td><span class="val-pill neutral"><%= a.gravida %></span></td>
+                    <td><span class="val-pill neutral"><%= a.para %></span></td>
+                    <td><span class="val-pill neutral"><%= a.living %></span></td>
+                    <td><span class="val-pill <%= a.abortion > 0 ? 'mod' : 'neutral' %>"><span class="dot <%= a.abortion > 0 ? 'mod' : '' %>"></span><%= a.abortion %></span></td>
+                    <td><span class="val-pill <%= a.death > 0 ? 'danger' : 'neutral' %>"><span class="dot <%= a.death > 0 ? 'danger' : '' %>"></span><%= a.death %></span></td>
+                  </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div><!-- /tableView -->
+
+        <% } /* end else assessments.length > 0 */ %>
+
+        <%- include("includes/pageFooter.ejs") %>
+      </div>
+    </main>
+
+    <%
+    // ── EJS helper functions (rendered server-side into data attrs) ──
+    // valuePill(value, safeMin, safeMax, dangerThreshold, unit, invertLow)
+    // Returns the HTML string for a coloured pill
+    function valuePill(val, safeMin, safeMax, dangerThreshold, unit, invertLow) {
+      if (val === null || val === undefined) return '<span class="val-pill neutral">—</span>';
+      const v = parseFloat(val);
+      let cls = 'safe';
+      if (invertLow) {
+        // Low is bad (e.g. hemoglobin)
+        if (v < safeMin) cls = 'danger';
+        else if (v > safeMax) cls = 'mod';
+      } else {
+        if (dangerThreshold !== null && v >= dangerThreshold) cls = 'danger';
+        else if (v > safeMax || v < safeMin) cls = 'mod';
+      }
+      return `<span class="val-pill ${cls}"><span class="dot ${cls}"></span>${v} ${unit}</span>`;
+    }
+    function hba1cPill(val) {
+      if (val === null || val === undefined) return '<span class="val-pill neutral">—</span>';
+      const v = parseFloat(val);
+      let cls = v < 5.7 ? 'safe' : v < 6.5 ? 'mod' : 'danger';
+      return `<span class="val-pill ${cls}"><span class="dot ${cls}"></span>${v}%</span>`;
+    }
+    %>
+
+    <script>
+    /* ── Raw data from server ── */
+    const ASSESSMENTS = <%- JSON.stringify(assessments) %>;
+
+    const labels = ASSESSMENTS.map(a => {
+      const d = new Date(a.assessed_at);
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    });
+
+    /* Colour each point by risk level for that assessment */
+    function riskColor(a, alpha) {
+      const prob = parseFloat(a.prob_high_risk) || 0;
+      if (a.prediction === 1 && prob >= 70) return `rgba(192,57,43,${alpha})`;
+      if (a.prediction === 1 || prob >= 40)  return `rgba(243,156,18,${alpha})`;
+      return `rgba(39,174,96,${alpha})`;
+    }
+
+    /* ── Normal-range band plugin ── */
+    const bandPlugin = (min, max) => ({
+      id: 'band',
+      beforeDraw(chart) {
+        const { ctx, chartArea: ca, scales: { y } } = chart;
+        if (!ca) return;
+        const yMin = y.getPixelForValue(min);
+        const yMax = y.getPixelForValue(max);
+        ctx.save();
+        ctx.fillStyle = 'rgba(39,174,96,0.07)';
+        ctx.fillRect(ca.left, yMax, ca.right - ca.left, yMin - yMax);
+        ctx.restore();
+      }
+    });
+
+    /* ── Default chart options factory ── */
+    function makeOpts(yMin, yMax, safeMin, safeMax) {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 700 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => labels[items[0].dataIndex],
+              afterLabel: (item) => {
+                const a = ASSESSMENTS[item.dataIndex];
+                return `Risk: ${a.risk_label} (${a.prob_high_risk ?? '—'}% high-risk prob)`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(44,32,24,0.05)' },
+            ticks: { font: { size: 10, family: 'DM Sans' }, color: '#8a7a6e', maxRotation: 30 }
+          },
+          y: {
+            min: yMin,
+            max: yMax,
+            grid: { color: 'rgba(44,32,24,0.05)' },
+            ticks: { font: { size: 10, family: 'DM Sans' }, color: '#8a7a6e' }
+          }
+        }
+      };
+    }
+
+    /* ── Build a dataset ── */
+    function buildDataset(field, label, safeMin, safeMax) {
+      const vals = ASSESSMENTS.map(a => a[field] !== null ? parseFloat(a[field]) : null);
+      const pointColors = ASSESSMENTS.map(a => riskColor(a, 1));
+      const pointBg     = ASSESSMENTS.map(a => riskColor(a, 0.18));
+      return {
+        label,
+        data: vals,
+        borderColor: '#c4707a',
+        borderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        pointBackgroundColor: pointBg,
+        pointBorderColor: pointColors,
+        pointBorderWidth: 2,
+        tension: 0.35,
+        fill: false,
+        spanGaps: true,
+      };
+    }
+
+    /* ── Render charts ── */
+    function initCharts() {
+      const A = ASSESSMENTS;
+
+      // Blood Pressure (dual-line)
+      new Chart(document.getElementById('chartBP'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Systolic',
+              data: A.map(a => a.systolic_bp),
+              borderColor: '#c4707a', borderWidth: 2,
+              pointBackgroundColor: A.map(a => riskColor(a, 0.2)),
+              pointBorderColor: A.map(a => riskColor(a, 1)),
+              pointRadius: 5, pointBorderWidth: 2, tension: 0.35, fill: false, spanGaps: true
+            },
+            {
+              label: 'Diastolic',
+              data: A.map(a => a.diastolic_bp),
+              borderColor: '#7ba68a', borderWidth: 2,
+              pointBackgroundColor: 'rgba(123,166,138,0.2)',
+              pointBorderColor: '#7ba68a',
+              pointRadius: 5, tension: 0.35, fill: false, spanGaps: true
+            }
+          ]
+        },
+        options: {
+          ...makeOpts(40, 180, 60, 120),
+          plugins: {
+            ...makeOpts(40,180,60,120).plugins,
+            legend: { display: true, position: 'bottom',
+              labels: { font: { size: 11, family: 'DM Sans' }, color: '#8a7a6e', boxWidth: 12, padding: 16 } }
+          }
+        },
+        plugins: [bandPlugin(60, 120)]
+      });
+
+      // RBS
+      new Chart(document.getElementById('chartRBS'), {
+        type: 'line',
+        data: { labels, datasets: [buildDataset('rbs', 'RBS', 70, 140)] },
+        options: makeOpts(40, 250, 70, 140),
+        plugins: [bandPlugin(70, 140)]
+      });
+
+      // Heart Rate
+      new Chart(document.getElementById('chartHR'), {
+        type: 'line',
+        data: { labels, datasets: [buildDataset('heart_rate', 'HR', 60, 100)] },
+        options: makeOpts(40, 160, 60, 100),
+        plugins: [bandPlugin(60, 100)]
+      });
+
+      // HB
+      new Chart(document.getElementById('chartHB'), {
+        type: 'line',
+        data: { labels, datasets: [buildDataset('hb', 'HB', 11, 16)] },
+        options: makeOpts(5, 20, 11, 16),
+        plugins: [bandPlugin(11, 16)]
+      });
+
+      // HbA1c
+      new Chart(document.getElementById('chartHBA1C'), {
+        type: 'line',
+        data: { labels, datasets: [buildDataset('hba1c', 'HbA1c', 4, 5.7)] },
+        options: makeOpts(3, 10, 4, 5.7),
+        plugins: [bandPlugin(4, 5.7)]
+      });
+
+      // Body Temp
+      new Chart(document.getElementById('chartTemp'), {
+        type: 'line',
+        data: { labels, datasets: [buildDataset('body_temp', 'Temp', 97, 99)] },
+        options: makeOpts(95, 104, 97, 99),
+        plugins: [bandPlugin(97, 99)]
+      });
+
+      // RR
+      new Chart(document.getElementById('chartRR'), {
+        type: 'line',
+        data: { labels, datasets: [buildDataset('rr', 'RR', 12, 20)] },
+        options: makeOpts(8, 35, 12, 20),
+        plugins: [bandPlugin(12, 20)]
+      });
+    }
+
+    /* ── View toggle ── */
+    function switchView(v) {
+      const isChart = v === 'chart';
+      document.getElementById('chartView').style.display = isChart ? 'block' : 'none';
+      document.getElementById('tableView').style.display = isChart ? 'none' : 'block';
+      document.getElementById('btnChart').classList.toggle('active', isChart);
+      document.getElementById('btnTable').classList.toggle('active', !isChart);
+    }
+
+    /* ── Init ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      if (ASSESSMENTS.length > 0) initCharts();
+    });
+    </script>
+
+    <script src="dash.js"></script>
+  </body>
+</html>

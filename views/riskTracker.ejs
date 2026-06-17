@@ -471,6 +471,13 @@
           learning model and should not replace professional clinical judgment
           or diagnosis. Always consult your doctor.
         </div>
+
+        <div id="historyPrompt" style="display:none;margin-top:16px;text-align:center;">
+          <a href="/history" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--rose-deep);text-decoration:none;padding:10px 22px;border:1.5px solid var(--rose);border-radius:50px;transition:background .2s;" onmouseover="this.style.background='var(--rose-light)'" onmouseout="this.style.background=''">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="14" height="14"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 0 .5-4"/><polyline points="3 3 3 7 7 7"/></svg>
+            View in History
+          </a>
+        </div>
         <%- include("includes/pageFooter.ejs") %>
       </div>
     </main>
@@ -543,6 +550,10 @@
             json.probability.no_risk + "%";
           document.getElementById("valDanger").textContent =
             json.probability.high_risk + "%";
+
+          // Show "View in History" link
+          const hp = document.getElementById("historyPrompt");
+          if (hp) hp.style.display = "";
 
           setTimeout(() => {
             document.getElementById("barSafe").style.width =

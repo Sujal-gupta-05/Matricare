@@ -1,0 +1,10 @@
+{
+  "[ejs]": {
+    "editor.formatOnSave": false,
+    "editor.formatOnPaste": false
+  },
+  "editor.formatOnSave": false,
+  "files.associations": {
+    "*.ejs": "html"
+  }
+}

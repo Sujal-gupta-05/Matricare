@@ -93,6 +93,7 @@
   const pageRoutes = {
     dashboard: "/home",
     tracker: "/tracker",
+    history: "/history",
     alerts: "/alerts",
     yoga: "/yogaAndExercises",
     nutrition: "/nutrition",

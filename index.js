@@ -1,6 +1,7 @@
 const express = require("express");
 const app = express();
 const db = require("./config/db");
+const { generateAlerts, countAlerts, getThresholds } = require("./utils/alertEngine");
 console.log(db);
 const bcrypt = require("bcrypt");
 const port = 8080;
@@ -13,11 +14,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use(
   session({
     secret: "matricareSecretKey",
-
     resave: false,
-
     saveUninitialized: false,
-
     cookie: {
       secure: false,
     },
@@ -66,24 +64,13 @@ app.get("/signup", (req, res) => {
 app.post("/signup", async (req, res) => {
   try {
     const { name, mobile, password, role } = req.body;
-
-    // Hash Password
     const hashedPassword = await bcrypt.hash(password, 10);
-
-    // SQL Query
-    const sql = `
-            INSERT INTO users(name, mobile, password, role)
-            VALUES (?, ?, ?, ?)
-        `;
-
+    const sql = `INSERT INTO users(name, mobile, password, role) VALUES (?, ?, ?, ?)`;
     const values = [name, mobile, hashedPassword, role];
-
     await db.execute(sql, values);
-
     res.send("User Registered Successfully");
   } catch (err) {
     console.log(err);
-
     res.send("Signup Failed");
   }
 });
@@ -98,7 +85,6 @@ app.get("/logout", (req, res) => {
       console.log(err);
       return res.send("Error logging out");
     }
-
     res.redirect("/login");
   });
 });
@@ -106,39 +92,26 @@ app.get("/logout", (req, res) => {
 app.post("/login", async (req, res) => {
   try {
     const { mobile, password } = req.body;
-
     console.log("MOBILE:", mobile);
     console.log("PASSWORD:", password);
 
-    // Find user
-    const sql = `
-            SELECT * FROM users
-            WHERE mobile = ?
-        `;
-
+    const sql = `SELECT * FROM users WHERE mobile = ?`;
     const [users] = await db.execute(sql, [mobile]);
-
     console.log("USERS FOUND:", users);
 
-    // User not found
     if (users.length === 0) {
       return res.status(401).json({ error: "User Not Found" });
     }
 
     const user = users[0];
-
     console.log("DB HASH:", user.password);
 
-    // Compare passwords
     const isMatch = await bcrypt.compare(password, user.password);
-
     console.log("MATCH RESULT:", isMatch);
 
     if (!isMatch) {
       return res.status(401).json({ error: "Incorrect Password" });
     }
-
-    // Store user in session
 
     req.session.user = {
       id: user.id,
@@ -146,7 +119,6 @@ app.post("/login", async (req, res) => {
       role: user.role,
     };
 
-    // Check if profile exists
     const [profiles] = await db.execute(
       "SELECT * FROM mother_profiles WHERE user_id = ?",
       [user.id]
@@ -159,7 +131,6 @@ app.post("/login", async (req, res) => {
     return res.json({ redirect: "/home" });
   } catch (err) {
     console.log(err);
-
     res.status(500).json({ error: "Login Failed" });
   }
 });
@@ -172,31 +143,59 @@ function isLoggedIn(req, res, next) {
   }
 }
 
-app.get("/setup-profile", isLoggedIn, async (req, res) => {
-  const hour = new Date().getHours();
-  const greeting =
-    hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+/**
+ * Shared helper — fetches the latest assessment for the current user
+ * and returns { latestAssessment, alertCount }.
+ * Never throws; on DB error, returns safe defaults.
+ */
+async function getAlertData(userId) {
+  try {
+    const [rows] = await db.execute(
+      `SELECT * FROM risk_assessments
+       WHERE user_id = ?
+       ORDER BY assessed_at DESC
+       LIMIT 1`,
+      [userId]
+    );
+    const latestAssessment = rows.length > 0 ? rows[0] : null;
+    const alertCount = countAlerts(latestAssessment);
+    return { latestAssessment, alertCount };
+  } catch (err) {
+    console.error("getAlertData error:", err.message);
+    return { latestAssessment: null, alertCount: 0 };
+  }
+}
 
+// ── Greeting helper ─────────────────────────────────────────────
+function getGreeting() {
+  const hour = new Date().getHours();
+  return hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+}
+
+// ── Routes ──────────────────────────────────────────────────────
+
+app.get("/setup-profile", isLoggedIn, async (req, res) => {
+  const greeting = getGreeting();
   const [profiles] = await db.execute(
     "SELECT * FROM mother_profiles WHERE user_id = ?",
     [req.session.user.id]
   );
-
   const profile = profiles.length > 0 ? profiles[0] : null;
   const editing = req.query.edit === "true";
+  const { alertCount } = await getAlertData(req.session.user.id);
 
   res.render("setUpProfile", {
     user: req.session.user,
     greeting,
     profile,
     editing,
+    alertCount,
   });
 });
 
 app.post("/setup-profile", isLoggedIn, async (req, res) => {
   try {
-    const { age, height, weight, pregnancy_week, due_date, blood_group } =
-      req.body;
+    const { age, height, weight, pregnancy_week, due_date, blood_group } = req.body;
 
     const [existing] = await db.execute(
       "SELECT * FROM mother_profiles WHERE user_id = ?",
@@ -204,32 +203,14 @@ app.post("/setup-profile", isLoggedIn, async (req, res) => {
     );
 
     if (existing.length > 0) {
-      // Update existing profile
       await db.execute(
         `UPDATE mother_profiles SET age=?, height=?, weight=?, pregnancy_week=?, due_date=?, blood_group=? WHERE user_id=?`,
-        [
-          age,
-          height,
-          weight,
-          pregnancy_week,
-          due_date,
-          blood_group,
-          req.session.user.id,
-        ]
+        [age, height, weight, pregnancy_week, due_date, blood_group, req.session.user.id]
       );
     } else {
-      // Insert new profile
       await db.execute(
         `INSERT INTO mother_profiles (user_id, age, height, pregnancy_week, due_date, blood_group, weight) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
-          req.session.user.id,
-          age,
-          height,
-          pregnancy_week,
-          due_date,
-          blood_group,
-          weight,
-        ]
+        [req.session.user.id, age, height, pregnancy_week, due_date, blood_group, weight]
       );
     }
 
@@ -246,27 +227,15 @@ app.get("/home", isLoggedIn, async (req, res) => {
       "SELECT * FROM mother_profiles WHERE user_id = ?",
       [req.session.user.id]
     );
-
-    let profile = null;
-
-    if (profiles.length > 0) {
-      profile = profiles[0];
-    }
-
-    const hour = new Date().getHours();
-
-    let greeting = "Good Evening";
-
-    if (hour < 12) {
-      greeting = "Good Morning";
-    } else if (hour < 17) {
-      greeting = "Good Afternoon";
-    }
+    const profile = profiles.length > 0 ? profiles[0] : null;
+    const greeting = getGreeting();
+    const { alertCount } = await getAlertData(req.session.user.id);
 
     res.render("home", {
       user: req.session.user,
       profile,
       greeting,
+      alertCount,
     });
   } catch (err) {
     console.log("HOME ERROR");
@@ -281,10 +250,9 @@ app.get("/yogaAndExercises", isLoggedIn, async (req, res) => {
     [req.session.user.id]
   );
   const profile = profiles.length > 0 ? profiles[0] : null;
-  const hour = new Date().getHours();
-  const greeting =
-    hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
-  res.render("yogaAndExercises", { user: req.session.user, profile, greeting });
+  const greeting = getGreeting();
+  const { alertCount } = await getAlertData(req.session.user.id);
+  res.render("yogaAndExercises", { user: req.session.user, profile, greeting, alertCount });
 });
 
 app.get("/nutrition", isLoggedIn, async (req, res) => {
@@ -293,10 +261,9 @@ app.get("/nutrition", isLoggedIn, async (req, res) => {
     [req.session.user.id]
   );
   const profile = profiles.length > 0 ? profiles[0] : null;
-  const hour = new Date().getHours();
-  const greeting =
-    hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
-  res.render("nutrition", { user: req.session.user, profile, greeting });
+  const greeting = getGreeting();
+  const { alertCount } = await getAlertData(req.session.user.id);
+  res.render("nutrition", { user: req.session.user, profile, greeting, alertCount });
 });
 
 app.get("/riskTracker", isLoggedIn, async (req, res) => {
@@ -305,10 +272,9 @@ app.get("/riskTracker", isLoggedIn, async (req, res) => {
     [req.session.user.id]
   );
   const profile = profiles.length > 0 ? profiles[0] : null;
-  const hour = new Date().getHours();
-  const greeting =
-    hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
-  res.render("riskTracker", { user: req.session.user, profile, greeting });
+  const greeting = getGreeting();
+  const { alertCount } = await getAlertData(req.session.user.id);
+  res.render("riskTracker", { user: req.session.user, profile, greeting, alertCount });
 });
 
 // Fix tracker route mismatch
@@ -316,18 +282,120 @@ app.get("/tracker", isLoggedIn, async (req, res) => {
   res.redirect("/riskTracker");
 });
 
-// Proxy /predict to the Python model server
-app.post("/predict", async (req, res) => {
+// ── Alerts page ─────────────────────────────────────────────────
+app.get("/alerts", isLoggedIn, async (req, res) => {
+  try {
+    const [profiles] = await db.execute(
+      "SELECT * FROM mother_profiles WHERE user_id = ?",
+      [req.session.user.id]
+    );
+    const profile = profiles.length > 0 ? profiles[0] : null;
+    const greeting = getGreeting();
+
+    // Fetch the most recent assessment
+    const [rows] = await db.execute(
+      `SELECT * FROM risk_assessments
+       WHERE user_id = ?
+       ORDER BY assessed_at DESC
+       LIMIT 1`,
+      [req.session.user.id]
+    );
+    const latestAssessment = rows.length > 0 ? rows[0] : null;
+
+    // Generate structured alerts and count
+    const alerts = generateAlerts(latestAssessment);
+    const alertCount = alerts.length;
+    const thresholds = getThresholds();
+
+    res.render("alerts", {
+      user: req.session.user,
+      profile,
+      greeting,
+      latestAssessment,
+      alerts,
+      alertCount,
+      thresholds,
+    });
+  } catch (err) {
+    console.error("ALERTS ERROR:", err);
+    res.status(500).send("Could not load alerts.");
+  }
+});
+
+// Proxy /predict to the Python model server — save result to DB
+app.post("/predict", isLoggedIn, async (req, res) => {
   try {
     const response = await axios.post(
       "http://127.0.0.1:5001/predict",
       req.body
     );
-    res.json(response.data);
+    const data = response.data;
+
+    // Persist to risk_assessments
+    try {
+      const b = req.body;
+      await db.execute(
+        `INSERT INTO risk_assessments
+          (user_id, age, gravida, para, living, abortion, death,
+           systolic_bp, diastolic_bp, body_temp, heart_rate, rr,
+           rbs, hb, hba1c,
+           prediction, risk_label, prob_no_risk, prob_high_risk)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        [
+          req.session.user.id,
+          b.Age, b.G, b.P, b.L, b.A, b.D,
+          b.SystolicBP, b.DiastolicBP, b.BodyTemp, b.HeartRate, b.RR,
+          b.RBS, b.HB, b.HBA1C,
+          data.prediction,
+          data.label,
+          data.probability?.no_risk ?? null,
+          data.probability?.high_risk ?? null,
+        ]
+      );
+    } catch (dbErr) {
+      console.error("Failed to save assessment:", dbErr.message);
+    }
+
+    res.json(data);
   } catch (err) {
     res.status(503).json({
       error:
         "Model server unavailable. It may still be starting — try again in a moment.",
     });
+  }
+});
+
+// History page — last 30 assessments for the logged-in user
+app.get("/history", isLoggedIn, async (req, res) => {
+  try {
+    const [profiles] = await db.execute(
+      "SELECT * FROM mother_profiles WHERE user_id = ?",
+      [req.session.user.id]
+    );
+    const profile = profiles.length > 0 ? profiles[0] : null;
+    const greeting = getGreeting();
+    const { alertCount } = await getAlertData(req.session.user.id);
+
+    const [rows] = await db.execute(
+      `SELECT * FROM risk_assessments
+       WHERE user_id = ?
+       ORDER BY assessed_at DESC
+       LIMIT 30`,
+      [req.session.user.id]
+    );
+
+    // Reverse so charts go oldest → newest
+    const assessments = rows.slice().reverse();
+
+    res.render("history", {
+      user: req.session.user,
+      profile,
+      greeting,
+      assessments,
+      alertCount,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Could not load history.");
   }
 });
