@@ -5,7 +5,7 @@
 
 /* ── Layout ── */
 .main-content {
-  margin-left: var(--sidebar-w);
+  margin-left: 0;
   margin-top: var(--topbar-h);
   padding: 28px 28px 80px;
   transition: margin-left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
@@ -13,9 +13,12 @@
 .main-content.expanded {
   margin-left: 0;
 }
+body.sidebar-open .main-content {
+  margin-left: var(--sidebar-w);
+}
 @media (max-width: 860px) {
   .main-content {
-    margin-left: 0;
+    margin-left: 0 !important;
     margin-top: var(--topbar-h);
     padding: 20px 16px 80px;
   }
@@ -600,4 +603,24 @@
   font-size: 13px;
   color: var(--muted);
   line-height: 1.6;
+}
+
+
+/* ======================================================
+   POLISH — Nutrition Page UI Enhancements
+   ====================================================== */
+
+/* Page identity banner — deeper glow */
+.page-identity {
+  box-shadow: 0 16px 48px rgba(196, 112, 122, 0.34) !important;
+}
+
+/* Cards — better shadows */
+.card, .section-card {
+  box-shadow: 0 2px 12px rgba(44,32,24,0.05);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.card:hover, .section-card:hover {
+  box-shadow: 0 8px 28px rgba(44,32,24,0.09);
+  transform: translateY(-2px);
 }

@@ -364,3 +364,492 @@ html, body { height: 100%; font-family: "DM Sans", sans-serif; color: var(--text
   }
   .btn-pair .btn-outline { width: 100%; }
 }
+
+/* ============================================================
+   LOGIN PAGE — scoped polish
+   Everything below only applies on the login screen (body.login-page)
+   so the signup flow, which shares this stylesheet, is unaffected.
+   ============================================================ */
+
+/* Feature icons now render as SVGs on the login page */
+.login-page .feat-pip svg { width: 17px; height: 17px; }
+.login-page .feat-pip.rose svg { color: var(--rose-deep); }
+.login-page .feat-pip.sage svg { color: #3d7a52; }
+.login-page .feat-pip.sand svg { color: #9a7a3f; }
+
+/* Wider, better-proportioned split on large screens */
+body.login-page .auth-page {
+  grid-template-columns: 460px 1fr;
+}
+
+/* Left panel: spacing & hierarchy, rebalanced after dashboard card removal
+   (desktop split-layout only — the shared stylesheet already collapses
+   this panel into a top banner below 900px, so these rules are scoped
+   to the wide layout to avoid fighting that responsive behaviour) */
+@media (min-width: 900px) {
+  body.login-page .auth-panel {
+    padding: 64px 52px;
+    justify-content: center;
+  }
+  body.login-page .panel-brand { margin-bottom: 56px; }
+  body.login-page .panel-headline { margin-bottom: 40px; }
+  body.login-page .panel-headline h2 {
+    font-size: 34px;
+    line-height: 1.25;
+    margin-bottom: 16px;
+  }
+  body.login-page .panel-headline p {
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 340px;
+  }
+  body.login-page .panel-features li {
+    font-size: 15px;
+    gap: 14px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  body.login-page .panel-features li:last-child { margin-bottom: 0; }
+  body.login-page .feat-pip { width: 38px; height: 38px; }
+}
+
+/* Auth card: slightly wider, modern SaaS proportions */
+body.login-page .auth-form-side { padding: 56px 56px; }
+body.login-page .auth-card { max-width: 480px; }
+
+/* Heading hierarchy — make "Welcome Back" prominent */
+body.login-page .auth-heading { margin-bottom: 28px; }
+body.login-page .auth-heading h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+body.login-page .auth-heading p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* Tabs */
+body.login-page .auth-tabs { margin-bottom: 24px; }
+body.login-page .tab {
+  padding: 11px 0;
+  font-size: 14.5px;
+}
+
+/* Labels */
+body.login-page .input-group { margin-bottom: 18px; }
+body.login-page .input-group label {
+  font-size: 12.5px;
+  margin-bottom: 8px;
+}
+
+/* Inputs: larger, more comfortable, clearer borders */
+body.login-page .input-wrap input {
+  padding: 14px 14px 14px 44px;
+  font-size: 16px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(44, 32, 24, 0.18);
+}
+body.login-page .input-wrap input::placeholder {
+  color: #9c8d83;
+}
+body.login-page .input-wrap .input-icon svg {
+  width: 16px;
+  height: 16px;
+}
+body.login-page .input-wrap .input-icon {
+  left: 14px;
+}
+body.login-page .toggle-eye svg { width: 16px; height: 16px; }
+
+/* Modern, clear focus state */
+body.login-page .input-wrap input:focus {
+  border-color: var(--rose-deep);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(196, 112, 122, 0.16);
+}
+
+/* Buttons: bigger presence */
+body.login-page .btn-primary {
+  padding: 16px 22px;
+  font-size: 16px;
+}
+body.login-page .btn-otp {
+  height: 46px;
+  font-size: 13px;
+}
+body.login-page .forgot {
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+body.login-page .auth-switch {
+  font-size: 14px;
+  margin-top: 24px;
+}
+
+/* ===== Responsiveness for the login page ===== */
+@media (max-width: 1600px) {
+  body.login-page .auth-page { grid-template-columns: 420px 1fr; }
+}
+@media (min-width: 900px) and (max-width: 1366px) {
+  body.login-page .auth-page { grid-template-columns: 400px 1fr; }
+  body.login-page .auth-panel { padding: 52px 40px; }
+}
+@media (min-width: 900px) and (max-width: 1024px) {
+  body.login-page .auth-page { grid-template-columns: 360px 1fr; }
+  body.login-page .auth-panel { padding: 44px 32px; }
+  body.login-page .panel-headline h2 { font-size: 28px; }
+}
+
+/* Mid-width (panel collapses to a top banner — matches shared breakpoint) */
+@media (max-width: 899px) {
+  body.login-page .auth-card { max-width: 480px; }
+  body.login-page .auth-form-side { padding: 36px 28px 44px; }
+  body.login-page .auth-heading h1 { font-size: 28px; }
+}
+
+/* Mobile */
+@media (max-width: 599px) {
+  body.login-page .auth-form-side { padding: 28px 20px 36px; }
+  body.login-page .auth-heading { margin-bottom: 22px; }
+  body.login-page .auth-heading h1 { font-size: 26px; }
+  body.login-page .auth-heading p { font-size: 14px; }
+  body.login-page .input-group { margin-bottom: 16px; }
+  body.login-page .input-wrap input {
+    padding: 13px 13px 13px 40px;
+    font-size: 15px;
+  }
+  body.login-page .btn-primary {
+    font-size: 15px;
+    padding: 14px 20px;
+  }
+  body.login-page .auth-tabs { margin-bottom: 20px; }
+}
+
+/* ============================================================
+   SIGNUP PAGE — scoped polish, matched to the login page
+   Everything below only applies on the signup screen
+   (body.signup-page) so the login flow is unaffected.
+   ============================================================ */
+
+/* Feature icons now render as SVGs on the signup page */
+.signup-page .feat-pip svg { width: 17px; height: 17px; }
+.signup-page .feat-pip.rose svg { color: var(--rose-deep); }
+.signup-page .feat-pip.sage svg { color: #3d7a52; }
+.signup-page .feat-pip.sand svg { color: #9a7a3f; }
+
+/* Wider, better-proportioned split — matches the login page */
+body.signup-page .auth-page {
+  grid-template-columns: 460px 1fr;
+}
+
+/* Left panel: spacing & hierarchy (desktop split-layout only) */
+@media (min-width: 900px) {
+  body.signup-page .auth-panel {
+    padding: 64px 52px;
+    justify-content: center;
+  }
+  body.signup-page .panel-brand { margin-bottom: 56px; }
+  body.signup-page .panel-headline { margin-bottom: 32px; }
+  body.signup-page .panel-headline h2 {
+    font-size: 32px;
+    line-height: 1.25;
+    margin-bottom: 16px;
+  }
+  body.signup-page .panel-headline p {
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 340px;
+  }
+  body.signup-page .panel-features { margin-bottom: 0; }
+  body.signup-page .panel-features li {
+    font-size: 15px;
+    gap: 14px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  body.signup-page .panel-features li:last-child { margin-bottom: 0; }
+  body.signup-page .feat-pip { width: 38px; height: 38px; }
+}
+
+/* Community card removed — panel now ends after the feature list,
+   so give the last feature item room to breathe instead */
+
+/* Auth card: same width & breathing room as the login page */
+body.signup-page .auth-form-side { padding: 56px 56px; }
+body.signup-page .auth-card { max-width: 480px; }
+
+/* Heading hierarchy — matches login page */
+body.signup-page .auth-heading { margin-bottom: 22px; }
+body.signup-page .auth-heading h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+body.signup-page .auth-heading p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* Step indicator: clearer, more visible progress */
+body.signup-page .step-indicator { margin-bottom: 24px; }
+body.signup-page .step-dot {
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+  border-width: 2px;
+}
+body.signup-page .step-line { height: 3px; }
+
+/* Role selection step */
+body.signup-page .role-question {
+  font-size: 12.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+body.signup-page .role-row { gap: 14px; margin-bottom: 22px; }
+body.signup-page .role-card { padding: 20px 14px; border-radius: 16px; }
+body.signup-page .role-card .role-icon {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--rose-light);
+  color: var(--rose-deep);
+}
+body.signup-page .role-card .role-icon svg { width: 17px; height: 17px; }
+body.signup-page .role-card.selected .role-icon {
+  background: var(--rose-deep);
+  color: #fff;
+}
+body.signup-page .role-card .role-label { font-size: 14px; margin-bottom: 3px; }
+body.signup-page .role-card .role-sub { font-size: 12px; }
+
+/* Labels */
+body.signup-page .input-group { margin-bottom: 18px; }
+body.signup-page .input-group label {
+  font-size: 12.5px;
+  margin-bottom: 8px;
+}
+body.signup-page .form-row { gap: 14px; }
+
+/* Inputs: larger, clearer borders — matches login page */
+body.signup-page .input-wrap input {
+  padding: 14px 14px 14px 44px;
+  font-size: 16px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(44, 32, 24, 0.18);
+}
+body.signup-page .input-wrap input::placeholder {
+  color: #9c8d83;
+}
+body.signup-page .input-wrap .input-icon {
+  left: 14px;
+}
+body.signup-page .input-wrap .input-icon svg {
+  width: 16px;
+  height: 16px;
+}
+body.signup-page .toggle-eye svg { width: 16px; height: 16px; }
+body.signup-page .input-wrap input:focus {
+  border-color: var(--rose-deep);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(196, 112, 122, 0.16);
+}
+
+/* Password strength */
+body.signup-page .strength-bars { gap: 5px; margin-top: 9px; }
+body.signup-page .strength-bars span { height: 4px; }
+body.signup-page #strengthLabel { font-size: 12px; margin-top: 6px; }
+
+/* Buttons — matches login page presence */
+body.signup-page .btn-primary {
+  padding: 16px 22px;
+  font-size: 16px;
+}
+body.signup-page .btn-outline {
+  font-size: 14.5px;
+  padding: 13px 20px;
+}
+body.signup-page .btn-pair { gap: 12px; margin-top: 8px; }
+body.signup-page .auth-switch {
+  font-size: 14px;
+  margin-top: 24px;
+}
+body.signup-page .terms-note {
+  font-size: 12.5px;
+  margin-top: 16px;
+  line-height: 1.7;
+}
+
+/* ===== Responsiveness for the signup page ===== */
+@media (max-width: 1600px) {
+  body.signup-page .auth-page { grid-template-columns: 420px 1fr; }
+}
+@media (min-width: 900px) and (max-width: 1366px) {
+  body.signup-page .auth-page { grid-template-columns: 400px 1fr; }
+  body.signup-page .auth-panel { padding: 52px 40px; }
+}
+@media (min-width: 900px) and (max-width: 1024px) {
+  body.signup-page .auth-page { grid-template-columns: 360px 1fr; }
+  body.signup-page .auth-panel { padding: 44px 32px; }
+  body.signup-page .panel-headline h2 { font-size: 26px; }
+}
+
+/* Mid-width (panel collapses to a top banner — matches shared breakpoint) */
+@media (max-width: 899px) {
+  body.signup-page .auth-card { max-width: 480px; }
+  body.signup-page .auth-form-side { padding: 36px 28px 44px; }
+  body.signup-page .auth-heading h1 { font-size: 28px; }
+  body.signup-page .role-row { grid-template-columns: 1fr 1fr; }
+}
+
+/* Mobile */
+@media (max-width: 599px) {
+  body.signup-page .auth-form-side { padding: 28px 20px 36px; }
+  body.signup-page .auth-heading { margin-bottom: 20px; }
+  body.signup-page .auth-heading h1 { font-size: 26px; }
+  body.signup-page .auth-heading p { font-size: 14px; }
+  body.signup-page .input-group { margin-bottom: 16px; }
+  body.signup-page .form-row { grid-template-columns: 1fr; gap: 0; }
+  body.signup-page .input-wrap input {
+    padding: 13px 13px 13px 40px;
+    font-size: 15px;
+  }
+  body.signup-page .btn-primary {
+    font-size: 15px;
+    padding: 14px 20px;
+  }
+  body.signup-page .step-indicator { margin-bottom: 20px; }
+  body.signup-page .step-dot { width: 28px; height: 28px; font-size: 12px; }
+  body.signup-page .role-card { padding: 16px 10px; }
+}
+
+/* ======================================================
+   POLISH — Auth Pages UI Enhancements
+   ====================================================== */
+
+/* Auth panel — richer gradient */
+.auth-panel {
+  background: linear-gradient(155deg, #f5d4d9 0%, #f5ede3 45%, #d4eadf 100%) !important;
+}
+
+/* Brand dot — richer glow */
+.panel-brand-dot {
+  box-shadow: 0 5px 18px rgba(196,112,122,0.42) !important;
+}
+
+/* Panel headline — tighter tracking */
+.panel-headline h2 {
+  letter-spacing: -0.02em;
+}
+
+/* Feature pips — slightly larger + shadow */
+.feat-pip {
+  width: 34px !important;
+  height: 34px !important;
+  box-shadow: 0 2px 8px rgba(44,32,24,0.07);
+}
+
+/* Auth card — subtle shadow */
+.auth-card {
+  filter: drop-shadow(0 2px 24px rgba(44,32,24,0.06));
+}
+
+/* Auth heading — tighter tracking */
+.auth-heading h1 {
+  letter-spacing: -0.02em;
+}
+
+/* Divider — slightly more visible */
+.auth-divider {
+  background: rgba(44,32,24,0.1) !important;
+}
+
+/* Tabs — more polished active state */
+.tab.active {
+  box-shadow: 0 4px 14px rgba(196,112,122,0.3) !important;
+}
+.tab:not(.active):hover {
+  background: rgba(196,112,122,0.08);
+}
+
+/* Inputs — better focus ring and larger text */
+.input-wrap input {
+  transition: border-color 0.2s, box-shadow 0.25s, background 0.2s !important;
+}
+.input-wrap input:focus {
+  box-shadow: 0 0 0 4px rgba(232,160,168,0.2) !important;
+  border-color: var(--rose-deep) !important;
+}
+
+/* Primary button — richer gradient + shadow */
+.btn-primary {
+  box-shadow: 0 6px 20px rgba(196,112,122,0.32) !important;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s !important;
+}
+.btn-primary:hover {
+  box-shadow: 0 10px 28px rgba(196,112,122,0.42) !important;
+  transform: translateY(-1px) !important;
+}
+.btn-primary:active {
+  transform: translateY(0) !important;
+}
+
+/* OTP send button */
+.btn-otp {
+  transition: background 0.2s, border-color 0.2s, transform 0.15s !important;
+}
+.btn-otp:hover {
+  transform: translateY(-1px);
+}
+
+/* Outline button */
+.btn-outline {
+  transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.15s !important;
+}
+.btn-outline:hover {
+  transform: translateY(-1px);
+}
+
+/* Forgot password link */
+.forgot {
+  font-weight: 500 !important;
+  transition: color 0.18s !important;
+}
+
+/* Auth switch link */
+.auth-switch a {
+  font-weight: 700 !important;
+}
+
+/* Step indicator dots — better proportions */
+.step-dot {
+  font-size: 12px !important;
+  font-weight: 700;
+}
+.step-dot.active {
+  box-shadow: 0 3px 12px rgba(196,112,122,0.3);
+}
+.step-dot.done {
+  box-shadow: 0 3px 12px rgba(123,166,138,0.25);
+}
+
+/* Role cards — better hover depth */
+.role-card {
+  transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s !important;
+  box-shadow: 0 2px 8px rgba(44,32,24,0.04);
+}
+.role-card.selected {
+  box-shadow: 0 4px 18px rgba(196,112,122,0.18) !important;
+}
+.role-card:hover:not(.selected) {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 18px rgba(44,32,24,0.08) !important;
+}

@@ -20,6 +20,11 @@
     <%= greeting %>, <span><%= user.name %></span> 👋
   </h1>
 
+  <!-- Week pill — only when profile exists -->
+  <% if (typeof profile !== 'undefined' && profile && profile.pregnancy_week) { %>
+    <div class="week-pill">Week <%= profile.pregnancy_week %></div>
+  <% } %>
+
   <!-- Topbar action icons — use div, NOT nested <a> -->
   <div class="topbar-actions">
     <!-- Profile -->

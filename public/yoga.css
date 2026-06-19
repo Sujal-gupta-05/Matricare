@@ -5,7 +5,7 @@
 
 /* ── Layout ── */
 .main-content {
-  margin-left: var(--sidebar-w);
+  margin-left: 0;
   margin-top: var(--topbar-h);
   padding: 28px 28px 80px;
   transition: margin-left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
@@ -13,9 +13,12 @@
 .main-content.expanded {
   margin-left: 0;
 }
+body.sidebar-open .main-content {
+  margin-left: var(--sidebar-w);
+}
 @media (max-width: 860px) {
   .main-content {
-    margin-left: 0;
+    margin-left: 0 !important;
     margin-top: var(--topbar-h);
     padding: 20px 16px 80px;
   }
@@ -38,11 +41,13 @@
   letter-spacing: 0.1em;
   color: var(--muted);
   margin-bottom: 12px;
+  text-align: center;
 }
 .tabs {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  justify-content: center;
 }
 .tab {
   display: flex;
@@ -413,4 +418,21 @@
 }
 .steps-list {
   counter-reset: step;
+}
+
+
+/* ======================================================
+   POLISH — Yoga Page UI Enhancements
+   ====================================================== */
+
+/* Tabs — better transitions */
+.tab {
+  transition: border-color 0.2s, background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s !important;
+}
+.tab:hover:not(.active) {
+  transform: translateY(-2px);
+  border-color: var(--rose) !important;
+}
+.tab.active {
+  box-shadow: 0 6px 20px rgba(196,112,122,0.22) !important;
 }

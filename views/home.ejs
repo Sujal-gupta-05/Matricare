@@ -11,17 +11,12 @@
     <link rel="stylesheet" href="dash.css" />
   </head>
   <body>
-    <!-- ============================================================
-         MOBILE SIDEBAR OVERLAY
-         Shared across all pages — keep this directly in <body>
-    ============================================================ -->
     <div id="sidebarOverlay" class="sidebar-overlay"></div>
-    <%- include("includes/topbar.ejs") %> <%- include("includes/sidebar.ejs") %>
-    <!-- ============================================================
-         MAIN CONTENT — DASHBOARD PAGE
-         This section is PAGE-SPECIFIC. Replace with each page's content.
-    ============================================================ -->
+    <%- include("includes/topbar.ejs") %>
+    <%- include("includes/sidebar.ejs") %>
+
     <main class="main-content">
+
       <!-- ── Hero ── -->
       <section class="home-hero">
         <span class="home-hero-badge">MatriCare</span>
@@ -29,506 +24,255 @@
           Caring for <em>two heartbeats</em>, every step of the way.
         </h1>
         <p class="home-hero-sub">
-          A calm, simple space to look after your health, your baby, and
-          everything in between.
+          A calm, simple space to look after your health, your baby,
+          and everything in between.
         </p>
       </section>
 
       <!-- ── Profile completion prompt ── -->
       <% if(!profile){ %>
         <div class="profile-alert-card">
-          <div>
-            <h3>Complete Your Pregnancy Profile</h3>
-            <p>
-              Add your pregnancy details to receive
-              personalized recommendations.
-            </p>
+          <div class="profile-alert-inner">
+            <div class="profile-alert-text">
+              <div class="profile-alert-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     width="20" height="20">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <div>
+                <h3>Complete Your Pregnancy Profile</h3>
+                <p>Add your pregnancy details to receive personalised recommendations.</p>
+              </div>
+            </div>
+            <a href="/setup-profile" class="complete-profile-btn">Complete Now</a>
           </div>
-          <a href="/setup-profile" class="complete-profile-btn">
-            Complete Now
-          </a>
         </div>
       <% } %>
 
-      <!-- ── Track Your Health — centerpiece ── -->
-      <section
-        class="track-health-hero"
-        onclick="window.location.href='/riskTracker'"
-        role="button"
-        tabindex="0"
-      >
-        <div class="track-health-hero-glow"></div>
-        <div class="track-health-hero-icon">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            width="34"
-            height="34"
-          >
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-          </svg>
-        </div>
-        <h2 class="track-health-hero-title">Track Your Health</h2>
-        <p class="track-health-hero-sub">
-          Enter your clinical parameters and get an instant AI-powered
-          maternal risk assessment — built to help you stay informed and
-          confident.
-        </p>
-        <div class="track-health-hero-tags">
-          <span class="th-tag">Blood Pressure</span>
-          <span class="th-tag">Blood Sugar</span>
-          <span class="th-tag">Heart Rate</span>
-          <span class="th-tag">Hemoglobin</span>
-          <span class="th-tag">+more</span>
-        </div>
-        <div class="track-health-hero-cta">
-          <span>Run Assessment</span>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            width="16"
-            height="16"
-          >
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
-        </div>
-      </section>
+      <!-- ── Track Your Health ── -->
+      <div class="track-health-hero">
+        <div
+          class="track-health-hero-inner"
+          onclick="window.location.href='/riskTracker'"
+          role="button"
+          tabindex="0"
+        >
+          <div class="track-health-hero-glow"></div>
 
-      <!-- ── Quick links ── -->
-      <section class="home-quicklinks">
-        <a href="/nutrition" class="ql-card">
-          <div class="ql-icon sage">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
-              <path d="M11 2a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36A5.5 5.5 0 0 1 13 4.1c-.44-.06-.9-.1-1.36-.1Z"/>
+          <div class="track-health-hero-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 width="32" height="32">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
             </svg>
           </div>
-          <div>
-            <div class="ql-title">Nutrition</div>
-            <div class="ql-sub">Personalised meal &amp; diet guidance</div>
-          </div>
-        </a>
 
-        <a href="/yogaAndExercises" class="ql-card">
-          <div class="ql-icon rose">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
-              <circle cx="12" cy="4" r="1.5" />
-              <path d="M12 6c0 0-2 2-2 5" />
-              <path d="M12 6c0 0 2 2 2 5" />
-              <path d="M10 11l-3 5" />
-              <path d="M14 11l3 5" />
-              <path d="M7 16l-2 3" />
-              <path d="M17 16l2 3" />
+          <h2 class="track-health-hero-title">Track Your Health</h2>
+
+          <p class="track-health-hero-sub">
+            Enter your clinical parameters and get an instant AI-powered
+            maternal risk assessment — built to help you stay informed and
+            confident.
+          </p>
+
+          <div class="track-health-hero-tags">
+            <span class="th-tag">Blood Pressure</span>
+            <span class="th-tag">Blood Sugar</span>
+            <span class="th-tag">Heart Rate</span>
+            <span class="th-tag">Hemoglobin</span>
+            <span class="th-tag">+more</span>
+          </div>
+
+          <div class="track-health-hero-cta">
+            <span>Run Assessment</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                 width="16" height="16">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
             </svg>
-          </div>
-          <div>
-            <div class="ql-title">Yoga &amp; Exercises</div>
-            <div class="ql-sub">Safe routines for every trimester</div>
-          </div>
-        </a>
-
-        <a href="/setup-profile" class="ql-card">
-          <div class="ql-icon amber">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
-          <div>
-            <div class="ql-title">My Profile</div>
-            <div class="ql-sub">View or update your pregnancy details</div>
-          </div>
-        </a>
-      </section>
-
-      <!-- ── Find ASHA — NEW SECTION ── -->
-      <div class="card find-asha-card">
-        <div class="card-header">
-          <div class="find-asha-header-left">
-            <div class="find-asha-header-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                width="16"
-                height="16"
-              >
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-            </div>
-            <span class="card-title">Find ASHA Worker Near You</span>
-          </div>
-          <button class="card-action">View full map →</button>
-        </div>
-
-        <!-- Search bar for ASHA -->
-        <div class="asha-search-bar">
-          <div class="asha-search-input-wrap">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              width="14"
-              height="14"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search by name, area or centre…"
-              id="ashaSearch"
-            />
-          </div>
-          <button class="asha-locate-btn">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              width="14"
-              height="14"
-            >
-              <circle cx="12" cy="12" r="3" />
-              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-            </svg>
-            Use my location
-          </button>
-        </div>
-
-        <!-- Map placeholder -->
-        <div class="asha-map-placeholder">
-          <div class="map-grid"></div>
-          <!-- Decorative map pins -->
-          <div class="map-pin pin-a">
-            <div class="pin-dot available"></div>
-            <div class="pin-label">Sunita D.</div>
-          </div>
-          <div class="map-pin pin-b">
-            <div class="pin-dot busy"></div>
-            <div class="pin-label">Rekha S.</div>
-          </div>
-          <div class="map-pin pin-c">
-            <div class="pin-dot available"></div>
-            <div class="pin-label">Anita K.</div>
-          </div>
-          <div class="map-you">
-            <div class="you-pulse"></div>
-            <div class="you-dot"></div>
-            <div class="pin-label you-label">You</div>
-          </div>
-          <div class="map-overlay-msg">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              width="14"
-              height="14"
-            >
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-            3 ASHA workers within 3.5 km
-          </div>
-        </div>
-
-        <!-- ASHA Worker List -->
-        <div class="card-body" style="padding-top: 0">
-          <div class="asha-list" id="ashaList">
-            <div class="asha-item" data-name="sunita devi">
-              <div class="asha-avatar">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  width="18"
-                  height="18"
-                >
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </div>
-              <div class="asha-info">
-                <div class="asha-name">Sunita Devi</div>
-                <div class="asha-dist">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    width="10"
-                    height="10"
-                    stroke-linecap="round"
-                  >
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  1.2 km · Sector 4 Health Centre
-                </div>
-              </div>
-              <span class="asha-status available">Available</span>
-              <button class="asha-contact-btn">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  width="13"
-                  height="13"
-                  stroke-linecap="round"
-                >
-                  <path
-                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.45 2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.27a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
-                  />
-                </svg>
-                Contact
-              </button>
-            </div>
-
-            <div class="asha-item" data-name="rekha sharma">
-              <div class="asha-avatar">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  width="18"
-                  height="18"
-                >
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </div>
-              <div class="asha-info">
-                <div class="asha-name">Rekha Sharma</div>
-                <div class="asha-dist">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    width="10"
-                    height="10"
-                    stroke-linecap="round"
-                  >
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  2.5 km · Primary Health Centre
-                </div>
-              </div>
-              <span class="asha-status busy">On Visit</span>
-              <button class="asha-contact-btn" disabled>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  width="13"
-                  height="13"
-                  stroke-linecap="round"
-                >
-                  <path
-                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.45 2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.27a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
-                  />
-                </svg>
-                Busy
-              </button>
-            </div>
-
-            <div class="asha-item" data-name="anita kumari">
-              <div class="asha-avatar">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  width="18"
-                  height="18"
-                >
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </div>
-              <div class="asha-info">
-                <div class="asha-name">Anita Kumari</div>
-                <div class="asha-dist">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    width="10"
-                    height="10"
-                    stroke-linecap="round"
-                  >
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  3.1 km · Community Clinic
-                </div>
-              </div>
-              <span class="asha-status available">Available</span>
-              <button class="asha-contact-btn">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  width="13"
-                  height="13"
-                  stroke-linecap="round"
-                >
-                  <path
-                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.45 2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.27a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
-                  />
-                </svg>
-                Contact
-              </button>
-            </div>
           </div>
         </div>
       </div>
-      <!-- ── Find ASHA — END ── -->
-    
-      <!-- ── Maternal Guide — Footer ── -->
+
+      <!-- ── Quick links ── -->
+      <section class="home-quicklinks">
+        <div class="home-quicklinks-grid">
+
+          <a href="/nutrition" class="ql-card">
+            <div class="ql-icon sage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   width="22" height="22">
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.667 0-.43-.163-.813-.434-1.1-.268-.28-.43-.663-.43-1.088 0-.924.746-1.671 1.67-1.671h1.979c3.07 0 5.567-2.497 5.567-5.567C21.5 6.01 17.28 2 12 2z"/>
+                <circle cx="8.5" cy="10.5" r="1"/>
+                <circle cx="12.5" cy="7.5" r="1"/>
+                <circle cx="15.5" cy="11.5" r="1"/>
+              </svg>
+            </div>
+            <div class="ql-text">
+              <div class="ql-title">Nutrition</div>
+              <div class="ql-sub">Personalised meal &amp; diet guidance</div>
+            </div>
+            <div class="ql-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" width="15" height="15">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </a>
+
+          <a href="/yogaAndExercises" class="ql-card">
+            <div class="ql-icon rose">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   width="22" height="22">
+                <circle cx="12" cy="4" r="1.5"/>
+                <path d="M12 6v5l-3 3"/>
+                <path d="M12 11l3 3"/>
+                <path d="M9 14l-2 5"/>
+                <path d="M15 14l2 5"/>
+              </svg>
+            </div>
+            <div class="ql-text">
+              <div class="ql-title">Yoga &amp; Exercises</div>
+              <div class="ql-sub">Safe routines for every trimester</div>
+            </div>
+            <div class="ql-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" width="15" height="15">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </a>
+
+          <a href="/setup-profile" class="ql-card">
+            <div class="ql-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   width="22" height="22">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div class="ql-text">
+              <div class="ql-title">My Profile</div>
+              <div class="ql-sub">View or update your pregnancy details</div>
+            </div>
+            <div class="ql-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" width="15" height="15">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+      <!-- ── Maternal Guide ── -->
       <footer class="maternal-guide">
-        <div class="mg-header">
-          <span class="mg-badge">Maternal Guide</span>
-          <h2 class="mg-title">How to make the best use of MatriCare</h2>
-          <p class="mg-sub">
-            A quick walkthrough of every part of the app, so you can get the
-            most out of your pregnancy journey.
-          </p>
-        </div>
+        <div class="maternal-guide-inner">
 
-        <div class="mg-grid">
-          <div class="mg-item">
-            <div class="mg-num">01</div>
-            <div>
-              <div class="mg-item-title">Complete your profile first</div>
-              <div class="mg-item-text">
-                Add your age, height, weight, pregnancy week and due date so
-                every recommendation across the app is personalised to you.
+          <div class="mg-header">
+            <span class="mg-badge">Maternal Guide</span>
+            <h2 class="mg-title">How to make the best use of MatriCare</h2>
+            <p class="mg-sub">
+              A quick walkthrough of every part of the app, so you can get
+              the most out of your pregnancy journey.
+            </p>
+          </div>
+
+          <div class="mg-grid">
+            <div class="mg-item">
+              <div class="mg-num">01</div>
+              <div>
+                <div class="mg-item-title">Complete your profile first</div>
+                <div class="mg-item-text">
+                  Add your age, height, weight, pregnancy week and due date so
+                  every recommendation across the app is personalised to you.
+                </div>
+              </div>
+            </div>
+            <div class="mg-item">
+              <div class="mg-num">02</div>
+              <div>
+                <div class="mg-item-title">Track Your Health regularly</div>
+                <div class="mg-item-text">
+                  Use the Risk Tracker to log clinical readings like blood
+                  pressure, sugar and hemoglobin. The AI model flags potential
+                  risks early so you can act on time.
+                </div>
+              </div>
+            </div>
+            <div class="mg-item">
+              <div class="mg-num">03</div>
+              <div>
+                <div class="mg-item-title">Follow your nutrition plan</div>
+                <div class="mg-item-text">
+                  Visit the Nutrition page for diet guidance tailored to your
+                  trimester — helping you and your baby get the right nourishment.
+                </div>
+              </div>
+            </div>
+            <div class="mg-item">
+              <div class="mg-num">04</div>
+              <div>
+                <div class="mg-item-title">Stay active with safe yoga</div>
+                <div class="mg-item-text">
+                  Explore the Yoga &amp; Exercises section for routines designed
+                  to be safe and beneficial at every stage of pregnancy.
+                </div>
+              </div>
+            </div>
+            <div class="mg-item">
+              <div class="mg-num">05</div>
+              <div>
+                <div class="mg-item-title">Connect with an ASHA worker</div>
+                <div class="mg-item-text">
+                  Find a nearby ASHA worker for in-person guidance, routine
+                  check-ups and community health support whenever you need it.
+                </div>
+              </div>
+            </div>
+            <div class="mg-item">
+              <div class="mg-num">06</div>
+              <div>
+                <div class="mg-item-title">Keep your profile updated</div>
+                <div class="mg-item-text">
+                  As your pregnancy progresses, update your week, weight and
+                  health details so the app continues to give accurate insights.
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="mg-item">
-            <div class="mg-num">02</div>
-            <div>
-              <div class="mg-item-title">Track Your Health regularly</div>
-              <div class="mg-item-text">
-                Use the Risk Tracker to log clinical readings like blood
-                pressure, sugar and hemoglobin. The AI model flags potential
-                risks early so you can act on time.
-              </div>
-            </div>
+          <div class="mg-footer-note">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
+              <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/>
+            </svg>
+            MatriCare — built to support mothers and ASHA workers with simple, accessible maternal health tools.
           </div>
 
-          <div class="mg-item">
-            <div class="mg-num">03</div>
-            <div>
-              <div class="mg-item-title">Follow your nutrition plan</div>
-              <div class="mg-item-text">
-                Visit the Nutrition page for diet guidance tailored to your
-                trimester — helping you and your baby get the right
-                nourishment.
-              </div>
-            </div>
-          </div>
-
-          <div class="mg-item">
-            <div class="mg-num">04</div>
-            <div>
-              <div class="mg-item-title">Stay active with safe yoga</div>
-              <div class="mg-item-text">
-                Explore the Yoga &amp; Exercises section for routines designed
-                to be safe and beneficial at every stage of pregnancy.
-              </div>
-            </div>
-          </div>
-
-          <div class="mg-item">
-            <div class="mg-num">05</div>
-            <div>
-              <div class="mg-item-title">Connect with an ASHA worker</div>
-              <div class="mg-item-text">
-                Find a nearby ASHA worker for in-person guidance, routine
-                check-ups and community health support whenever you need it.
-              </div>
-            </div>
-          </div>
-
-          <div class="mg-item">
-            <div class="mg-num">06</div>
-            <div>
-              <div class="mg-item-title">Keep your profile updated</div>
-              <div class="mg-item-text">
-                As your pregnancy progresses, update your week, weight and
-                health details so the app continues to give you accurate,
-                relevant insights.
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mg-footer-note">
-          MatriCare — built to support mothers and ASHA workers with simple,
-          accessible maternal health tools. 🌸
         </div>
       </footer>
 
-</main>
-    <!-- ============================================================
-         MAIN CONTENT — DASHBOARD PAGE — END
-    ============================================================ -->
+    </main>
 
-    <!-- Track Health card keyboard accessibility -->
     <script>
-      const trackHero = document.querySelector(".track-health-hero");
-      if (trackHero) {
-        trackHero.addEventListener("keydown", (e) => {
+      const trackHeroInner = document.querySelector(".track-health-hero-inner");
+      if (trackHeroInner) {
+        trackHeroInner.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             window.location.href = "/riskTracker";
           }
-        });
-      }
-    </script>
-
-    <!-- ASHA live search filter -->
-    <script>
-      const ashaSearch = document.getElementById("ashaSearch");
-      const ashaItems = document.querySelectorAll("#ashaList .asha-item");
-      if (ashaSearch) {
-        ashaSearch.addEventListener("input", () => {
-          const q = ashaSearch.value.toLowerCase().trim();
-          ashaItems.forEach((item) => {
-            const name = item.dataset.name || "";
-            const text = item.textContent.toLowerCase();
-            item.style.display = !q || text.includes(q) ? "" : "none";
-          });
         });
       }
     </script>

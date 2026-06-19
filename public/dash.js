@@ -1,5 +1,5 @@
 /* ===================================
-   MatriCare — Dashboard Script
+   MatriCare — Dashboard Script (Improved)
 =================================== */
 
 (function () {
@@ -15,77 +15,51 @@
     return window.innerWidth < 860;
   }
 
+  // Sidebar starts collapsed by default on all screen sizes.
+  // It opens only when the hamburger is clicked.
+
   function openSidebar() {
     sidebar.classList.add("open");
-    sidebar.classList.remove("collapsed");
-    if (menuBtn) menuBtn.style.display = "none";
+    overlay.classList.add("active");
+    document.body.classList.add("sidebar-open");
     if (isMobile()) {
-      overlay.classList.add("active");
       document.body.style.overflow = "hidden";
     }
   }
 
   function closeSidebar() {
-    if (isMobile()) {
-      // on mobile: slide it fully off screen
-      sidebar.classList.remove("open");
-      overlay.classList.remove("active");
-      document.body.style.overflow = "";
+    sidebar.classList.remove("open");
+    overlay.classList.remove("active");
+    document.body.classList.remove("sidebar-open");
+    document.body.style.overflow = "";
+  }
+
+  function toggleSidebar() {
+    if (sidebar.classList.contains("open")) {
+      closeSidebar();
     } else {
-      // on desktop: collapse it, shift content left
-      sidebar.classList.add("collapsed");
-      const main = document.querySelector(".main-content");
-      const topbar = document.querySelector(".topbar");
-      if (main) main.classList.add("expanded");
-      document.body.classList.add("sidebar-collapsed");
-      if (topbar) topbar.classList.add("expanded");
+      openSidebar();
     }
-    if (menuBtn) menuBtn.style.display = "flex";
   }
 
-  function reopenDesktop() {
-    sidebar.classList.remove("collapsed");
-    const main = document.querySelector(".main-content");
-    const topbar = document.querySelector(".topbar");
-    if (main) main.classList.remove("expanded");
-    document.body.classList.remove("sidebar-collapsed");
-    if (topbar) topbar.classList.remove("expanded");
-    if (menuBtn) menuBtn.style.display = "none";
-  }
-
-  // Hamburger button in topbar — opens on mobile, toggles on desktop
-  menuBtn &&
-    menuBtn.addEventListener("click", () => {
-      if (isMobile()) {
-        openSidebar();
-      } else {
-        if (sidebar.classList.contains("collapsed")) {
-          reopenDesktop();
-        }
-        // do nothing if already open — only X button can close it
-      }
-    });
+  // Hamburger button in topbar — toggles sidebar
+  menuBtn && menuBtn.addEventListener("click", toggleSidebar);
 
   // Close button inside sidebar
   closeBtn && closeBtn.addEventListener("click", closeSidebar);
 
-  // Overlay click closes on mobile
+  // Overlay click closes sidebar
   overlay && overlay.addEventListener("click", closeSidebar);
 
-  // Escape key
+  // Escape key closes sidebar
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeSidebar();
   });
 
-  // When resizing from mobile to desktop, reset mobile state
+  // On resize: if going to desktop with sidebar closed, reset overflow
   window.addEventListener("resize", () => {
     if (!isMobile()) {
-      overlay.classList.remove("active");
       document.body.style.overflow = "";
-      // if it was open on mobile, keep it open on desktop
-      if (sidebar.classList.contains("open")) {
-        sidebar.classList.remove("open");
-      }
     }
   });
 
@@ -132,6 +106,7 @@
   }
 
   setActiveFromURL();
+
   /* ── Vitals ring animation ── */
   function animateRing() {
     const fill = document.getElementById("ringFill");

@@ -229,3 +229,77 @@
         box-sizing: border-box;
     }
 }
+
+
+/* ======================================================
+   POLISH — Setup Profile UI Enhancements
+   ====================================================== */
+
+/* Profile card — richer shadow */
+.profile-card {
+  box-shadow: 0 8px 36px rgba(44,32,24,0.09), 0 2px 10px rgba(44,32,24,0.04) !important;
+  border: 1px solid rgba(44,32,24,0.06);
+}
+
+/* Title — tighter tracking */
+.profile-title {
+  font-size: 32px !important;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* Profile badge */
+.profile-badge {
+  border: 1px solid rgba(196,112,122,0.2);
+  box-shadow: 0 2px 8px rgba(196,112,122,0.1);
+}
+
+/* Input fields — better focus */
+.field input {
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s !important;
+  background: #fdf9f7;
+}
+.field input:focus {
+  border-color: #c4707a !important;
+  box-shadow: 0 0 0 4px rgba(196,112,122,0.15) !important;
+  background: #fff !important;
+}
+
+/* Save button — gradient + shadow */
+.save-btn {
+  background: linear-gradient(135deg, #c4707a, #a85060) !important;
+  box-shadow: 0 6px 20px rgba(196,112,122,0.32) !important;
+  letter-spacing: 0.02em;
+  transition: transform 0.18s, box-shadow 0.2s, opacity 0.2s !important;
+}
+.save-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 26px rgba(196,112,122,0.42) !important;
+  opacity: 0.95;
+}
+
+/* View fields — cleaner */
+.view-field {
+  transition: box-shadow 0.2s;
+}
+.view-field:hover {
+  box-shadow: 0 3px 12px rgba(44,32,24,0.07);
+}
+
+/* Completion bar — more polished */
+.completion-bar {
+  height: 10px !important;
+  background: #f0e4e6 !important;
+}
+.completion-fill {
+  background: linear-gradient(90deg, #e8a0a8, #c4707a, #a85060) !important;
+  box-shadow: 0 2px 6px rgba(196,112,122,0.3);
+}
+
+/* Cancel button */
+.cancel-btn {
+  transition: background 0.2s, color 0.2s, transform 0.15s !important;
+}
+.cancel-btn:hover {
+  transform: translateY(-1px) !important;
+}

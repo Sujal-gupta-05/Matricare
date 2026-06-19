@@ -1,0 +1,261 @@
+/* =============================================
+   MatriCare — Health History Page Stylesheet
+   Aligned with dash.css design system
+   (mirrors the riskTracker.css / yoga.css pattern:
+    wider 1180px container, larger type scale)
+   ============================================= */
+
+/* ── Page wrapper ── */
+.history-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 32px 88px;
+}
+
+/* ── Back link ── */
+.history-page .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  margin: 28px 0 4px;
+  padding: 6px 0;
+  transition: color 0.18s;
+}
+.history-page .back-link:hover { color: var(--rose-deep); }
+
+/* ── Page hero override — bigger, matches tracker/yoga scale ── */
+.history-page .home-hero {
+  max-width: 100%;
+  margin: 0;
+  padding: 32px 0 32px;
+  text-align: left;
+}
+.history-page .home-hero-title {
+  font-size: 42px;
+  letter-spacing: -0.01em;
+}
+.history-page .home-hero-sub {
+  font-size: 16.5px;
+  line-height: 1.75;
+  max-width: 680px;
+  margin: 0;
+}
+
+/* ── Toggle bar ── */
+.view-toggle {
+  display: flex; align-items: center; gap: 8px;
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 50px; padding: 5px;
+  width: fit-content; margin: 0 0 32px;
+  box-shadow: 0 2px 10px rgba(44,32,24,0.04);
+}
+.vt-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 22px; border-radius: 50px; border: none;
+  background: transparent; cursor: pointer;
+  font-family: "DM Sans", sans-serif; font-size: 14px; font-weight: 600;
+  color: var(--muted); transition: background .2s, color .2s;
+}
+.vt-btn svg { width: 15px; height: 15px; }
+.vt-btn:hover:not(.active) { background: var(--rose-light); color: var(--rose-deep); }
+.vt-btn.active {
+  background: var(--rose-deep); color: #fff;
+  box-shadow: 0 4px 14px rgba(196,112,122,.3);
+}
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center; padding: 88px 32px;
+  background: #fff; border-radius: 24px;
+  border: 1px solid var(--border);
+}
+.empty-icon { font-size: 52px; margin-bottom: 20px; }
+.empty-state h3 {
+  font-family: "Playfair Display", serif; font-size: 26px;
+  font-weight: 600; margin-bottom: 12px; color: var(--text);
+}
+.empty-state p {
+  font-size: 15px; color: var(--muted); max-width: 420px;
+  margin: 0 auto 28px; line-height: 1.7;
+}
+.empty-cta {
+  display: inline-block; padding: 14px 34px;
+  background: linear-gradient(135deg, var(--rose-deep), #a85060);
+  color: #fff; border-radius: 50px; text-decoration: none;
+  font-size: 14.5px; font-weight: 600;
+  box-shadow: 0 8px 22px rgba(196,112,122,.32);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.empty-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(196,112,122,.4); }
+
+/* ======================================================
+   SUMMARY STRIP — important, scannable at a glance
+   ====================================================== */
+.summary-strip {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; margin: 0 0 36px;
+}
+.ss-card {
+  position: relative;
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 20px; padding: 26px 28px;
+  overflow: hidden;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.ss-card::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0;
+  height: 4px; background: var(--rose-deep);
+}
+.ss-card.risk-high::before { background: #c0392b; }
+.ss-card.risk-ok::before   { background: #27ae60; }
+.ss-card:hover { box-shadow: 0 10px 30px rgba(44,32,24,0.08); transform: translateY(-2px); }
+
+.ss-label {
+  font-size: 11.5px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+}
+.ss-value {
+  font-family: "Playfair Display", serif;
+  font-size: 36px; font-weight: 600; line-height: 1; color: var(--text);
+}
+.ss-value.is-badge { font-size: 17px; font-family: "DM Sans", sans-serif; margin-top: 6px; }
+.ss-sub { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.ss-card.risk-high .ss-value { color: #c0392b; }
+.ss-card.risk-ok  .ss-value { color: #27ae60; }
+
+/* ======================================================
+   CHART GRID
+   ====================================================== */
+.risk-legend {
+  display: flex; gap: 22px; flex-wrap: wrap;
+  margin: 0 0 24px; font-size: 13px; color: var(--muted);
+}
+.rl-item { display: flex; align-items: center; gap: 7px; }
+.rl-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+.rl-dot.safe   { background: #27ae60; }
+.rl-dot.mod    { background: #f39c12; }
+.rl-dot.danger { background: #c0392b; }
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 24px; margin: 0 0 36px;
+}
+.chart-card {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 22px; padding: 24px 26px 20px;
+  transition: box-shadow 0.2s;
+}
+.chart-card:hover { box-shadow: 0 8px 26px rgba(44,32,24,0.06); }
+.chart-card.wide { grid-column: 1 / -1; }
+.chart-title {
+  font-size: 14px; font-weight: 700; letter-spacing: .03em;
+  color: var(--text); margin-bottom: 5px;
+}
+.chart-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+.chart-wrap { position: relative; height: 230px; }
+.chart-card.wide .chart-wrap { height: 280px; }
+
+/* ======================================================
+   TABLE VIEW
+   ====================================================== */
+#tableView { display: none; }
+.param-group { margin: 0 0 32px; }
+.param-group-title {
+  font-size: 12px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--rose-deep);
+  margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+}
+.param-group-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+.param-table-wrap {
+  overflow-x: auto; border-radius: 18px; border: 1px solid var(--border);
+  box-shadow: 0 4px 18px rgba(44,32,24,0.04);
+}
+table.param-table {
+  width: 100%; border-collapse: collapse;
+  background: #fff; font-size: 14px;
+}
+table.param-table thead th {
+  padding: 16px 18px; text-align: left;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--muted);
+  background: var(--cream); border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.param-table tbody td {
+  padding: 16px 18px; border-bottom: 1px solid var(--border);
+  color: var(--text); vertical-align: middle;
+}
+table.param-table tbody tr:last-child td { border-bottom: none; }
+table.param-table tbody tr:nth-child(even) { background: rgba(44,32,24,0.015); }
+table.param-table tbody tr:hover { background: var(--rose-light); }
+
+/* coloured value pill */
+.val-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 13px; border-radius: 20px; font-weight: 700; font-size: 13px;
+  white-space: nowrap;
+}
+.val-pill.safe   { background: #e8f8f0; color: #1e8449; }
+.val-pill.mod    { background: #fef5e4; color: #b7770d; }
+.val-pill.danger { background: #fdecea; color: #c0392b; }
+.val-pill.neutral{ background: var(--cream); color: var(--text); }
+.val-pill .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot.safe   { background: #27ae60; }
+.dot.mod    { background: #f39c12; }
+.dot.danger { background: #c0392b; }
+
+.normal-range { font-size: 11.5px; color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; display: inline-block; margin-top: 3px; }
+
+/* assessment date badge */
+.date-badge {
+  font-size: 12.5px; font-weight: 600; color: var(--text);
+  background: var(--cream); border-radius: 8px;
+  padding: 4px 10px; white-space: nowrap; display: inline-block;
+}
+.date-badge .badge-time { font-weight: 400; font-size: 11px; color: var(--muted); }
+.result-badge {
+  display: inline-block; padding: 5px 13px; border-radius: 20px;
+  font-size: 12px; font-weight: 700;
+}
+.result-badge.safe   { background: #e8f8f0; color: #1e8449; }
+.result-badge.danger { background: #fdecea; color: #c0392b; }
+
+/* ======================================================
+   RESPONSIVE
+   ====================================================== */
+@media (max-width: 1024px) {
+  .chart-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .history-page { padding: 0 22px 72px; }
+  .history-page .home-hero { padding: 24px 0 28px; }
+  .history-page .home-hero-title { font-size: 33px; }
+  .history-page .home-hero-sub { font-size: 15.5px; }
+  .summary-strip { gap: 14px; }
+  .ss-card { padding: 20px 20px; }
+  .ss-value { font-size: 28px; }
+}
+
+@media (max-width: 640px) {
+  .chart-grid { grid-template-columns: 1fr; }
+  .chart-card.wide { grid-column: 1; }
+  .summary-strip { grid-template-columns: 1fr; gap: 12px; }
+  .chart-wrap { height: 210px; }
+  .chart-card.wide .chart-wrap { height: 240px; }
+}
+
+@media (max-width: 480px) {
+  .history-page { padding: 0 16px 64px; }
+  .history-page .home-hero-title { font-size: 27px; }
+  .vt-btn { padding: 9px 16px; font-size: 13px; }
+  table.param-table { font-size: 13px; }
+  table.param-table thead th,
+  table.param-table tbody td { padding: 12px 14px; }
+}

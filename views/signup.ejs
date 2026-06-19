@@ -10,7 +10,7 @@
     />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
+  <body class="signup-page">
     <div class="auth-page">
       <!-- ===== LEFT PANEL ===== -->
       <div class="auth-panel">
@@ -35,34 +35,33 @@
 
         <ul class="panel-features">
           <li>
-            <div class="feat-pip rose">👩‍⚕️</div>
+            <div class="feat-pip rose">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
             Personalised maternal health dashboard
           </li>
           <li>
-            <div class="feat-pip sage">🤱</div>
+            <div class="feat-pip sage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="3.2" />
+                <path d="M6 21c0-4 2.7-6.5 6-6.5s6 2.5 6 6.5" />
+              </svg>
+            </div>
             Support for mothers &amp; ASHA workers
           </li>
           <li>
-            <div class="feat-pip sand">🔔</div>
+            <div class="feat-pip sand">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 1 0-12 0c0 3.2-1 4.6-2 6h16c-1-1.4-2-2.8-2-6z" />
+                <path d="M10.5 21a1.5 1.5 0 0 0 3 0" />
+              </svg>
+            </div>
             Early risk alerts &amp; complication flags
           </li>
         </ul>
-
-        <div class="panel-card">
-          <div class="pc-label">Community</div>
-          <div class="pc-name">50,000+ ASHA Workers</div>
-          <div class="pc-badge">Active Across India</div>
-          <div class="pc-stat-row">
-            <div class="pc-stat">
-              <div class="n">92%</div>
-              <div class="l">Detection</div>
-            </div>
-            <div class="pc-stat">
-              <div class="n">24/7</div>
-              <div class="l">Monitoring</div>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- ===== FORM SIDE ===== -->
@@ -84,30 +83,29 @@
 
           <!-- STEP 1 — Role -->
           <div id="step1">
-            <p
-              style="
-                font-size: 10.5px;
-                color: var(--muted);
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
-                font-weight: 600;
-                margin-bottom: 12px;
-              "
-            >
-              I am a…
-            </p>
+            <p class="role-question">I am a…</p>
             <div class="role-row">
               <div
                 class="role-card selected"
                 id="rolePregnant"
                 onclick="selectRole('pregnant')"
               >
-                <div class="role-icon">🤱</div>
+                <div class="role-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="3.2" />
+                    <path d="M6 21c0-4 2.7-6.5 6-6.5s6 2.5 6 6.5" />
+                  </svg>
+                </div>
                 <div class="role-label">Pregnant Mother</div>
                 <div class="role-sub">Track health &amp; care</div>
               </div>
               <div class="role-card" id="roleAsha" onclick="selectRole('asha')">
-                <div class="role-icon">👩‍⚕️</div>
+                <div class="role-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+                    <path d="M9 12l2 2 4-4" />
+                  </svg>
+                </div>
                 <div class="role-label">ASHA Worker</div>
                 <div class="role-sub">Manage patients</div>
               </div>
