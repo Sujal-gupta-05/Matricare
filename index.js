@@ -17,7 +17,9 @@ app.use(
     resave: false,
     saveUninitialized: false,
     cookie: {
-      secure: false,
+      secure: false, // set to true once served over HTTPS in production
+      httpOnly: true, // prevents client-side JS from reading the session cookie
+      sameSite: "lax", // basic CSRF hardening for cross-site requests
     },
   })
 );
@@ -50,6 +52,21 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// ── Prevent browser bfcache from showing stale pages on Back/Forward ──
+// Without this, hitting the Back button after login/logout just repaints
+// a cached copy of the old page (e.g. login/signup) instead of asking the
+// server again, so it looks like you're "still logged out" or "still on
+// signup" even though the session state has actually changed.
+app.use((req, res, next) => {
+  res.set(
+    "Cache-Control",
+    "no-store, no-cache, must-revalidate, private"
+  );
+  res.set("Pragma", "no-cache");
+  res.set("Expires", "0");
+  next();
+});
+
 app.listen(port, () => {
   console.log("✅ MatriCare running at http://localhost:8080");
 });
@@ -57,7 +74,17 @@ app.listen(port, () => {
 app.get("/", (req, res) => {
   res.render("main");
 });
-app.get("/signup", (req, res) => {
+
+// If someone is already logged in and lands on /signup or /login (e.g. by
+// pressing Back), send them onward instead of showing the form again.
+function isLoggedOut(req, res, next) {
+  if (req.session.user) {
+    return res.redirect("/home");
+  }
+  next();
+}
+
+app.get("/signup", isLoggedOut, (req, res) => {
   res.render("signup");
 });
 
@@ -75,7 +102,7 @@ app.post("/signup", async (req, res) => {
   }
 });
 
-app.get("/login", (req, res) => {
+app.get("/login", isLoggedOut, (req, res) => {
   res.render("login");
 });
 
@@ -85,6 +112,11 @@ app.get("/logout", (req, res) => {
       console.log(err);
       return res.send("Error logging out");
     }
+    // Belt-and-suspenders: session.destroy() invalidates the session
+    // server-side, but the browser may still hold the old cookie until a
+    // new one is issued. Clearing it explicitly avoids any stale
+    // session-id cookie lingering client-side.
+    res.clearCookie("connect.sid");
     res.redirect("/login");
   });
 });
@@ -140,6 +172,23 @@ function isLoggedIn(req, res, next) {
     next();
   } else {
     res.redirect("/login");
+  }
+}
+
+/**
+ * Auth guard for AJAX/fetch endpoints (as opposed to full page loads).
+ * A server-side redirect (used by isLoggedIn) is wrong here: fetch()
+ * silently follows 302s and hands the caller the *login page's HTML*
+ * with a 200 status, which breaks res.json() parsing on the client and
+ * surfaces as a confusing "Unexpected token '<'" error instead of a
+ * clean "please log in again" message. Returning 401 JSON lets the
+ * client detect the expired session and redirect itself properly.
+ */
+function requireAuthApi(req, res, next) {
+  if (req.session.user) {
+    next();
+  } else {
+    res.status(401).json({ error: "Session expired. Please log in again.", redirect: "/login" });
   }
 }
 
@@ -323,7 +372,7 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
 });
 
 // Proxy /predict to the Python model server — save result to DB
-app.post("/predict", isLoggedIn, async (req, res) => {
+app.post("/predict", requireAuthApi, async (req, res) => {
   try {
     const response = await axios.post(
       "http://127.0.0.1:5001/predict",

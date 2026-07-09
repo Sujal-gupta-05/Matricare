@@ -108,6 +108,14 @@ async function runPrediction() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
+
+    // Session expired mid-use — send the user back to login instead of
+    // trying (and failing) to parse an error as a prediction result.
+    if (res.status === 401) {
+      window.location.replace("/login");
+      return;
+    }
+
     const json = await res.json();
     if (json.error) throw new Error(json.error);
 
