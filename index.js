@@ -4,7 +4,7 @@ const db = require("./config/db");
 const { generateAlerts, countAlerts, getThresholds } = require("./utils/alertEngine");
 console.log(db);
 const bcrypt = require("bcrypt");
-const port = 8080;
+const port = process.env.PORT || 8080;
 const path = require("path");
 const { spawn } = require("child_process");
 const axios = require("axios");
@@ -68,7 +68,7 @@ app.use((req, res, next) => {
 });
 
 app.listen(port, () => {
-  console.log("✅ MatriCare running at http://localhost:8080");
+  console.log(`Server running on ${port}`);
 });
 
 app.get("/", (req, res) => {
