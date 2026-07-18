@@ -6,7 +6,6 @@ console.log(db);
 const bcrypt = require("bcrypt");
 const port = process.env.PORT || 8080;
 const path = require("path");
-const { spawn } = require("child_process");
 const axios = require("axios");
 const session = require("express-session");
 app.use(express.urlencoded({ extended: true }));
@@ -27,7 +26,10 @@ app.use(
 // ── Auto-start Python model server ──────────────────────────────
 const modelScript = path.join(__dirname, "model_server.py");
 const python = process.platform === "win32" ? "python" : "python3";
-const modelProc = spawn(python, [modelScript], { stdio: "inherit" });
+const response = await axios.post(
+  `${process.env.MODEL_SERVICE_URL}/predict`,
+  req.body
+);
 
 modelProc.on("error", (err) => {
   console.error("❌ Could not start model server:", err.message);
