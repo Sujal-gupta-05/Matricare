@@ -35,4 +35,4 @@ CREATE TABLE IF NOT EXISTS `risk_assessments` (
   PRIMARY KEY (`id`),
   KEY `idx_user_time` (`user_id`, `assessed_at`),
   CONSTRAINT `ra_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+);
