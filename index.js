@@ -17,9 +17,7 @@ app.use(
     resave: false,
     saveUninitialized: false,
     cookie: {
-      secure: false, // set to true once served over HTTPS in production
-      httpOnly: true, // prevents client-side JS from reading the session cookie
-      sameSite: "lax", // basic CSRF hardening for cross-site requests
+      secure: false,
     },
   })
 );
@@ -67,6 +65,31 @@ app.use((req, res, next) => {
   next();
 });
 
+// If an ASHA user somehow lands on a mother-only page, send them home.
+const MOTHER_ONLY_PATHS = [
+  "/home",
+  "/setup-profile",
+  "/yogaAndExercises",
+  "/nutrition",
+  "/riskTracker",
+  "/tracker",
+  "/alerts",
+  "/history",
+  "/predict",
+  "/appointments",
+  "/chat",
+];
+app.use((req, res, next) => {
+  if (
+    req.session.user &&
+    req.session.user.role === "asha" &&
+    MOTHER_ONLY_PATHS.includes(req.path)
+  ) {
+    return res.redirect("/asha/home");
+  }
+  next();
+});
+
 app.listen(port, () => {
   console.log("✅ MatriCare running at http://localhost:8080");
 });
@@ -79,7 +102,7 @@ app.get("/", (req, res) => {
 // pressing Back), send them onward instead of showing the form again.
 function isLoggedOut(req, res, next) {
   if (req.session.user) {
-    return res.redirect("/home");
+    return res.redirect(req.session.user.role === "asha" ? "/asha/home" : "/home");
   }
   next();
 }
@@ -98,6 +121,9 @@ app.post("/signup", async (req, res) => {
     res.send("User Registered Successfully");
   } catch (err) {
     console.log(err);
+    if (err.code === "ER_DUP_ENTRY") {
+      return res.send("This mobile number is already registered. Please log in instead.");
+    }
     res.send("Signup Failed");
   }
 });
@@ -112,11 +138,6 @@ app.get("/logout", (req, res) => {
       console.log(err);
       return res.send("Error logging out");
     }
-    // Belt-and-suspenders: session.destroy() invalidates the session
-    // server-side, but the browser may still hold the old cookie until a
-    // new one is issued. Clearing it explicitly avoids any stale
-    // session-id cookie lingering client-side.
-    res.clearCookie("connect.sid");
     res.redirect("/login");
   });
 });
@@ -151,6 +172,18 @@ app.post("/login", async (req, res) => {
       role: user.role,
     };
 
+    // ── ASHA workers get routed to their own setup/dashboard ──
+    if (user.role === "asha") {
+      const [ashaProfiles] = await db.execute(
+        "SELECT * FROM asha_profiles WHERE user_id = ?",
+        [user.id]
+      );
+      if (ashaProfiles.length === 0) {
+        return res.json({ redirect: "/asha/setup-profile" });
+      }
+      return res.json({ redirect: "/asha/home" });
+    }
+
     const [profiles] = await db.execute(
       "SELECT * FROM mother_profiles WHERE user_id = ?",
       [user.id]
@@ -175,21 +208,76 @@ function isLoggedIn(req, res, next) {
   }
 }
 
-/**
- * Auth guard for AJAX/fetch endpoints (as opposed to full page loads).
- * A server-side redirect (used by isLoggedIn) is wrong here: fetch()
- * silently follows 302s and hands the caller the *login page's HTML*
- * with a 200 status, which breaks res.json() parsing on the client and
- * surfaces as a confusing "Unexpected token '<'" error instead of a
- * clean "please log in again" message. Returning 401 JSON lets the
- * client detect the expired session and redirect itself properly.
- */
-function requireAuthApi(req, res, next) {
-  if (req.session.user) {
-    next();
-  } else {
-    res.status(401).json({ error: "Session expired. Please log in again.", redirect: "/login" });
+function isMother(req, res, next) {
+  if (req.session.user && req.session.user.role === "mother") return next();
+  return res.status(403).send("This page is only available to mothers.");
+}
+
+function isAsha(req, res, next) {
+  if (req.session.user && req.session.user.role === "asha") return next();
+  return res.status(403).send("This page is only available to ASHA workers.");
+}
+
+/** Fetch the asha_profiles row for a given users.id (or null). */
+async function getAshaProfile(userId) {
+  const [rows] = await db.execute(
+    "SELECT * FROM asha_profiles WHERE user_id = ?",
+    [userId]
+  );
+  return rows.length > 0 ? rows[0] : null;
+}
+
+/** Fetch the mother_profiles row for a given users.id (or null). */
+async function getMotherProfile(userId) {
+  const [rows] = await db.execute(
+    "SELECT * FROM mother_profiles WHERE user_id = ?",
+    [userId]
+  );
+  return rows.length > 0 ? rows[0] : null;
+}
+
+/** True if this ASHA currently has an active mapping to this mother_profiles.id */
+async function verifyMotherAccess(ashaId, motherId) {
+  const [rows] = await db.execute(
+    "SELECT * FROM asha_mother_mapping WHERE asha_id = ? AND mother_id = ? AND status = 'active'",
+    [ashaId, motherId]
+  );
+  return rows.length > 0;
+}
+
+/** Get (or lazily create) the chat_rooms row linking a mother and an asha. */
+async function getOrCreateChatRoom(motherId, ashaId) {
+  const [existing] = await db.execute(
+    "SELECT * FROM chat_rooms WHERE mother_id = ? AND asha_id = ?",
+    [motherId, ashaId]
+  );
+  if (existing.length > 0) return existing[0];
+  const [result] = await db.execute(
+    "INSERT INTO chat_rooms (mother_id, asha_id) VALUES (?, ?)",
+    [motherId, ashaId]
+  );
+  const [rows] = await db.execute("SELECT * FROM chat_rooms WHERE id = ?", [
+    result.insertId,
+  ]);
+  return rows[0];
+}
+
+/** True if sessionUserId (a users.id) is a participant of this chat room. Returns the room row (with owning user ids) or null. */
+async function verifyRoomAccess(roomId, sessionUserId) {
+  const [rows] = await db.execute(
+    `SELECT cr.*, mp.user_id AS mother_user_id, ap.user_id AS asha_user_id
+     FROM chat_rooms cr
+     JOIN mother_profiles mp ON mp.id = cr.mother_id
+     JOIN asha_profiles ap ON ap.id = cr.asha_id
+     WHERE cr.id = ?`,
+    [roomId]
+  );
+  if (rows.length === 0) return null;
+  const room = rows[0];
+  if (room.mother_user_id !== sessionUserId && room.asha_user_id !== sessionUserId) {
+    return null;
   }
+  return room;
 }
 
 /**
@@ -372,7 +460,7 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
 });
 
 // Proxy /predict to the Python model server — save result to DB
-app.post("/predict", requireAuthApi, async (req, res) => {
+app.post("/predict", isLoggedIn, async (req, res) => {
   try {
     const response = await axios.post(
       "http://127.0.0.1:5001/predict",
@@ -446,5 +534,499 @@ app.get("/history", isLoggedIn, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).send("Could not load history.");
+  }
+});
+
+// ══════════════════════════════════════════════════════════════
+// ASHA WORKER ROUTES
+// ══════════════════════════════════════════════════════════════
+
+// ── ASHA profile setup ──────────────────────────────────────────
+app.get("/asha/setup-profile", isLoggedIn, isAsha, async (req, res) => {
+  const greeting = getGreeting();
+  const ashaProfile = await getAshaProfile(req.session.user.id);
+  const editing = req.query.edit === "true";
+  res.render("ashaSetupProfile", {
+    user: req.session.user,
+    greeting,
+    ashaProfile,
+    editing,
+  });
+});
+
+app.post("/asha/setup-profile", isLoggedIn, isAsha, async (req, res) => {
+  try {
+    const { employee_code, district, village, health_center, qualification, phone } =
+      req.body;
+    const existing = await getAshaProfile(req.session.user.id);
+
+    if (existing) {
+      await db.execute(
+        `UPDATE asha_profiles
+         SET employee_code=?, district=?, village=?, health_center=?, qualification=?, phone=?
+         WHERE user_id=?`,
+        [employee_code, district, village, health_center, qualification, phone, req.session.user.id]
+      );
+    } else {
+      await db.execute(
+        `INSERT INTO asha_profiles (user_id, employee_code, district, village, health_center, qualification, phone)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [req.session.user.id, employee_code, district, village, health_center, qualification, phone]
+      );
+    }
+    res.redirect("/asha/home");
+  } catch (err) {
+    console.error(err);
+    res.send("Could not save ASHA profile — that employee code may already be registered.");
+  }
+});
+
+// ── ASHA dashboard ───────────────────────────────────────────────
+app.get("/asha/home", isLoggedIn, isAsha, async (req, res) => {
+  try {
+    const greeting = getGreeting();
+    const ashaProfile = await getAshaProfile(req.session.user.id);
+    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+
+    const [mothers] = await db.execute(
+      `SELECT mp.id AS mother_id, u.name, u.mobile, mp.pregnancy_week, mp.due_date, mp.risk_status,
+              (SELECT ra.risk_label FROM risk_assessments ra WHERE ra.user_id = mp.user_id ORDER BY ra.assessed_at DESC LIMIT 1) AS latest_label,
+              (SELECT ra.prediction FROM risk_assessments ra WHERE ra.user_id = mp.user_id ORDER BY ra.assessed_at DESC LIMIT 1) AS latest_prediction,
+              (SELECT ra.assessed_at FROM risk_assessments ra WHERE ra.user_id = mp.user_id ORDER BY ra.assessed_at DESC LIMIT 1) AS latest_assessed_at
+       FROM asha_mother_mapping amm
+       JOIN mother_profiles mp ON mp.id = amm.mother_id
+       JOIN users u ON u.id = mp.user_id
+       WHERE amm.asha_id = ? AND amm.status = 'active'
+       ORDER BY latest_prediction DESC, u.name ASC`,
+      [ashaProfile.id]
+    );
+
+    const totalMothers = mothers.length;
+    const highRiskCount = mothers.filter((m) => m.latest_prediction === 1).length;
+
+    const [apptRows] = await db.execute(
+      `SELECT COUNT(*) AS cnt FROM appointments
+       WHERE asha_id = ? AND status IN ('Pending','Confirmed') AND appointment_date >= CURDATE()`,
+      [ashaProfile.id]
+    );
+    const upcomingAppointments = apptRows[0].cnt;
+
+    const [msgRows] = await db.execute(
+      `SELECT COUNT(*) AS cnt
+       FROM chat_messages cm
+       JOIN chat_rooms cr ON cr.id = cm.room_id
+       WHERE cr.asha_id = ? AND cm.sender_id != ? AND cm.is_read = 0`,
+      [ashaProfile.id, req.session.user.id]
+    );
+    const unreadMessages = msgRows[0].cnt;
+
+    res.render("ashaHome", {
+      user: req.session.user,
+      greeting,
+      ashaProfile,
+      mothers,
+      totalMothers,
+      highRiskCount,
+      upcomingAppointments,
+      unreadMessages,
+    });
+  } catch (err) {
+    console.error("ASHA HOME ERROR:", err);
+    res.status(500).send(err.message);
+  }
+});
+
+// ── My Mothers: list + add ────────────────────────────────────────
+app.get("/asha/mothers", isLoggedIn, isAsha, async (req, res) => {
+  try {
+    const greeting = getGreeting();
+    const ashaProfile = await getAshaProfile(req.session.user.id);
+    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+
+    const [mothers] = await db.execute(
+      `SELECT mp.id AS mother_id, u.name, u.mobile, mp.pregnancy_week, mp.due_date, mp.blood_group,
+              (SELECT ra.risk_label FROM risk_assessments ra WHERE ra.user_id = mp.user_id ORDER BY ra.assessed_at DESC LIMIT 1) AS latest_label,
+              (SELECT ra.prediction FROM risk_assessments ra WHERE ra.user_id = mp.user_id ORDER BY ra.assessed_at DESC LIMIT 1) AS latest_prediction
+       FROM asha_mother_mapping amm
+       JOIN mother_profiles mp ON mp.id = amm.mother_id
+       JOIN users u ON u.id = mp.user_id
+       WHERE amm.asha_id = ? AND amm.status = 'active'
+       ORDER BY u.name ASC`,
+      [ashaProfile.id]
+    );
+
+    res.render("ashaMothers", {
+      user: req.session.user,
+      greeting,
+      ashaProfile,
+      mothers,
+      error: req.query.error,
+      success: req.query.success,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send(err.message);
+  }
+});
+
+app.post("/asha/mothers/add", isLoggedIn, isAsha, async (req, res) => {
+  try {
+    const { mobile } = req.body;
+    const ashaProfile = await getAshaProfile(req.session.user.id);
+    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+
+    const [users] = await db.execute(
+      "SELECT * FROM users WHERE mobile = ? AND role = 'mother'",
+      [mobile]
+    );
+    if (users.length === 0) {
+      return res.redirect(
+        "/asha/mothers?error=" + encodeURIComponent("No mother account found with that mobile number.")
+      );
+    }
+    const motherUser = users[0];
+
+    const motherProfile = await getMotherProfile(motherUser.id);
+    if (!motherProfile) {
+      return res.redirect(
+        "/asha/mothers?error=" + encodeURIComponent("This mother hasn't completed her pregnancy profile yet.")
+      );
+    }
+
+    const [existingMap] = await db.execute(
+      "SELECT * FROM asha_mother_mapping WHERE asha_id = ? AND mother_id = ?",
+      [ashaProfile.id, motherProfile.id]
+    );
+
+    if (existingMap.length > 0) {
+      if (existingMap[0].status === "active") {
+        return res.redirect(
+          "/asha/mothers?error=" + encodeURIComponent("This mother is already in your list.")
+        );
+      }
+      await db.execute(
+        "UPDATE asha_mother_mapping SET status='active', assigned_date=CURDATE() WHERE id=?",
+        [existingMap[0].id]
+      );
+    } else {
+      await db.execute(
+        "INSERT INTO asha_mother_mapping (asha_id, mother_id, status) VALUES (?, ?, 'active')",
+        [ashaProfile.id, motherProfile.id]
+      );
+    }
+
+    await getOrCreateChatRoom(motherProfile.id, ashaProfile.id);
+
+    await db.execute(
+      "INSERT INTO notifications (user_id, title, message) VALUES (?, ?, ?)",
+      [
+        motherUser.id,
+        "ASHA Assigned",
+        `${req.session.user.name} is now your ASHA worker and can view your health logs.`,
+      ]
+    );
+
+    res.redirect(
+      "/asha/mothers?success=" + encodeURIComponent(`${motherUser.name} has been added to your list.`)
+    );
+  } catch (err) {
+    console.error(err);
+    res.redirect("/asha/mothers?error=" + encodeURIComponent("Something went wrong. Please try again."));
+  }
+});
+
+// ── Mother detail (profile + full risk history) ───────────────────
+app.get("/asha/mothers/:motherId", isLoggedIn, isAsha, async (req, res) => {
+  try {
+    const motherId = req.params.motherId;
+    const greeting = getGreeting();
+    const ashaProfile = await getAshaProfile(req.session.user.id);
+    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+
+    const hasAccess = await verifyMotherAccess(ashaProfile.id, motherId);
+    if (!hasAccess) return res.status(403).send("You don't have access to this mother's records.");
+
+    const [mps] = await db.execute(
+      `SELECT mp.*, u.name, u.mobile FROM mother_profiles mp JOIN users u ON u.id = mp.user_id WHERE mp.id = ?`,
+      [motherId]
+    );
+    if (mps.length === 0) return res.status(404).send("Mother not found.");
+    const mother = mps[0];
+
+    const [rows] = await db.execute(
+      `SELECT * FROM risk_assessments WHERE user_id = ? ORDER BY assessed_at DESC LIMIT 30`,
+      [mother.user_id]
+    );
+    const assessments = rows.slice().reverse();
+
+    const [appointments] = await db.execute(
+      `SELECT * FROM appointments WHERE mother_id = ? AND asha_id = ? ORDER BY appointment_date DESC, appointment_time DESC LIMIT 10`,
+      [motherId, ashaProfile.id]
+    );
+
+    res.render("ashaMotherDetail", {
+      user: req.session.user,
+      greeting,
+      ashaProfile,
+      mother,
+      assessments,
+      appointments,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send(err.message);
+  }
+});
+
+// ── Appointments: list + schedule + update status ─────────────────
+app.get("/asha/appointments", isLoggedIn, isAsha, async (req, res) => {
+  try {
+    const greeting = getGreeting();
+    const ashaProfile = await getAshaProfile(req.session.user.id);
+    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+
+    const [mothers] = await db.execute(
+      `SELECT mp.id AS mother_id, u.name FROM asha_mother_mapping amm
+       JOIN mother_profiles mp ON mp.id = amm.mother_id
+       JOIN users u ON u.id = mp.user_id
+       WHERE amm.asha_id = ? AND amm.status = 'active' ORDER BY u.name ASC`,
+      [ashaProfile.id]
+    );
+
+    const [appointments] = await db.execute(
+      `SELECT a.*, u.name AS mother_name, u.mobile AS mother_mobile
+       FROM appointments a
+       JOIN mother_profiles mp ON mp.id = a.mother_id
+       JOIN users u ON u.id = mp.user_id
+       WHERE a.asha_id = ?
+       ORDER BY a.appointment_date DESC, a.appointment_time DESC`,
+      [ashaProfile.id]
+    );
+
+    res.render("ashaAppointments", {
+      user: req.session.user,
+      greeting,
+      ashaProfile,
+      mothers,
+      appointments,
+      error: req.query.error,
+      success: req.query.success,
+      presetMotherId: req.query.mother_id || null,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send(err.message);
+  }
+});
+
+app.post("/asha/appointments", isLoggedIn, isAsha, async (req, res) => {
+  try {
+    const { mother_id, appointment_date, appointment_time, purpose, hospital, notes } = req.body;
+    const ashaProfile = await getAshaProfile(req.session.user.id);
+    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+
+    const hasAccess = await verifyMotherAccess(ashaProfile.id, mother_id);
+    if (!hasAccess) {
+      return res.redirect("/asha/appointments?error=" + encodeURIComponent("Invalid mother selected."));
+    }
+
+    await db.execute(
+      `INSERT INTO appointments (mother_id, asha_id, appointment_date, appointment_time, purpose, hospital, notes, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending')`,
+      [mother_id, ashaProfile.id, appointment_date, appointment_time, purpose, hospital, notes]
+    );
+
+    const [mps] = await db.execute("SELECT user_id FROM mother_profiles WHERE id = ?", [mother_id]);
+    if (mps.length > 0) {
+      await db.execute(
+        "INSERT INTO notifications (user_id, title, message) VALUES (?, ?, ?)",
+        [
+          mps[0].user_id,
+          "New Appointment",
+          `Your ASHA worker scheduled a check-up on ${appointment_date} at ${appointment_time}.`,
+        ]
+      );
+    }
+
+    res.redirect("/asha/appointments?success=" + encodeURIComponent("Appointment scheduled."));
+  } catch (err) {
+    console.error(err);
+    res.redirect("/asha/appointments?error=" + encodeURIComponent("Could not schedule appointment."));
+  }
+});
+
+app.post("/asha/appointments/:id/status", isLoggedIn, isAsha, async (req, res) => {
+  try {
+    const { status } = req.body;
+    const ashaProfile = await getAshaProfile(req.session.user.id);
+    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+
+    const [rows] = await db.execute("SELECT * FROM appointments WHERE id = ? AND asha_id = ?", [
+      req.params.id,
+      ashaProfile.id,
+    ]);
+    if (rows.length === 0) {
+      return res.redirect("/asha/appointments?error=" + encodeURIComponent("Appointment not found."));
+    }
+
+    await db.execute("UPDATE appointments SET status = ? WHERE id = ?", [status, req.params.id]);
+
+    const [mps] = await db.execute("SELECT user_id FROM mother_profiles WHERE id = ?", [
+      rows[0].mother_id,
+    ]);
+    if (mps.length > 0) {
+      await db.execute(
+        "INSERT INTO notifications (user_id, title, message) VALUES (?, ?, ?)",
+        [
+          mps[0].user_id,
+          "Appointment Update",
+          `Your appointment on ${rows[0].appointment_date} is now marked as ${status}.`,
+        ]
+      );
+    }
+
+    res.redirect("/asha/appointments?success=" + encodeURIComponent("Appointment updated."));
+  } catch (err) {
+    console.error(err);
+    res.redirect("/asha/appointments?error=" + encodeURIComponent("Could not update appointment."));
+  }
+});
+
+// ── ASHA opens the chat thread with one specific mother ────────────
+app.get("/asha/chat/:motherId", isLoggedIn, isAsha, async (req, res) => {
+  try {
+    const greeting = getGreeting();
+    const ashaProfile = await getAshaProfile(req.session.user.id);
+    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+
+    const hasAccess = await verifyMotherAccess(ashaProfile.id, req.params.motherId);
+    if (!hasAccess) return res.status(403).send("You don't have access to this mother's chat.");
+
+    const [mps] = await db.execute(
+      "SELECT mp.*, u.name FROM mother_profiles mp JOIN users u ON u.id = mp.user_id WHERE mp.id = ?",
+      [req.params.motherId]
+    );
+    if (mps.length === 0) return res.status(404).send("Mother not found.");
+    const mother = mps[0];
+
+    const room = await getOrCreateChatRoom(mother.id, ashaProfile.id);
+
+    res.render("ashaChat", { user: req.session.user, greeting, ashaProfile, mother, room });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send(err.message);
+  }
+});
+
+// ══════════════════════════════════════════════════════════════
+// MOTHER-SIDE: Appointments & Chat with her ASHA
+// ══════════════════════════════════════════════════════════════
+
+app.get("/appointments", isLoggedIn, isMother, async (req, res) => {
+  try {
+    const greeting = getGreeting();
+    const profile = await getMotherProfile(req.session.user.id);
+    const { alertCount } = await getAlertData(req.session.user.id);
+
+    let appointments = [];
+    if (profile) {
+      const [rows] = await db.execute(
+        `SELECT a.*, u.name AS asha_name, ap.phone AS asha_phone
+         FROM appointments a
+         JOIN asha_profiles ap ON ap.id = a.asha_id
+         JOIN users u ON u.id = ap.user_id
+         WHERE a.mother_id = ?
+         ORDER BY a.appointment_date DESC, a.appointment_time DESC`,
+        [profile.id]
+      );
+      appointments = rows;
+    }
+
+    res.render("appointments", { user: req.session.user, greeting, profile, alertCount, appointments });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send(err.message);
+  }
+});
+
+app.get("/chat", isLoggedIn, isMother, async (req, res) => {
+  try {
+    const greeting = getGreeting();
+    const profile = await getMotherProfile(req.session.user.id);
+    const { alertCount } = await getAlertData(req.session.user.id);
+
+    if (!profile) return res.redirect("/setup-profile");
+
+    const [maps] = await db.execute(
+      `SELECT amm.*, ap.id AS asha_profile_id, ap.health_center, ap.phone, u.name AS asha_name
+       FROM asha_mother_mapping amm
+       JOIN asha_profiles ap ON ap.id = amm.asha_id
+       JOIN users u ON u.id = ap.user_id
+       WHERE amm.mother_id = ? AND amm.status = 'active'
+       ORDER BY amm.assigned_date DESC LIMIT 1`,
+      [profile.id]
+    );
+
+    if (maps.length === 0) {
+      return res.render("chat", { user: req.session.user, greeting, profile, alertCount, asha: null, room: null });
+    }
+
+    const asha = maps[0];
+    const room = await getOrCreateChatRoom(profile.id, asha.asha_profile_id);
+
+    res.render("chat", { user: req.session.user, greeting, profile, alertCount, asha, room });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send(err.message);
+  }
+});
+
+// ══════════════════════════════════════════════════════════════
+// SHARED CHAT API — used by both the mother chat page and the
+// ASHA chat page. Access is verified per-room on every call.
+// ══════════════════════════════════════════════════════════════
+
+app.get("/api/chat/:roomId/messages", isLoggedIn, async (req, res) => {
+  try {
+    const room = await verifyRoomAccess(req.params.roomId, req.session.user.id);
+    if (!room) return res.status(403).json({ error: "Access denied" });
+
+    const [messages] = await db.execute(
+      `SELECT cm.*, u.name AS sender_name FROM chat_messages cm
+       JOIN users u ON u.id = cm.sender_id
+       WHERE cm.room_id = ? ORDER BY cm.sent_at ASC`,
+      [req.params.roomId]
+    );
+
+    // Mark incoming messages (from the other party) as read
+    await db.execute(
+      "UPDATE chat_messages SET is_read = 1 WHERE room_id = ? AND sender_id != ?",
+      [req.params.roomId, req.session.user.id]
+    );
+
+    res.json({ messages, currentUserId: req.session.user.id });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Could not load messages" });
+  }
+});
+
+app.post("/api/chat/:roomId/send", isLoggedIn, async (req, res) => {
+  try {
+    const room = await verifyRoomAccess(req.params.roomId, req.session.user.id);
+    if (!room) return res.status(403).json({ error: "Access denied" });
+
+    const message = (req.body.message || "").trim();
+    if (!message) return res.status(400).json({ error: "Empty message" });
+
+    await db.execute(
+      "INSERT INTO chat_messages (room_id, sender_id, message) VALUES (?, ?, ?)",
+      [req.params.roomId, req.session.user.id, message]
+    );
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Could not send message" });
   }
 });

@@ -71,8 +71,13 @@
     alerts: "/alerts",
     yoga: "/yogaAndExercises",
     nutrition: "/nutrition",
-    asha: "/asha",
+    asha: "/chat",
+    appointments: "/appointments",
     ai: "/ai",
+    "asha-dashboard": "/asha/home",
+    "asha-mothers": "/asha/mothers",
+    "asha-appointments": "/asha/appointments",
+    "asha-profile": "/asha/setup-profile?edit=true",
   };
 
   menuItems.forEach((item) => {

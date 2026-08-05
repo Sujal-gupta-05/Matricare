@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatriCare — ASHA Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/dash.css" />
+    <link rel="stylesheet" href="/history.css" />
+    <link rel="stylesheet" href="/asha.css" />
+  </head>
+  <body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <%- include("includes/topbar.ejs") %>
+    <%- include("includes/sidebarAsha.ejs") %>
+
+    <main class="main-content">
+      <div class="history-page">
+
+        <section class="home-hero">
+          <span class="home-hero-badge">ASHA Dashboard</span>
+          <h1 class="home-hero-title">Caring for <em>every mother</em> under your watch.</h1>
+          <p class="home-hero-sub">
+            An overview of the mothers you support, their latest risk status, and what needs your attention today.
+          </p>
+        </section>
+
+        <!-- ── Profile completion prompt ── -->
+        <% if (!ashaProfile || !ashaProfile.employee_code) { %>
+          <div class="profile-alert-card">
+            <div class="profile-alert-inner">
+              <div class="profile-alert-text">
+                <div class="profile-alert-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3>Complete Your ASHA Profile</h3>
+                  <p>Add your details so mothers can recognise and trust you.</p>
+                </div>
+              </div>
+              <a href="/asha/setup-profile" class="complete-profile-btn">Complete Now</a>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- ── Stats ── -->
+        <div class="stats-row">
+          <div class="stat-card visible">
+            <div class="stat-card-top">
+              <div class="stat-icon rose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                </svg>
+              </div>
+            </div>
+            <div class="stat-value" data-count="<%= totalMothers %>"><%= totalMothers %></div>
+            <div class="stat-name">Mothers Assigned</div>
+          </div>
+
+          <div class="stat-card visible">
+            <div class="stat-card-top">
+              <div class="stat-icon amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </div>
+              <% if (highRiskCount > 0) { %><span class="stat-trend warn">Needs attention</span><% } %>
+            </div>
+            <div class="stat-value" data-count="<%= highRiskCount %>"><%= highRiskCount %></div>
+            <div class="stat-name">High-Risk Mothers</div>
+          </div>
+
+          <div class="stat-card visible">
+            <div class="stat-card-top">
+              <div class="stat-icon sage">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </div>
+            </div>
+            <div class="stat-value" data-count="<%= upcomingAppointments %>"><%= upcomingAppointments %></div>
+            <div class="stat-name">Upcoming Check-ups</div>
+          </div>
+
+          <div class="stat-card visible">
+            <div class="stat-card-top">
+              <div class="stat-icon sand">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+              </div>
+              <% if (unreadMessages > 0) { %><span class="stat-trend warn">New</span><% } %>
+            </div>
+            <div class="stat-value" data-count="<%= unreadMessages %>"><%= unreadMessages %></div>
+            <div class="stat-name">Unread Messages</div>
+          </div>
+        </div>
+
+        <!-- ── Quick actions ── -->
+        <section class="home-quicklinks">
+          <div class="home-quicklinks-grid">
+            <a href="/asha/mothers" class="ql-card">
+              <div class="ql-icon rose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="17" y1="11" x2="23" y2="11"/>
+                </svg>
+              </div>
+              <div class="ql-text">
+                <div class="ql-title">Add a Mother</div>
+                <div class="ql-sub">Assign a new mother to your list</div>
+              </div>
+              <div class="ql-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="15" height="15"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+            </a>
+
+            <a href="/asha/appointments" class="ql-card">
+              <div class="ql-icon sage">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </div>
+              <div class="ql-text">
+                <div class="ql-title">Schedule Check-up</div>
+                <div class="ql-sub">Book a physical appointment</div>
+              </div>
+              <div class="ql-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="15" height="15"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+            </a>
+
+            <a href="/asha/setup-profile" class="ql-card">
+              <div class="ql-icon amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <div class="ql-text">
+                <div class="ql-title">My Profile</div>
+                <div class="ql-sub">View or update your details</div>
+              </div>
+              <div class="ql-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="15" height="15"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- ── Mothers preview ── -->
+        <div class="mothers-toolbar" style="margin-top:36px;">
+          <div>
+            <h2>Your Mothers</h2>
+            <div class="sub"><%= totalMothers %> mother<%= totalMothers === 1 ? '' : 's' %> currently under your care</div>
+          </div>
+          <a href="/asha/mothers" class="mc-btn primary" style="flex:none; padding:10px 20px;">View All →</a>
+        </div>
+
+        <% if (mothers.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">🤝</div>
+            <h3>No mothers assigned yet</h3>
+            <p>Add a mother using her registered mobile number to start viewing her health logs and supporting her pregnancy journey.</p>
+            <a href="/asha/mothers" class="empty-cta">Add Your First Mother →</a>
+          </div>
+        <% } else { %>
+          <div class="mothers-grid">
+            <% mothers.slice(0, 6).forEach(m => { %>
+              <div class="mother-card">
+                <div class="mc-top">
+                  <div class="mc-avatar"><%= m.name.charAt(0).toUpperCase() %></div>
+                  <div>
+                    <div class="mc-name"><%= m.name %></div>
+                    <div class="mc-sub"><%= m.mobile %></div>
+                  </div>
+                </div>
+                <div class="mc-meta">
+                  <% if (m.pregnancy_week) { %><span class="mc-meta-item">Week <%= m.pregnancy_week %></span><% } %>
+                  <% if (m.due_date) { %><span class="mc-meta-item">Due <%= new Date(m.due_date).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %></span><% } %>
+                </div>
+                <% if (m.latest_label) { %>
+                  <span class="risk-chip <%= m.latest_prediction === 1 ? 'danger' : 'safe' %>">
+                    <span class="dot"></span><%= m.latest_label %>
+                  </span>
+                <% } else { %>
+                  <span class="risk-chip neutral"><span class="dot"></span>No assessment yet</span>
+                <% } %>
+                <div class="mc-actions">
+                  <a href="/asha/mothers/<%= m.mother_id %>" class="mc-btn primary">View</a>
+                  <a href="/asha/chat/<%= m.mother_id %>" class="mc-btn">Chat</a>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+
+      </div>
+    </main>
+
+    <script src="/dash.js"></script>
+  </body>
+</html>

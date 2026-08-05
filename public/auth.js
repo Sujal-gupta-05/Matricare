@@ -101,9 +101,7 @@ async function handleSignup() {
     alert(result);
 
     if (result === "User Registered Successfully") {
-      // replace(), not href — swaps this history entry instead of pushing
-      // a new one, so pressing Back later won't land you on /signup again.
-      window.location.replace("/login");
+      window.location.href = "/login";
     }
   } catch (err) {
     console.error(err);
@@ -176,9 +174,7 @@ async function handleLogin() {
     const result = await response.json();
 
     if (response.ok && result.redirect) {
-      // replace(), not href — swaps this history entry instead of pushing
-      // a new one, so pressing Back later won't land you on /login again.
-      window.location.replace(result.redirect);
+      window.location.href = result.redirect;
       return;
     }
 
