@@ -4,9 +4,8 @@ const db = require("./config/db");
 const { generateAlerts, countAlerts, getThresholds } = require("./utils/alertEngine");
 console.log(db);
 const bcrypt = require("bcrypt");
-const port = 8080;
+const port = process.env.PORT || 8080;
 const path = require("path");
-const { spawn } = require("child_process");
 const axios = require("axios");
 const session = require("express-session");
 app.use(express.urlencoded({ extended: true }));
@@ -22,27 +21,6 @@ app.use(
   })
 );
 
-// ── Auto-start Python model server ──────────────────────────────
-const modelScript = path.join(__dirname, "model_server.py");
-const python = process.platform === "win32" ? "python" : "python3";
-const modelProc = spawn(python, [modelScript], { stdio: "inherit" });
-
-modelProc.on("error", (err) => {
-  console.error("❌ Could not start model server:", err.message);
-  console.error("   Make sure Python3 and model_server.py are present.");
-});
-
-// Kill Python cleanly when Node exits
-process.on("exit", () => modelProc.kill());
-process.on("SIGINT", () => {
-  modelProc.kill();
-  process.exit();
-});
-process.on("SIGTERM", () => {
-  modelProc.kill();
-  process.exit();
-});
-// ────────────────────────────────────────────────────────────────
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -91,7 +69,7 @@ app.use((req, res, next) => {
 });
 
 app.listen(port, () => {
-  console.log("✅ MatriCare running at http://localhost:8080");
+  console.log(`Server running on ${port}`);
 });
 
 app.get("/", (req, res) => {
@@ -462,8 +440,11 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
 // Proxy /predict to the Python model server — save result to DB
 app.post("/predict", isLoggedIn, async (req, res) => {
   try {
+    if (!process.env.MODEL_SERVICE_URL) {
+      throw new Error("MODEL_SERVICE_URL environment variable is not set");
+    }
     const response = await axios.post(
-      "http://127.0.0.1:5001/predict",
+      `${process.env.MODEL_SERVICE_URL}/predict`,
       req.body
     );
     const data = response.data;
