@@ -5,6 +5,21 @@
 (function () {
   "use strict";
 
+  /* ── Guard against stale pages served from the back/forward cache ──
+     The server already sends Cache-Control: no-store on every response,
+     but some browsers still restore a page from bfcache on Back/Forward
+     regardless of that header. If that happens here (e.g. the user logs
+     out, then hits Back), `pageshow` fires with `event.persisted === true`
+     on the restored — and now stale — page. Force a hard reload so the
+     browser makes a real request to the server, which will see the
+     session is gone and redirect to /login instead of showing this
+     cached page. */
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      window.location.reload();
+    }
+  });
+
   const sidebar = document.getElementById("sidebar");
   const overlay = document.getElementById("sidebarOverlay");
   const menuBtn = document.getElementById("menuBtn");
