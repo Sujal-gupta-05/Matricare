@@ -293,18 +293,19 @@ async function verifyRoomAccess(roomId, sessionUserId) {
 
 /**
  * @param {number} userId
- * @param {object} [session] - req.session, used to suppress the badge count
- *   once the mother has already opened the Alerts page for the *current*
- *   latest assessment. A fresh /predict submission produces a new
- *   risk_assessments row (new id), so the badge reappears automatically
- *   for genuinely new alerts.
+ *
+ * "Viewed" state is persisted on users.last_viewed_assessment_id (not the
+ * session) so it survives logout/login — a fresh login must not bring the
+ * badge back for an assessment the mother already looked at.
  */
-async function getAlertData(userId, session) {
+async function getAlertData(userId) {
   try {
     const [rows] = await db.execute(
-      `SELECT * FROM risk_assessments
-       WHERE user_id = ?
-       ORDER BY assessed_at DESC
+      `SELECT ra.*, u.last_viewed_assessment_id
+       FROM risk_assessments ra
+       JOIN users u ON u.id = ra.user_id
+       WHERE ra.user_id = ?
+       ORDER BY ra.assessed_at DESC
        LIMIT 1`,
       [userId]
     );
@@ -313,8 +314,7 @@ async function getAlertData(userId, session) {
 
     if (
       latestAssessment &&
-      session &&
-      session.viewedAssessmentId === latestAssessment.id
+      latestAssessment.last_viewed_assessment_id === latestAssessment.id
     ) {
       alertCount = 0;
     }
@@ -341,7 +341,7 @@ app.get("/setup-profile", isLoggedIn, async (req, res) => {
   );
   const profile = profiles.length > 0 ? profiles[0] : null;
   const editing = req.query.edit === "true";
-  const { alertCount } = await getAlertData(req.session.user.id, req.session);
+  const { alertCount } = await getAlertData(req.session.user.id);
 
   res.render("setUpProfile", {
     user: req.session.user,
@@ -398,7 +398,7 @@ app.get("/home", isLoggedIn, async (req, res) => {
     );
     const profile = profiles.length > 0 ? profiles[0] : null;
     const greeting = getGreeting();
-    const { alertCount } = await getAlertData(req.session.user.id, req.session);
+    const { alertCount } = await getAlertData(req.session.user.id);
 
     res.render("home", {
       user: req.session.user,
@@ -420,7 +420,7 @@ app.get("/yogaAndExercises", isLoggedIn, async (req, res) => {
   );
   const profile = profiles.length > 0 ? profiles[0] : null;
   const greeting = getGreeting();
-  const { alertCount } = await getAlertData(req.session.user.id, req.session);
+  const { alertCount } = await getAlertData(req.session.user.id);
   res.render("yogaAndExercises", { user: req.session.user, profile, greeting, alertCount });
 });
 
@@ -431,7 +431,7 @@ app.get("/nutrition", isLoggedIn, async (req, res) => {
   );
   const profile = profiles.length > 0 ? profiles[0] : null;
   const greeting = getGreeting();
-  const { alertCount } = await getAlertData(req.session.user.id, req.session);
+  const { alertCount } = await getAlertData(req.session.user.id);
   res.render("nutrition", { user: req.session.user, profile, greeting, alertCount });
 });
 
@@ -442,7 +442,7 @@ app.get("/riskTracker", isLoggedIn, async (req, res) => {
   );
   const profile = profiles.length > 0 ? profiles[0] : null;
   const greeting = getGreeting();
-  const { alertCount } = await getAlertData(req.session.user.id, req.session);
+  const { alertCount } = await getAlertData(req.session.user.id);
   res.render("riskTracker", { user: req.session.user, profile, greeting, alertCount });
 });
 
@@ -460,9 +460,11 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
     const greeting = getGreeting();
 
     const [rows] = await db.execute(
-      `SELECT * FROM risk_assessments
-       WHERE user_id = ?
-       ORDER BY assessed_at DESC
+      `SELECT ra.*, u.last_viewed_assessment_id
+       FROM risk_assessments ra
+       JOIN users u ON u.id = ra.user_id
+       WHERE ra.user_id = ?
+       ORDER BY ra.assessed_at DESC
        LIMIT 1`,
       [req.session.user.id]
     );
@@ -472,17 +474,22 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
     const thresholds = getThresholds();
 
     // Was this exact assessment already looked at on a previous visit
-    // to this page? If so, the warning cards/summary below shouldn't
-    // show again — the reference table still reflects the real status
-    // of every parameter either way.
+    // to this page (even in an earlier login session)? If so, the
+    // warning cards/summary below shouldn't show again — the reference
+    // table still reflects the real status of every parameter either way.
     const alreadyViewed =
       !!latestAssessment &&
-      req.session.viewedAssessmentId === latestAssessment.id;
+      latestAssessment.last_viewed_assessment_id === latestAssessment.id;
 
-    // The mother is looking at these alerts right now — mark this
-    // assessment as viewed so the sidebar badge clears (here and on
-    // every other page) until a newer assessment produces new alerts.
-    req.session.viewedAssessmentId = latestAssessment ? latestAssessment.id : null;
+    // The mother is looking at these alerts right now — persist that
+    // against her user row (not the session) so it survives logout/login,
+    // and clears the sidebar badge here and on every other page.
+    if (latestAssessment && !alreadyViewed) {
+      await db.execute(
+        "UPDATE users SET last_viewed_assessment_id = ? WHERE id = ?",
+        [latestAssessment.id, req.session.user.id]
+      );
+    }
     const alertCount = 0;
 
     res.render("alerts", {
@@ -572,7 +579,7 @@ app.get("/history", isLoggedIn, async (req, res) => {
     );
     const profile = profiles.length > 0 ? profiles[0] : null;
     const greeting = getGreeting();
-    const { alertCount } = await getAlertData(req.session.user.id, req.session);
+    const { alertCount } = await getAlertData(req.session.user.id);
 
     const [rows] = await db.execute(
       `SELECT * FROM risk_assessments
@@ -1005,7 +1012,7 @@ app.get("/appointments", isLoggedIn, isMother, async (req, res) => {
   try {
     const greeting = getGreeting();
     const profile = await getMotherProfile(req.session.user.id);
-    const { alertCount } = await getAlertData(req.session.user.id, req.session);
+    const { alertCount } = await getAlertData(req.session.user.id);
 
     let appointments = [];
     if (profile) {
@@ -1032,7 +1039,7 @@ app.get("/chat", isLoggedIn, isMother, async (req, res) => {
   try {
     const greeting = getGreeting();
     const profile = await getMotherProfile(req.session.user.id);
-    const { alertCount } = await getAlertData(req.session.user.id, req.session);
+    const { alertCount } = await getAlertData(req.session.user.id);
 
     if (!profile) return res.redirect("/setup-profile");
 

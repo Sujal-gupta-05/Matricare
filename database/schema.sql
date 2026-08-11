@@ -38,6 +38,10 @@ CREATE TABLE users (
   mobile      VARCHAR(15)  NOT NULL,
   password    VARCHAR(255) NOT NULL,
   role        ENUM('mother','asha') NOT NULL DEFAULT 'mother',
+  -- id of the risk_assessments row this user last opened the Alerts
+  -- page for. Lets the "seen it" state survive logout/login, unlike
+  -- storing it in the session. NULL = never viewed any assessment.
+  last_viewed_assessment_id INT NULL,
   created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
