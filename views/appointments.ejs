@@ -43,7 +43,7 @@
                     <%= new Date(a.appointment_date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
                     <% if (a.appointment_time) { %> at <%= a.appointment_time %><% } %>
                     <% if (a.hospital) { %> &middot; <%= a.hospital %><% } %>
-                    &middot; with <%= a.asha_name %>
+                    &middot; with <%= a.asha_name || "an ASHA worker (no longer available)" %>
                   </div>
                   <% if (a.notes) { %><div class="appt-item-detail">Note: <%= a.notes %></div><% } %>
                 </div>

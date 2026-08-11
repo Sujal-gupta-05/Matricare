@@ -51,10 +51,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ── Prevent browser bfcache from showing stale pages on Back/Forward ──
-// Without this, hitting the Back button after login/logout just repaints
-// a cached copy of the old page (e.g. login/signup) instead of asking the
-// server again, so it looks like you're "still logged out" or "still on
-// signup" even though the session state has actually changed.
 app.use((req, res, next) => {
   res.set(
     "Cache-Control",
@@ -98,8 +94,6 @@ app.get("/", (req, res) => {
   res.render("main");
 });
 
-// If someone is already logged in and lands on /signup or /login (e.g. by
-// pressing Back), send them onward instead of showing the form again.
 function isLoggedOut(req, res, next) {
   if (req.session.user) {
     return res.redirect(req.session.user.role === "asha" ? "/asha/home" : "/home");
@@ -145,22 +139,16 @@ app.get("/logout", (req, res) => {
 app.post("/login", async (req, res) => {
   try {
     const { mobile, password } = req.body;
-    console.log("MOBILE:", mobile);
-    console.log("PASSWORD:", password);
 
     const sql = `SELECT * FROM users WHERE mobile = ?`;
     const [users] = await db.execute(sql, [mobile]);
-    console.log("USERS FOUND:", users);
 
     if (users.length === 0) {
       return res.status(401).json({ error: "User Not Found" });
     }
 
     const user = users[0];
-    console.log("DB HASH:", user.password);
-
     const isMatch = await bcrypt.compare(password, user.password);
-    console.log("MATCH RESULT:", isMatch);
 
     if (!isMatch) {
       return res.status(401).json({ error: "Incorrect Password" });
@@ -172,7 +160,6 @@ app.post("/login", async (req, res) => {
       role: user.role,
     };
 
-    // ── ASHA workers get routed to their own setup/dashboard ──
     if (user.role === "asha") {
       const [ashaProfiles] = await db.execute(
         "SELECT * FROM asha_profiles WHERE user_id = ?",
@@ -218,7 +205,6 @@ function isAsha(req, res, next) {
   return res.status(403).send("This page is only available to ASHA workers.");
 }
 
-/** Fetch the asha_profiles row for a given users.id (or null). */
 async function getAshaProfile(userId) {
   const [rows] = await db.execute(
     "SELECT * FROM asha_profiles WHERE user_id = ?",
@@ -227,7 +213,6 @@ async function getAshaProfile(userId) {
   return rows.length > 0 ? rows[0] : null;
 }
 
-/** Fetch the mother_profiles row for a given users.id (or null). */
 async function getMotherProfile(userId) {
   const [rows] = await db.execute(
     "SELECT * FROM mother_profiles WHERE user_id = ?",
@@ -236,7 +221,6 @@ async function getMotherProfile(userId) {
   return rows.length > 0 ? rows[0] : null;
 }
 
-/** True if this ASHA currently has an active mapping to this mother_profiles.id */
 async function verifyMotherAccess(ashaId, motherId) {
   const [rows] = await db.execute(
     "SELECT * FROM asha_mother_mapping WHERE asha_id = ? AND mother_id = ? AND status = 'active'",
@@ -245,30 +229,54 @@ async function verifyMotherAccess(ashaId, motherId) {
   return rows.length > 0;
 }
 
-/** Get (or lazily create) the chat_rooms row linking a mother and an asha. */
+/**
+ * Get (or lazily create) the chat_rooms row linking a mother and an asha.
+ * With the new UNIQUE(mother_id, asha_id) constraint, two concurrent
+ * calls can both miss the SELECT and both attempt the INSERT — one
+ * wins, one now gets ER_DUP_ENTRY instead of a duplicate row. We catch
+ * that and just re-select instead of crashing.
+ */
 async function getOrCreateChatRoom(motherId, ashaId) {
   const [existing] = await db.execute(
     "SELECT * FROM chat_rooms WHERE mother_id = ? AND asha_id = ?",
     [motherId, ashaId]
   );
   if (existing.length > 0) return existing[0];
-  const [result] = await db.execute(
-    "INSERT INTO chat_rooms (mother_id, asha_id) VALUES (?, ?)",
-    [motherId, ashaId]
-  );
-  const [rows] = await db.execute("SELECT * FROM chat_rooms WHERE id = ?", [
-    result.insertId,
-  ]);
-  return rows[0];
+
+  try {
+    const [result] = await db.execute(
+      "INSERT INTO chat_rooms (mother_id, asha_id) VALUES (?, ?)",
+      [motherId, ashaId]
+    );
+    const [rows] = await db.execute("SELECT * FROM chat_rooms WHERE id = ?", [
+      result.insertId,
+    ]);
+    return rows[0];
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      const [rows] = await db.execute(
+        "SELECT * FROM chat_rooms WHERE mother_id = ? AND asha_id = ?",
+        [motherId, ashaId]
+      );
+      return rows[0];
+    }
+    throw err;
+  }
 }
 
-/** True if sessionUserId (a users.id) is a participant of this chat room. Returns the room row (with owning user ids) or null. */
+/**
+ * True if sessionUserId (a users.id) is a participant of this chat room.
+ * Uses LEFT JOIN on asha_profiles now that chat_rooms.asha_id can be
+ * NULL (ON DELETE SET NULL if the ASHA's account is removed) — an
+ * INNER JOIN would silently drop those rooms from the result and make
+ * a legitimate mother lose access to her own chat history.
+ */
 async function verifyRoomAccess(roomId, sessionUserId) {
   const [rows] = await db.execute(
     `SELECT cr.*, mp.user_id AS mother_user_id, ap.user_id AS asha_user_id
      FROM chat_rooms cr
      JOIN mother_profiles mp ON mp.id = cr.mother_id
-     JOIN asha_profiles ap ON ap.id = cr.asha_id
+     LEFT JOIN asha_profiles ap ON ap.id = cr.asha_id
      WHERE cr.id = ?`,
     [roomId]
   );
@@ -280,11 +288,6 @@ async function verifyRoomAccess(roomId, sessionUserId) {
   return room;
 }
 
-/**
- * Shared helper — fetches the latest assessment for the current user
- * and returns { latestAssessment, alertCount }.
- * Never throws; on DB error, returns safe defaults.
- */
 async function getAlertData(userId) {
   try {
     const [rows] = await db.execute(
@@ -303,7 +306,6 @@ async function getAlertData(userId) {
   }
 }
 
-// ── Greeting helper ─────────────────────────────────────────────
 function getGreeting() {
   const hour = new Date().getHours();
   return hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
@@ -330,6 +332,13 @@ app.get("/setup-profile", isLoggedIn, async (req, res) => {
   });
 });
 
+/**
+ * With mother_profiles.user_id now UNIQUE, a race between two
+ * concurrent submits (double-click, retried request) can hit
+ * ER_DUP_ENTRY on the INSERT branch even though the initial SELECT
+ * found nothing. Caught below with a friendly message instead of a
+ * raw 500.
+ */
 app.post("/setup-profile", isLoggedIn, async (req, res) => {
   try {
     const { age, height, weight, pregnancy_week, due_date, blood_group } = req.body;
@@ -354,6 +363,9 @@ app.post("/setup-profile", isLoggedIn, async (req, res) => {
     res.redirect("/home");
   } catch (err) {
     console.log(err);
+    if (err.code === "ER_DUP_ENTRY") {
+      return res.redirect("/home");
+    }
     res.send("Profile Save Failed");
   }
 });
@@ -414,12 +426,10 @@ app.get("/riskTracker", isLoggedIn, async (req, res) => {
   res.render("riskTracker", { user: req.session.user, profile, greeting, alertCount });
 });
 
-// Fix tracker route mismatch
 app.get("/tracker", isLoggedIn, async (req, res) => {
   res.redirect("/riskTracker");
 });
 
-// ── Alerts page ─────────────────────────────────────────────────
 app.get("/alerts", isLoggedIn, async (req, res) => {
   try {
     const [profiles] = await db.execute(
@@ -429,7 +439,6 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
     const profile = profiles.length > 0 ? profiles[0] : null;
     const greeting = getGreeting();
 
-    // Fetch the most recent assessment
     const [rows] = await db.execute(
       `SELECT * FROM risk_assessments
        WHERE user_id = ?
@@ -439,7 +448,6 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
     );
     const latestAssessment = rows.length > 0 ? rows[0] : null;
 
-    // Generate structured alerts and count
     const alerts = generateAlerts(latestAssessment);
     const alertCount = alerts.length;
     const thresholds = getThresholds();
@@ -459,50 +467,69 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
   }
 });
 
-// Proxy /predict to the Python model server — save result to DB
+/**
+ * Proxy /predict to the Python model server, then persist the result.
+ * mother_profiles.risk_status is a denormalized field the old schema
+ * never kept in sync — nothing wrote to it after the initial profile
+ * creation. TiDB has no triggers, so the sync happens here, in the
+ * same request, wrapped in a transaction with the risk_assessments
+ * INSERT so the two writes succeed or fail together.
+ */
 app.post("/predict", isLoggedIn, async (req, res) => {
+  let response;
   try {
-    const response = await axios.post(
-      "http://127.0.0.1:5001/predict",
-      req.body
-    );
-    const data = response.data;
-
-    // Persist to risk_assessments
-    try {
-      const b = req.body;
-      await db.execute(
-        `INSERT INTO risk_assessments
-          (user_id, age, gravida, para, living, abortion, death,
-           systolic_bp, diastolic_bp, body_temp, heart_rate, rr,
-           rbs, hb, hba1c,
-           prediction, risk_label, prob_no_risk, prob_high_risk)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        [
-          req.session.user.id,
-          b.Age, b.G, b.P, b.L, b.A, b.D,
-          b.SystolicBP, b.DiastolicBP, b.BodyTemp, b.HeartRate, b.RR,
-          b.RBS, b.HB, b.HBA1C,
-          data.prediction,
-          data.label,
-          data.probability?.no_risk ?? null,
-          data.probability?.high_risk ?? null,
-        ]
-      );
-    } catch (dbErr) {
-      console.error("Failed to save assessment:", dbErr.message);
-    }
-
-    res.json(data);
+    response = await axios.post("http://127.0.0.1:5001/predict", req.body);
   } catch (err) {
-    res.status(503).json({
+    return res.status(503).json({
       error:
         "Model server unavailable. It may still be starting — try again in a moment.",
     });
   }
+
+  const data = response.data;
+  const b = req.body;
+
+  const conn = await db.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    await conn.execute(
+      `INSERT INTO risk_assessments
+        (user_id, age, gravida, para, living, abortion, death,
+         systolic_bp, diastolic_bp, body_temp, heart_rate, rr,
+         rbs, hb, hba1c,
+         prediction, risk_label, prob_no_risk, prob_high_risk)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [
+        req.session.user.id,
+        b.Age, b.G, b.P, b.L, b.A, b.D,
+        b.SystolicBP, b.DiastolicBP, b.BodyTemp, b.HeartRate, b.RR,
+        b.RBS, b.HB, b.HBA1C,
+        data.prediction,
+        data.label,
+        data.probability?.no_risk ?? null,
+        data.probability?.high_risk ?? null,
+      ]
+    );
+
+    await conn.execute(
+      "UPDATE mother_profiles SET risk_status = ? WHERE user_id = ?",
+      [data.label, req.session.user.id]
+    );
+
+    await conn.commit();
+  } catch (dbErr) {
+    await conn.rollback();
+    console.error("Failed to save assessment:", dbErr.message);
+    // Model already returned a result — still show it to the user,
+    // just log that persistence failed rather than failing the request.
+  } finally {
+    conn.release();
+  }
+
+  res.json(data);
 });
 
-// History page — last 30 assessments for the logged-in user
 app.get("/history", isLoggedIn, async (req, res) => {
   try {
     const [profiles] = await db.execute(
@@ -521,7 +548,6 @@ app.get("/history", isLoggedIn, async (req, res) => {
       [req.session.user.id]
     );
 
-    // Reverse so charts go oldest → newest
     const assessments = rows.slice().reverse();
 
     res.render("history", {
@@ -541,7 +567,6 @@ app.get("/history", isLoggedIn, async (req, res) => {
 // ASHA WORKER ROUTES
 // ══════════════════════════════════════════════════════════════
 
-// ── ASHA profile setup ──────────────────────────────────────────
 app.get("/asha/setup-profile", isLoggedIn, isAsha, async (req, res) => {
   const greeting = getGreeting();
   const ashaProfile = await getAshaProfile(req.session.user.id);
@@ -581,7 +606,6 @@ app.post("/asha/setup-profile", isLoggedIn, isAsha, async (req, res) => {
   }
 });
 
-// ── ASHA dashboard ───────────────────────────────────────────────
 app.get("/asha/home", isLoggedIn, isAsha, async (req, res) => {
   try {
     const greeting = getGreeting();
@@ -636,7 +660,6 @@ app.get("/asha/home", isLoggedIn, isAsha, async (req, res) => {
   }
 });
 
-// ── My Mothers: list + add ────────────────────────────────────────
 app.get("/asha/mothers", isLoggedIn, isAsha, async (req, res) => {
   try {
     const greeting = getGreeting();
@@ -669,6 +692,14 @@ app.get("/asha/mothers", isLoggedIn, isAsha, async (req, res) => {
   }
 });
 
+/**
+ * Adding a mother to an ASHA's list. The new uq_one_active_asha_per_mother
+ * constraint (generated column on asha_mother_mapping) can now reject
+ * this INSERT/UPDATE if the mother already has an active mapping with
+ * a *different* ASHA — a case the old code never checked for, since it
+ * only looked for an existing row scoped to (this asha_id, mother_id).
+ * Both branches below now catch ER_DUP_ENTRY and explain the real reason.
+ */
 app.post("/asha/mothers/add", isLoggedIn, isAsha, async (req, res) => {
   try {
     const { mobile } = req.body;
@@ -698,21 +729,31 @@ app.post("/asha/mothers/add", isLoggedIn, isAsha, async (req, res) => {
       [ashaProfile.id, motherProfile.id]
     );
 
-    if (existingMap.length > 0) {
-      if (existingMap[0].status === "active") {
-        return res.redirect(
-          "/asha/mothers?error=" + encodeURIComponent("This mother is already in your list.")
+    try {
+      if (existingMap.length > 0) {
+        if (existingMap[0].status === "active") {
+          return res.redirect(
+            "/asha/mothers?error=" + encodeURIComponent("This mother is already in your list.")
+          );
+        }
+        await db.execute(
+          "UPDATE asha_mother_mapping SET status='active', assigned_date=CURDATE() WHERE id=?",
+          [existingMap[0].id]
+        );
+      } else {
+        await db.execute(
+          "INSERT INTO asha_mother_mapping (asha_id, mother_id, status) VALUES (?, ?, 'active')",
+          [ashaProfile.id, motherProfile.id]
         );
       }
-      await db.execute(
-        "UPDATE asha_mother_mapping SET status='active', assigned_date=CURDATE() WHERE id=?",
-        [existingMap[0].id]
-      );
-    } else {
-      await db.execute(
-        "INSERT INTO asha_mother_mapping (asha_id, mother_id, status) VALUES (?, ?, 'active')",
-        [ashaProfile.id, motherProfile.id]
-      );
+    } catch (mapErr) {
+      if (mapErr.code === "ER_DUP_ENTRY") {
+        return res.redirect(
+          "/asha/mothers?error=" +
+            encodeURIComponent("This mother is already assigned to another ASHA worker.")
+        );
+      }
+      throw mapErr;
     }
 
     await getOrCreateChatRoom(motherProfile.id, ashaProfile.id);
@@ -735,7 +776,6 @@ app.post("/asha/mothers/add", isLoggedIn, isAsha, async (req, res) => {
   }
 });
 
-// ── Mother detail (profile + full risk history) ───────────────────
 app.get("/asha/mothers/:motherId", isLoggedIn, isAsha, async (req, res) => {
   try {
     const motherId = req.params.motherId;
@@ -778,7 +818,6 @@ app.get("/asha/mothers/:motherId", isLoggedIn, isAsha, async (req, res) => {
   }
 });
 
-// ── Appointments: list + schedule + update status ─────────────────
 app.get("/asha/appointments", isLoggedIn, isAsha, async (req, res) => {
   try {
     const greeting = getGreeting();
@@ -892,7 +931,6 @@ app.post("/asha/appointments/:id/status", isLoggedIn, isAsha, async (req, res) =
   }
 });
 
-// ── ASHA opens the chat thread with one specific mother ────────────
 app.get("/asha/chat/:motherId", isLoggedIn, isAsha, async (req, res) => {
   try {
     const greeting = getGreeting();
@@ -922,6 +960,13 @@ app.get("/asha/chat/:motherId", isLoggedIn, isAsha, async (req, res) => {
 // MOTHER-SIDE: Appointments & Chat with her ASHA
 // ══════════════════════════════════════════════════════════════
 
+/**
+ * appointments.asha_id can now be NULL (ON DELETE SET NULL), so the
+ * old INNER JOIN to asha_profiles would silently drop any appointment
+ * whose ASHA account was later removed — a mother would lose visibility
+ * into her own past checkup. Switched to LEFT JOIN; views/appointments.ejs
+ * should guard `a.asha_name` with a fallback (e.g. "ASHA no longer available").
+ */
 app.get("/appointments", isLoggedIn, isMother, async (req, res) => {
   try {
     const greeting = getGreeting();
@@ -933,8 +978,8 @@ app.get("/appointments", isLoggedIn, isMother, async (req, res) => {
       const [rows] = await db.execute(
         `SELECT a.*, u.name AS asha_name, ap.phone AS asha_phone
          FROM appointments a
-         JOIN asha_profiles ap ON ap.id = a.asha_id
-         JOIN users u ON u.id = ap.user_id
+         LEFT JOIN asha_profiles ap ON ap.id = a.asha_id
+         LEFT JOIN users u ON u.id = ap.user_id
          WHERE a.mother_id = ?
          ORDER BY a.appointment_date DESC, a.appointment_time DESC`,
         [profile.id]
@@ -982,8 +1027,7 @@ app.get("/chat", isLoggedIn, isMother, async (req, res) => {
 });
 
 // ══════════════════════════════════════════════════════════════
-// SHARED CHAT API — used by both the mother chat page and the
-// ASHA chat page. Access is verified per-room on every call.
+// SHARED CHAT API
 // ══════════════════════════════════════════════════════════════
 
 app.get("/api/chat/:roomId/messages", isLoggedIn, async (req, res) => {
@@ -998,7 +1042,6 @@ app.get("/api/chat/:roomId/messages", isLoggedIn, async (req, res) => {
       [req.params.roomId]
     );
 
-    // Mark incoming messages (from the other party) as read
     await db.execute(
       "UPDATE chat_messages SET is_read = 1 WHERE room_id = ? AND sender_id != ?",
       [req.params.roomId, req.session.user.id]
