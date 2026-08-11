@@ -471,6 +471,14 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
     const alerts = generateAlerts(latestAssessment);
     const thresholds = getThresholds();
 
+    // Was this exact assessment already looked at on a previous visit
+    // to this page? If so, the warning cards/summary below shouldn't
+    // show again — the reference table still reflects the real status
+    // of every parameter either way.
+    const alreadyViewed =
+      !!latestAssessment &&
+      req.session.viewedAssessmentId === latestAssessment.id;
+
     // The mother is looking at these alerts right now — mark this
     // assessment as viewed so the sidebar badge clears (here and on
     // every other page) until a newer assessment produces new alerts.
@@ -484,6 +492,7 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
       latestAssessment,
       alerts,
       alertCount,
+      alreadyViewed,
       thresholds,
     });
   } catch (err) {

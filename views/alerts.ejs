@@ -57,6 +57,33 @@
             <a href="/riskTracker">Track Again</a>
           </div>
 
+        <% } else if (alreadyViewed) { %>
+          <!-- ── Already reviewed on a previous visit — don't re-show the
+               same warning banner/cards, but the reference table below
+               still reflects the real status of every parameter. ── -->
+          <div class="alerts-source">
+            <div class="alerts-source-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div>
+              Based on your assessment from
+              <strong><%= new Date(latestAssessment.assessed_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) %></strong>.
+              <a href="/riskTracker">Run a new assessment →</a>
+            </div>
+          </div>
+
+          <div class="alerts-clear">
+            <div class="alerts-clear-icon">👀</div>
+            <h3>You're all caught up</h3>
+            <p>
+              You've already reviewed the <%= alerts.length %> alert<%= alerts.length !== 1 ? 's' : '' %> from this assessment.
+              Their current status is still shown in the Full Parameter Reference table below. Run a new assessment any time to check again.
+            </p>
+            <a href="/riskTracker">Track Again</a>
+          </div>
+
         <% } else { %>
           <!-- ── Source strip ── -->
           <div class="alerts-source">
