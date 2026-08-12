@@ -519,8 +519,9 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
 app.post("/predict", isLoggedIn, async (req, res) => {
   let response;
   try {
-    response = await axios.post("http://127.0.0.1:5001/predict", req.body);
-  } catch (err) {
+    const MODEL_SERVICE_URL = process.env.MODEL_SERVICE_URL || "http://127.0.0.1:5001";
+    response = await axios.post(`${MODEL_SERVICE_URL}/predict`, req.body);
+  }catch(err){
     return res.status(503).json({
       error:
         "Model server unavailable. It may still be starting — try again in a moment.",
