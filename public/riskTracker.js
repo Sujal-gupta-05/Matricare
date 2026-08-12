@@ -116,16 +116,12 @@ async function runPrediction() {
     resultCard.style.display = "block";
     document.getElementById("resultIcon").textContent  = isRisk ? "⚠️" : "✅";
     document.getElementById("resultTitle").textContent = json.label;
-    document.getElementById("valSafe").textContent     = json.probability.no_risk + "%";
-    document.getElementById("valDanger").textContent   = json.probability.high_risk + "%";
+    document.getElementById("resultSub").textContent   = isRisk
+      ? "Your values suggest a higher pregnancy risk. Please consult your ASHA worker or doctor."
+      : "Your values are within the range we'd expect — no risk detected right now.";
 
     const hp = document.getElementById("historyPrompt");
     if (hp) hp.style.display = "";
-
-    setTimeout(() => {
-      document.getElementById("barSafe").style.width   = json.probability.no_risk + "%";
-      document.getElementById("barDanger").style.width = json.probability.high_risk + "%";
-    }, 60);
 
     setTimeout(() => {
       const main = document.querySelector(".main-content") || window;
@@ -152,3 +148,93 @@ async function runPrediction() {
   btn.querySelector(".btn-spinner").style.display = "none";
   btn.lastChild.textContent = " Run Risk Assessment";
 }
+/* ── Parameter help tooltips ──────────────────────────────────
+   Hovering (or tapping, on touch) anywhere on a field's label shows
+   a plain-language explanation — not just the small dot, since that
+   isn't an obvious "hover me" cue on its own.
+
+   The tooltip is a single element appended to <body> and positioned
+   with getBoundingClientRect(), so it always escapes .tracker-card's
+   overflow:hidden and is clamped to stay fully on-screen even when
+   the window is narrow. ── */
+(function setupInfoTooltips() {
+  const labels = document.querySelectorAll(".form-section label");
+  if (!labels.length) return;
+
+  const tip = document.createElement("div");
+  tip.className = "param-tooltip";
+  document.body.appendChild(tip);
+
+  let activeLabel = null;
+
+  function positionTip(iconAnchor) {
+    const margin = 10;
+    const rect = iconAnchor.getBoundingClientRect();
+    const tipRect = tip.getBoundingClientRect();
+
+    let left = rect.left + rect.width / 2 - tipRect.width / 2;
+    left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin));
+
+    // Default to opening ABOVE the icon, arrow pointing down onto
+    // it — flip below only if there's no room above (e.g. near the
+    // top of the screen).
+    let top = rect.top - tipRect.height - 10;
+    let below = false;
+    if (top < margin) {
+      top = rect.bottom + 10;
+      below = true;
+    }
+
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+    // arrow-top = arrow sits at the tooltip's TOP edge, pointing up
+    // at an anchor above it (used when the tooltip itself is BELOW
+    // the anchor). arrow-bottom = arrow at the tooltip's BOTTOM
+    // edge pointing down (used when the tooltip is ABOVE the anchor).
+    tip.classList.toggle("arrow-top", below);
+    tip.classList.toggle("arrow-bottom", !below);
+
+    const arrowLeft = rect.left + rect.width / 2 - left;
+    tip.style.setProperty("--arrow-left", `${arrowLeft}px`);
+  }
+
+  function showTip(label, icon, text) {
+    activeLabel = label;
+    tip.textContent = text;
+    tip.classList.add("visible");
+    positionTip(icon);
+  }
+
+  function hideTip() {
+    activeLabel = null;
+    tip.classList.remove("visible");
+  }
+
+  labels.forEach((label) => {
+    const icon = label.querySelector(".info-icon");
+    if (!icon) return;
+    const text = icon.getAttribute("data-tooltip");
+    if (!text) return;
+
+    label.classList.add("has-tip");
+
+    label.addEventListener("mouseenter", () => showTip(label, icon, text));
+    label.addEventListener("mouseleave", hideTip);
+    label.addEventListener("focus", () => showTip(label, icon, text));
+    label.addEventListener("blur", hideTip);
+
+    // Touch/tap support: toggle open, close on outside tap.
+    label.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (activeLabel === label) {
+        hideTip();
+      } else {
+        showTip(label, icon, text);
+      }
+    });
+  });
+
+  document.addEventListener("click", hideTip);
+  window.addEventListener("scroll", () => activeLabel && positionTip(activeLabel.querySelector(".info-icon")), true);
+  window.addEventListener("resize", () => activeLabel && positionTip(activeLabel.querySelector(".info-icon")));
+})();

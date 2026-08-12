@@ -38,6 +38,63 @@
 
           <div class="profile-badge">MATRICARE PROFILE</div>
 
+          <% if (profile && profile.due_date) {
+            // Standard 40-week pregnancy split into 3 trimesters:
+            // T1 weeks 1–13, T2 weeks 14–27, T3 weeks 28–40.
+            const week = Math.min(40, Math.max(1, profile.pregnancy_week || 1));
+            const t1Weeks = 13, t2Weeks = 14, t3Weeks = 13;
+
+            const t1Fill = Math.min(1, week / t1Weeks);
+            const t2Fill = week <= t1Weeks ? 0 : Math.min(1, (week - t1Weeks) / t2Weeks);
+            const t3Fill = week <= t1Weeks + t2Weeks ? 0 : Math.min(1, (week - t1Weeks - t2Weeks) / t3Weeks);
+
+            const trimester = week <= t1Weeks ? 1 : (week <= t1Weeks + t2Weeks ? 2 : 3);
+
+            // Convert each trimester's share of the pregnancy into a slice
+            // of the 360° ring, sized proportionally to how many weeks
+            // it spans, then fill each slice according to progress.
+            const t1Span = (t1Weeks / 40) * 360;
+            const t2Span = (t2Weeks / 40) * 360;
+            const t3Span = (t3Weeks / 40) * 360;
+
+            const t1End = t1Span;
+            const t2End = t1End + t2Span;
+            const t3End = t2End + t3Span; // 360
+
+            const t1FillEnd = (t1Span * t1Fill).toFixed(2);
+            const t2FillEnd = (t1End + t2Span * t2Fill).toFixed(2);
+            const t3FillEnd = (t2End + t3Span * t3Fill).toFixed(2);
+
+            const ringGradient =
+              `conic-gradient(from 0deg, ` +
+              `#c4707a 0deg ${t1FillEnd}deg, #f0e4e0 ${t1FillEnd}deg ${t1End.toFixed(2)}deg, ` +
+              `#e0a94a ${t1End.toFixed(2)}deg ${t2FillEnd}deg, #f2e9d8 ${t2FillEnd}deg ${t2End.toFixed(2)}deg, ` +
+              `#7ba68a ${t2End.toFixed(2)}deg ${t3FillEnd}deg, #e6efe9 ${t3FillEnd}deg ${t3End.toFixed(2)}deg)`;
+          %>
+          <div class="trimester-progress trimester-progress-top">
+            <div class="trimester-progress-title">Pregnancy Progress</div>
+            <div class="trimester-ring-wrap">
+              <div class="trimester-ring" style="background: <%= ringGradient %>;">
+                <div class="trimester-ring-center">
+                  <span class="trimester-ring-week">Week <%= week %></span>
+                  <span class="trimester-ring-label">Trimester <%= trimester %> of 3</span>
+                </div>
+              </div>
+            </div>
+            <div class="trimester-legend">
+              <div class="trimester-legend-item">
+                <span class="trimester-dot t1"></span> 1st Trimester <small>Weeks 1–13</small>
+              </div>
+              <div class="trimester-legend-item">
+                <span class="trimester-dot t2"></span> 2nd Trimester <small>Weeks 14–27</small>
+              </div>
+              <div class="trimester-legend-item">
+                <span class="trimester-dot t3"></span> 3rd Trimester <small>Weeks 28–40</small>
+              </div>
+            </div>
+          </div>
+          <% } %>
+
           <% if (showForm) { %>
 
           <h1 class="profile-title">

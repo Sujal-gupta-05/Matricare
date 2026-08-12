@@ -23,7 +23,7 @@ app.use(
 );
 
 // ── Auto-start Python model server ──────────────────────────────
-const modelScript = path.join(__dirname, "model_server.py");
+const modelScript = path.join(__dirname, "ml-service", "model_server.py");
 const python = process.platform === "win32" ? "python" : "python3";
 const modelProc = spawn(python, [modelScript], { stdio: "inherit" });
 
@@ -111,14 +111,26 @@ app.post("/signup", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     const sql = `INSERT INTO users(name, mobile, password, role) VALUES (?, ?, ?, ?)`;
     const values = [name, mobile, hashedPassword, role];
-    await db.execute(sql, values);
-    res.send("User Registered Successfully");
+    const [result] = await db.execute(sql, values);
+
+    // Auto-login right after signup — create the session immediately
+    // instead of sending the new user to /login to sign in again.
+    req.session.user = {
+      id: result.insertId,
+      name,
+      role,
+    };
+
+    const redirect = role === "asha" ? "/asha/setup-profile" : "/setup-profile";
+    res.json({ success: true, redirect });
   } catch (err) {
     console.log(err);
     if (err.code === "ER_DUP_ENTRY") {
-      return res.send("This mobile number is already registered. Please log in instead.");
+      return res
+        .status(409)
+        .json({ error: "This mobile number is already registered. Please log in instead." });
     }
-    res.send("Signup Failed");
+    res.status(500).json({ error: "Signup Failed" });
   }
 });
 
@@ -221,7 +233,7 @@ async function getMotherProfile(userId) {
     "SELECT * FROM mother_profiles WHERE user_id = ?",
     [userId]
   );
-  return rows.length > 0 ? rows[0] : null;
+  return rows.length > 0 ? attachCurrentWeek(rows[0]) : null;
 }
 
 async function verifyMotherAccess(ashaId, motherId) {
@@ -331,6 +343,38 @@ function getGreeting() {
   return hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
 }
 
+/**
+ * Pregnancy week is entered once at profile setup and, previously,
+ * just sat there forever — it never advanced as real time passed.
+ * due_date is derived from that same week at save time (see the
+ * auto-calc script in setUpProfile.ejs: due_date = today + (40 -
+ * week) * 7 days), so the *current* week can always be recovered
+ * from due_date on every read. That keeps the number correct on
+ * every login/page view without needing a cron job or extra column.
+ */
+function computeCurrentWeek(dueDate) {
+  if (!dueDate) return null;
+  const due = new Date(dueDate);
+  const today = new Date();
+  due.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const daysRemaining = Math.round((due - today) / msPerDay);
+  let week = Math.round(40 - daysRemaining / 7);
+  if (week < 1) week = 1;
+  if (week > 42) week = 42;
+  return week;
+}
+
+// Mutates (and returns) a mother_profiles row so its pregnancy_week
+// always reflects "today", not just the value typed in at setup time.
+function attachCurrentWeek(profile) {
+  if (profile && profile.due_date) {
+    profile.pregnancy_week = computeCurrentWeek(profile.due_date);
+  }
+  return profile;
+}
+
 // ── Routes ──────────────────────────────────────────────────────
 
 app.get("/setup-profile", isLoggedIn, async (req, res) => {
@@ -339,7 +383,7 @@ app.get("/setup-profile", isLoggedIn, async (req, res) => {
     "SELECT * FROM mother_profiles WHERE user_id = ?",
     [req.session.user.id]
   );
-  const profile = profiles.length > 0 ? profiles[0] : null;
+  const profile = profiles.length > 0 ? attachCurrentWeek(profiles[0]) : null;
   const editing = req.query.edit === "true";
   const { alertCount } = await getAlertData(req.session.user.id);
 
@@ -396,7 +440,7 @@ app.get("/home", isLoggedIn, async (req, res) => {
       "SELECT * FROM mother_profiles WHERE user_id = ?",
       [req.session.user.id]
     );
-    const profile = profiles.length > 0 ? profiles[0] : null;
+    const profile = profiles.length > 0 ? attachCurrentWeek(profiles[0]) : null;
     const greeting = getGreeting();
     const { alertCount } = await getAlertData(req.session.user.id);
 
@@ -418,7 +462,7 @@ app.get("/yogaAndExercises", isLoggedIn, async (req, res) => {
     "SELECT * FROM mother_profiles WHERE user_id = ?",
     [req.session.user.id]
   );
-  const profile = profiles.length > 0 ? profiles[0] : null;
+  const profile = profiles.length > 0 ? attachCurrentWeek(profiles[0]) : null;
   const greeting = getGreeting();
   const { alertCount } = await getAlertData(req.session.user.id);
   res.render("yogaAndExercises", { user: req.session.user, profile, greeting, alertCount });
@@ -429,7 +473,7 @@ app.get("/nutrition", isLoggedIn, async (req, res) => {
     "SELECT * FROM mother_profiles WHERE user_id = ?",
     [req.session.user.id]
   );
-  const profile = profiles.length > 0 ? profiles[0] : null;
+  const profile = profiles.length > 0 ? attachCurrentWeek(profiles[0]) : null;
   const greeting = getGreeting();
   const { alertCount } = await getAlertData(req.session.user.id);
   res.render("nutrition", { user: req.session.user, profile, greeting, alertCount });
@@ -440,7 +484,7 @@ app.get("/riskTracker", isLoggedIn, async (req, res) => {
     "SELECT * FROM mother_profiles WHERE user_id = ?",
     [req.session.user.id]
   );
-  const profile = profiles.length > 0 ? profiles[0] : null;
+  const profile = profiles.length > 0 ? attachCurrentWeek(profiles[0]) : null;
   const greeting = getGreeting();
   const { alertCount } = await getAlertData(req.session.user.id);
   res.render("riskTracker", { user: req.session.user, profile, greeting, alertCount });
@@ -456,7 +500,7 @@ app.get("/alerts", isLoggedIn, async (req, res) => {
       "SELECT * FROM mother_profiles WHERE user_id = ?",
       [req.session.user.id]
     );
-    const profile = profiles.length > 0 ? profiles[0] : null;
+    const profile = profiles.length > 0 ? attachCurrentWeek(profiles[0]) : null;
     const greeting = getGreeting();
 
     const [rows] = await db.execute(
@@ -577,7 +621,7 @@ app.get("/history", isLoggedIn, async (req, res) => {
       "SELECT * FROM mother_profiles WHERE user_id = ?",
       [req.session.user.id]
     );
-    const profile = profiles.length > 0 ? profiles[0] : null;
+    const profile = profiles.length > 0 ? attachCurrentWeek(profiles[0]) : null;
     const greeting = getGreeting();
     const { alertCount } = await getAlertData(req.session.user.id);
 
@@ -665,6 +709,7 @@ app.get("/asha/home", isLoggedIn, isAsha, async (req, res) => {
        ORDER BY latest_prediction DESC, u.name ASC`,
       [ashaProfile.id]
     );
+    mothers.forEach(attachCurrentWeek);
 
     const totalMothers = mothers.length;
     const highRiskCount = mothers.filter((m) => m.latest_prediction === 1).length;
@@ -718,6 +763,7 @@ app.get("/asha/mothers", isLoggedIn, isAsha, async (req, res) => {
        ORDER BY u.name ASC`,
       [ashaProfile.id]
     );
+    mothers.forEach(attachCurrentWeek);
 
     res.render("ashaMothers", {
       user: req.session.user,
@@ -832,7 +878,7 @@ app.get("/asha/mothers/:motherId", isLoggedIn, isAsha, async (req, res) => {
       [motherId]
     );
     if (mps.length === 0) return res.status(404).send("Mother not found.");
-    const mother = mps[0];
+    const mother = attachCurrentWeek(mps[0]);
 
     const [rows] = await db.execute(
       `SELECT * FROM risk_assessments WHERE user_id = ? ORDER BY assessed_at DESC LIMIT 30`,

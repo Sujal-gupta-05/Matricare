@@ -303,3 +303,120 @@
 .cancel-btn:hover {
   transform: translateY(-1px) !important;
 }
+/* ══════════════════════════
+   TRIMESTER PROGRESS RING
+   A donut split into 3 slices (sized by weeks-per-trimester), each
+   filled in proportion to how far along that trimester the mother
+   currently is. Built with a conic-gradient computed server-side
+   in setUpProfile.ejs from the (auto-updating) pregnancy week.
+   ══════════════════════════ */
+.trimester-progress {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(44, 32, 24, 0.08);
+  text-align: center;
+}
+
+/* When shown at the very top of the profile card (above the form/view
+   content) there's nothing above it to divide from, so drop the top
+   border/margin and add breathing room below instead. */
+.trimester-progress.trimester-progress-top {
+  margin-top: 6px;
+  padding-top: 0;
+  padding-bottom: 28px;
+  margin-bottom: 8px;
+  border-top: none;
+  border-bottom: 1px solid rgba(44, 32, 24, 0.08);
+}
+
+.trimester-progress-title {
+  font-family: "Playfair Display", serif;
+  font-size: 19px;
+  color: #2c2018;
+  margin-bottom: 20px;
+}
+
+.trimester-ring-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.trimester-ring {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 28px rgba(44, 32, 24, 0.12);
+  position: relative;
+}
+
+.trimester-ring::before {
+  content: "";
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 2px 6px rgba(44, 32, 24, 0.06);
+}
+
+.trimester-ring-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.trimester-ring-week {
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #2c2018;
+}
+
+.trimester-ring-label {
+  font-size: 12.5px;
+  color: #8a7a6e;
+}
+
+.trimester-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+}
+
+.trimester-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #2c2018;
+}
+
+.trimester-legend-item small {
+  color: #8a7a6e;
+  margin-left: 2px;
+}
+
+.trimester-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.trimester-dot.t1 { background: #c4707a; }
+.trimester-dot.t2 { background: #e0a94a; }
+.trimester-dot.t3 { background: #7ba68a; }
+
+@media (max-width: 480px) {
+  .trimester-ring { width: 160px; height: 160px; }
+  .trimester-ring::before { width: 110px; height: 110px; }
+  .trimester-ring-week { font-size: 19px; }
+}

@@ -97,12 +97,16 @@ async function handleSignup() {
       body: JSON.stringify({ name, mobile, password, role }),
     });
 
-    const result = await response.text();
-    alert(result);
+    const result = await response.json();
 
-    if (result === "User Registered Successfully") {
-      window.location.href = "/login";
+    if (response.ok && result.redirect) {
+      // Signup also logs the user in server-side, so send them
+      // straight into the app instead of back to /login.
+      window.location.href = result.redirect;
+      return;
     }
+
+    alert(result.error || "Signup Failed");
   } catch (err) {
     console.error(err);
     alert("Signup Failed");
