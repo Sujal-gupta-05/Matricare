@@ -149,16 +149,15 @@ async function runPrediction() {
   btn.lastChild.textContent = " Run Risk Assessment";
 }
 /* ── Parameter help tooltips ──────────────────────────────────
-   Hovering (or tapping, on touch) anywhere on a field's label shows
-   a plain-language explanation — not just the small dot, since that
-   isn't an obvious "hover me" cue on its own.
+   Hovering (or tapping, on touch) a field's label shows a
+   plain-language explanation of what that field means.
 
    The tooltip is a single element appended to <body> and positioned
    with getBoundingClientRect(), so it always escapes .tracker-card's
    overflow:hidden and is clamped to stay fully on-screen even when
    the window is narrow. ── */
 (function setupInfoTooltips() {
-  const labels = document.querySelectorAll(".form-section label");
+  const labels = document.querySelectorAll(".form-section label[data-tooltip]");
   if (!labels.length) return;
 
   const tip = document.createElement("div");
@@ -167,21 +166,25 @@ async function runPrediction() {
 
   let activeLabel = null;
 
-  function positionTip(iconAnchor) {
+  function positionTip(label) {
+    const anchor = label.querySelector(".param-name") || label;
     const margin = 10;
-    const rect = iconAnchor.getBoundingClientRect();
+    const rect = anchor.getBoundingClientRect();
     const tipRect = tip.getBoundingClientRect();
 
     let left = rect.left + rect.width / 2 - tipRect.width / 2;
     left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin));
 
-    // Default to opening ABOVE the icon, arrow pointing down onto
+    // Default to opening ABOVE the label, arrow pointing down onto
     // it — flip below only if there's no room above (e.g. near the
-    // top of the screen).
-    let top = rect.top - tipRect.height - 10;
+    // top of the screen). Small gap so the arrow sits right on top
+    // of the label instead of floating with visible whitespace
+    // between it and the text.
+    const gap = 6;
+    let top = rect.top - tipRect.height - gap;
     let below = false;
     if (top < margin) {
-      top = rect.bottom + 10;
+      top = rect.bottom + gap;
       below = true;
     }
 
@@ -195,14 +198,15 @@ async function runPrediction() {
     tip.classList.toggle("arrow-bottom", !below);
 
     const arrowLeft = rect.left + rect.width / 2 - left;
-    tip.style.setProperty("--arrow-left", `${arrowLeft}px`);
+    const clampedArrowLeft = Math.max(14, Math.min(arrowLeft, tipRect.width - 14));
+    tip.style.setProperty("--arrow-left", `${clampedArrowLeft}px`);
   }
 
-  function showTip(label, icon, text) {
+  function showTip(label, text) {
     activeLabel = label;
     tip.textContent = text;
     tip.classList.add("visible");
-    positionTip(icon);
+    positionTip(label);
   }
 
   function hideTip() {
@@ -211,16 +215,15 @@ async function runPrediction() {
   }
 
   labels.forEach((label) => {
-    const icon = label.querySelector(".info-icon");
-    if (!icon) return;
-    const text = icon.getAttribute("data-tooltip");
+    const text = label.getAttribute("data-tooltip");
     if (!text) return;
 
     label.classList.add("has-tip");
+    label.setAttribute("tabindex", "0");
 
-    label.addEventListener("mouseenter", () => showTip(label, icon, text));
+    label.addEventListener("mouseenter", () => showTip(label, text));
     label.addEventListener("mouseleave", hideTip);
-    label.addEventListener("focus", () => showTip(label, icon, text));
+    label.addEventListener("focus", () => showTip(label, text));
     label.addEventListener("blur", hideTip);
 
     // Touch/tap support: toggle open, close on outside tap.
@@ -229,12 +232,12 @@ async function runPrediction() {
       if (activeLabel === label) {
         hideTip();
       } else {
-        showTip(label, icon, text);
+        showTip(label, text);
       }
     });
   });
 
   document.addEventListener("click", hideTip);
-  window.addEventListener("scroll", () => activeLabel && positionTip(activeLabel.querySelector(".info-icon")), true);
-  window.addEventListener("resize", () => activeLabel && positionTip(activeLabel.querySelector(".info-icon")));
+  window.addEventListener("scroll", () => activeLabel && positionTip(activeLabel), true);
+  window.addEventListener("resize", () => activeLabel && positionTip(activeLabel));
 })();

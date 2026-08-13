@@ -459,37 +459,16 @@
 }
 /* ══════════════════════════
    PARAMETER HELP TOOLTIPS
-   Hovering (or tapping, on touch devices) ANYWHERE on a field's
-   label — not just the small dot — shows a plain-language
-   explanation. The tooltip itself is a single element appended to
-   <body> and positioned with JS (see riskTracker.js) so it can
-   never be clipped by .tracker-card's overflow:hidden, and its
-   position is clamped to stay inside the viewport on narrow
-   screens instead of getting cut off.
+   Hovering (or tapping, on touch devices) the field's LABEL TEXT
+   shows a plain-language explanation — no separate icon. The
+   tooltip itself is a single element appended to <body> and
+   positioned with JS (see riskTracker.js) so it can never be
+   clipped by .tracker-card's overflow:hidden, and its position is
+   clamped to stay inside the viewport on narrow screens instead of
+   getting cut off.
    ══════════════════════════ */
 .form-section label.has-tip {
   cursor: help;
-}
-
-.info-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-left: 6px;
-  border-radius: 50%;
-  background: var(--rose-deep, #c4707a);
-  color: #fff;
-  font-size: 11px;
-  font-style: italic;
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 700;
-  line-height: 16px;
-  text-align: center;
-  vertical-align: middle;
-  flex-shrink: 0;
-  pointer-events: none; /* the whole label is the hover/tap target */
 }
 
 /* Floating tooltip element, created once by riskTracker.js and
