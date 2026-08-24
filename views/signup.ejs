@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatriCare — Sign Up</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="signup-page">
+    <div class="auth-page">
+      <!-- ===== LEFT PANEL ===== -->
+      <div class="auth-panel">
+        <div class="panel-brand">
+          <div class="panel-brand-dot">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"
+              />
+            </svg>
+          </div>
+          <span class="panel-brand-name">MatriCare</span>
+        </div>
+
+        <div class="panel-headline">
+          <h2>Join thousands of <em>mothers</em> across India</h2>
+          <p>
+            MatriCare connects you with ASHA workers, tracks your health, and
+            uses AI to keep you and your baby safe every step of the way.
+          </p>
+        </div>
+
+        <ul class="panel-features">
+          <li>
+            <div class="feat-pip rose">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            Personalised maternal health dashboard
+          </li>
+          <li>
+            <div class="feat-pip sage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="3.2" />
+                <path d="M6 21c0-4 2.7-6.5 6-6.5s6 2.5 6 6.5" />
+              </svg>
+            </div>
+            Support for mothers &amp; ASHA workers
+          </li>
+          <li>
+            <div class="feat-pip sand">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 1 0-12 0c0 3.2-1 4.6-2 6h16c-1-1.4-2-2.8-2-6z" />
+                <path d="M10.5 21a1.5 1.5 0 0 0 3 0" />
+              </svg>
+            </div>
+            Early risk alerts &amp; complication flags
+          </li>
+        </ul>
+      </div>
+
+      <!-- ===== FORM SIDE ===== -->
+      <div class="auth-form-side">
+        <div class="auth-card">
+          <div class="step-indicator" id="stepIndicator">
+            <div class="step-dot active" id="s1">1</div>
+            <div class="step-line" id="l1"></div>
+            <div class="step-dot" id="s2">2</div>
+            <div class="step-line" id="l2"></div>
+            <div class="step-dot" id="s3">3</div>
+          </div>
+
+          <div class="auth-heading" id="stepHeading">
+            <h1>Create your <em>account</em></h1>
+            <p>Start your maternal care journey with MatriCare.</p>
+          </div>
+          <div class="auth-divider"></div>
+
+          <!-- STEP 1 — Role -->
+          <div id="step1">
+            <p class="role-question">I am a…</p>
+            <div class="role-row">
+              <div
+                class="role-card selected"
+                id="rolePregnant"
+                onclick="selectRole('pregnant')"
+              >
+                <div class="role-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="3.2" />
+                    <path d="M6 21c0-4 2.7-6.5 6-6.5s6 2.5 6 6.5" />
+                  </svg>
+                </div>
+                <div class="role-label">Pregnant Mother</div>
+                <div class="role-sub">Track health &amp; care</div>
+              </div>
+              <div class="role-card" id="roleAsha" onclick="selectRole('asha')">
+                <div class="role-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+                    <path d="M9 12l2 2 4-4" />
+                  </svg>
+                </div>
+                <div class="role-label">ASHA Worker</div>
+                <div class="role-sub">Manage patients</div>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="validateStep1()">
+              Continue →
+            </button>
+          </div>
+
+          <!-- STEP 2 — Personal info -->
+          <div id="step2" class="hidden">
+            <div class="form-row">
+              <div class="input-group">
+                <label for="firstName">First Name</label>
+                <div class="input-wrap">
+                  <span class="input-icon"
+                    ><svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" /></svg
+                  ></span>
+                  <input
+                    id="firstName"
+                    type="text"
+                    placeholder=""
+                    autocomplete="given-name"
+                  />
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="lastName">Last Name</label>
+                <div class="input-wrap">
+                  <span class="input-icon"
+                    ><svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" /></svg
+                  ></span>
+                  <input
+                    id="lastName"
+                    type="text"
+                    placeholder=""
+                    autocomplete="family-name"
+                  />
+                </div>
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="mobile">Mobile Number</label>
+              <div class="input-wrap">
+                <span class="input-icon"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="5" y="2" width="14" height="20" rx="2" />
+                    <line x1="12" y1="18" x2="12.01" y2="18" /></svg
+                ></span>
+                <input
+                  id="mobile"
+                  type="tel"
+                  placeholder=""
+                  autocomplete="tel"
+                />
+              </div>
+            </div>
+            <div class="btn-pair">
+              <button class="btn-outline" onclick="goStep(1)">← Back</button>
+              <button class="btn-primary" onclick="validateStep2()">
+                Continue →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3 — Password -->
+          <div id="step3" class="hidden">
+            <div class="input-group">
+              <label for="newPassword">Create Password</label>
+              <div class="input-wrap">
+                <span class="input-icon"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                ></span>
+                <input
+                  id="newPassword"
+                  type="password"
+                  placeholder="Min. 8 characters"
+                  autocomplete="new-password"
+                  oninput="checkStrength(this.value)"
+                />
+                <button
+                  class="toggle-eye"
+                  type="button"
+                  onclick="togglePw('newPassword')"
+                  aria-label="Show password"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              <div class="strength-bars">
+                <span id="b1"></span><span id="b2"></span><span id="b3"></span
+                ><span id="b4"></span>
+              </div>
+              <span id="strengthLabel"></span>
+            </div>
+            <div class="input-group">
+              <label for="confirmPassword">Confirm Password</label>
+              <div class="input-wrap">
+                <span class="input-icon"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                ></span>
+                <input
+                  id="confirmPassword"
+                  type="password"
+                  placeholder="Repeat password"
+                  autocomplete="new-password"
+                />
+                <button
+                  class="toggle-eye"
+                  type="button"
+                  onclick="togglePw('confirmPassword')"
+                  aria-label="Show password"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="btn-pair">
+              <button class="btn-outline" onclick="goStep(2)">← Back</button>
+              <button class="btn-primary" onclick="handleSignup()">
+                Create Account →
+              </button>
+            </div>
+            <p class="terms-note">
+              By creating an account you agree to our
+              <a href="#">Terms of Service</a> and
+              <a href="#">Privacy Policy</a>.
+            </p>
+          </div>
+
+          <div class="auth-switch">
+            Already have an account?
+            <a href="/login">Login in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="auth.js"></script>
+  </body>
+</html>

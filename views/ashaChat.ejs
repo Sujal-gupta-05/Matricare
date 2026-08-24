@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatriCare — Chat with <%= mother.name %></title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/dash.css" />
+    <link rel="stylesheet" href="/history.css" />
+    <link rel="stylesheet" href="/asha.css" />
+  </head>
+  <body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <%- include("includes/topbar.ejs") %>
+    <%- include("includes/sidebarAsha.ejs") %>
+
+    <main class="main-content">
+      <div class="history-page">
+
+        <a href="/asha/mothers/<%= mother.id %>" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="13" height="13"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to <%= mother.name %>'s Profile
+        </a>
+
+        <div style="margin: 20px 0 30px;">
+          <div class="chat-shell">
+            <div class="chat-header">
+              <div class="mc-avatar"><%= mother.name.charAt(0).toUpperCase() %></div>
+              <div>
+                <div class="chat-header-name"><%= mother.name %></div>
+                <div class="chat-header-sub"><%= mother.mobile %></div>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+              <div class="chat-empty">Loading conversation…</div>
+            </div>
+
+            <form class="chat-input-row" id="chatForm">
+              <input type="text" id="chatInput" placeholder="Type a message…" autocomplete="off" required />
+              <button type="submit" class="chat-send-btn" aria-label="Send">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <script>
+      window.CHAT_ROOM_ID = <%= room.id %>;
+      window.CHAT_CURRENT_USER_ID = <%= user.id %>;
+    </script>
+    <script src="/chat.js"></script>
+    <script src="/dash.js"></script>
+  </body>
+</html>

@@ -1,0 +1,524 @@
+/* ══════════════════════════════════════════
+   TRACKER PAGE — polished UI layer
+   All IDs, field names, JS logic unchanged
+   ══════════════════════════════════════════ */
+
+/* ── Page wrapper ── */
+.tracker-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 0 80px;
+}
+
+/* ── Back link ── */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  margin: 28px 0 4px 32px;
+  padding: 6px 0;
+  transition: color 0.18s;
+}
+.back-link:hover { color: var(--rose-deep); }
+
+/* ── Page hero override — bigger text ── */
+.tracker-page .home-hero {
+  padding: 36px 32px 32px;
+}
+.tracker-page .home-hero-title {
+  font-size: 46px;
+  letter-spacing: -0.02em;
+}
+.tracker-page .home-hero-sub {
+  font-size: 17.5px;
+  line-height: 1.75;
+  max-width: 640px;
+}
+
+/* ── Card ── */
+.tracker-card {
+  background: #fff;
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 36px rgba(44,32,24,0.08);
+  overflow: hidden;
+  margin: 0 32px;
+}
+
+/* ── Section blocks ── */
+.form-section {
+  padding: 40px 44px 14px;
+}
+.form-section + .form-section {
+  border-top: 1px solid var(--border);
+}
+
+.form-section-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rose-deep);
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.form-section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── Fields grid ── */
+.fields-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px 26px;
+  margin-bottom: 30px;
+}
+
+/* ── Individual field ── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  position: relative;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.2;
+}
+.field label span {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── Input wrap (for check icon) ── */
+.input-wrap {
+  position: relative;
+}
+
+.field input {
+  padding: 16px 46px 16px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--cream);
+  font-family: "DM Sans", sans-serif;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text);
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s, box-shadow 0.25s, background 0.2s;
+  -moz-appearance: textfield;
+}
+.field input::-webkit-outer-spin-button,
+.field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.field input::placeholder {
+  color: #c0b0a8;
+  font-weight: 400;
+  font-size: 15.5px;
+}
+.field input:focus {
+  border-color: var(--rose);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(232, 160, 168, 0.18);
+}
+
+/* ── Validation states ── */
+.field input.field-error {
+  border-color: #d94f5c !important;
+  background: #fff8f8 !important;
+  box-shadow: 0 0 0 4px rgba(217, 79, 92, 0.14) !important;
+}
+.field input.field-ok {
+  border-color: #5aab72 !important;
+  background: #f6fdf8 !important;
+}
+
+/* ── Green check icon ── */
+.field-check {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #5aab72;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.field-check svg {
+  width: 12px;
+  height: 12px;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.field input.field-ok ~ .field-check {
+  display: flex;
+}
+
+/* ── Error icon (×) ── */
+.field-error-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #d94f5c;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.field-error-icon svg {
+  width: 11px;
+  height: 11px;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  fill: none;
+}
+.field input.field-error ~ .field-check { display: none !important; }
+.field input.field-error ~ .field-error-icon { display: flex; }
+
+/* ── Error message ── */
+.field-msg {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #d94f5c;
+  display: none;
+  margin-top: -2px;
+  letter-spacing: 0.01em;
+}
+.field input.field-error ~ .field-msg { display: block; }
+
+/* ── Hint ── */
+.field .hint {
+  font-size: 12.5px;
+  color: var(--muted);
+  opacity: 0.85;
+  line-height: 1.4;
+}
+
+/* ── Submit footer ── */
+.form-footer {
+  padding: 32px 44px 36px;
+  border-top: 1px solid var(--border);
+  background: linear-gradient(135deg, #fdf9f7, #fff);
+}
+
+.submit-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--rose-deep), #a85060);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 19px 28px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 22px rgba(196, 112, 122, 0.34);
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.submit-btn:hover {
+  opacity: 0.91;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(196, 112, 122, 0.42);
+}
+.submit-btn:active { transform: translateY(0); }
+.submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.submit-btn .btn-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+  flex-shrink: 0;
+}
+.submit-btn.loading .btn-spinner { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Result card ── */
+#resultCard {
+  margin: 32px 32px 0;
+  border-radius: 26px;
+  padding: 38px 40px;
+  display: none;
+  border: 1.5px solid transparent;
+  box-shadow: 0 10px 32px rgba(44,32,24,0.06);
+  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#resultCard.no-risk {
+  background: linear-gradient(135deg, #e8f8f0, #f2fcf6);
+  border-color: rgba(90, 171, 114, 0.3);
+  display: block;
+}
+#resultCard.high-risk {
+  background: linear-gradient(135deg, #faeef0, #fef5f5);
+  border-color: rgba(196, 112, 122, 0.35);
+  display: block;
+}
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 30px;
+}
+.result-icon-circle {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+.no-risk .result-icon-circle {
+  background: rgba(90, 171, 114, 0.15);
+}
+.high-risk .result-icon-circle {
+  background: rgba(196, 112, 122, 0.15);
+}
+
+.result-title {
+  font-family: "Playfair Display", serif;
+  font-size: 32px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.no-risk .result-title   { color: #3d7a52; }
+.high-risk .result-title { color: var(--rose-deep); }
+
+.result-sub {
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ── Probability bars ── */
+.prob-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.prob-item {
+  background: rgba(255,255,255,0.7);
+  border-radius: 18px;
+  padding: 20px 22px;
+  backdrop-filter: blur(6px);
+}
+.prob-item label {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+  display: block;
+}
+.bar-track {
+  background: rgba(44, 32, 24, 0.09);
+  border-radius: 100px;
+  height: 10px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 100px;
+  transition: width 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bar-fill.safe   { background: linear-gradient(90deg, #7ba68a, #5aab72); }
+.bar-fill.danger { background: linear-gradient(90deg, #e8a0a8, var(--rose-deep)); }
+
+.bar-val {
+  font-family: "Playfair Display", serif;
+  font-size: 28px;
+  font-weight: 600;
+  margin-top: 12px;
+  line-height: 1;
+}
+.bar-val.safe   { color: #3d7a52; }
+.bar-val.danger { color: var(--rose-deep); }
+
+/* ── Disclaimer ── */
+.disclaimer {
+  margin: 28px 32px 0;
+  padding: 18px 22px;
+  background: var(--sand);
+  border-radius: 16px;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.7;
+  border: 1px solid rgba(44,32,24,0.07);
+}
+
+/* ── History prompt ── */
+#historyPrompt {
+  margin: 22px 32px 0;
+}
+#historyPrompt a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--rose-deep);
+  text-decoration: none;
+  padding: 13px 24px;
+  border: 1.5px solid var(--rose);
+  border-radius: 50px;
+  transition: background 0.2s, transform 0.15s;
+  width: 100%;
+  justify-content: center;
+}
+#historyPrompt a:hover {
+  background: var(--rose-light);
+  transform: translateY(-1px);
+}
+
+/* ══════════════════════
+   RESPONSIVE
+   ══════════════════════ */
+@media (max-width: 1280px) {
+  .tracker-page { max-width: 980px; }
+}
+
+@media (max-width: 860px) {
+  .tracker-card { margin: 0 16px; }
+  .form-section { padding: 30px 26px 10px; }
+  .form-footer  { padding: 24px 26px 28px; }
+  #resultCard   { margin: 24px 16px 0; padding: 28px 26px; }
+  .disclaimer, #historyPrompt { margin-left: 16px; margin-right: 16px; }
+  .back-link    { margin-left: 16px; }
+  .tracker-page .home-hero-title { font-size: 34px; }
+}
+
+@media (max-width: 600px) {
+  .fields-grid  { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .prob-row     { grid-template-columns: 1fr; gap: 14px; }
+  .form-section { padding: 24px 18px 8px; }
+  .form-footer  { padding: 20px 18px; }
+  .tracker-page .home-hero-title { font-size: 28px; }
+  #resultCard { padding: 24px 18px; margin: 20px 16px 0; }
+  .result-title { font-size: 24px; }
+  .result-icon-circle { width: 60px; height: 60px; font-size: 26px; }
+}
+
+@media (max-width: 380px) {
+  .fields-grid { grid-template-columns: 1fr; }
+}
+/* ══════════════════════════
+   PARAMETER HELP TOOLTIPS
+   Hovering (or tapping, on touch devices) the field's LABEL TEXT
+   shows a plain-language explanation — no separate icon. The
+   tooltip itself is a single element appended to <body> and
+   positioned with JS (see riskTracker.js) so it can never be
+   clipped by .tracker-card's overflow:hidden, and its position is
+   clamped to stay inside the viewport on narrow screens instead of
+   getting cut off.
+   ══════════════════════════ */
+.form-section label.has-tip {
+  cursor: help;
+}
+
+/* Floating tooltip element, created once by riskTracker.js and
+   appended to <body> — lives outside of any clipping ancestor. */
+.param-tooltip {
+  position: fixed;
+  z-index: 500;
+  max-width: 240px;
+  width: max-content;
+  background: #2c2018;
+  color: #fff;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-family: "DM Sans", sans-serif;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity .12s ease, transform .12s ease;
+  pointer-events: none;
+}
+
+.param-tooltip.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.param-tooltip::after {
+  content: "";
+  position: absolute;
+  left: var(--arrow-left, 50%);
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+}
+
+.param-tooltip.arrow-top::after {
+  bottom: 100%;
+  border-bottom-color: #2c2018;
+}
+
+.param-tooltip.arrow-bottom::after {
+  top: 100%;
+  border-top-color: #2c2018;
+}
+
+@media (max-width: 380px) {
+  .param-tooltip { max-width: 190px; }
+}

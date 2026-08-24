@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatriCare — Alerts</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="dash.css" />
+    <link rel="stylesheet" href="alerts.css" />
+  </head>
+  <body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <%- include("includes/topbar.ejs") %>
+    <%- include("includes/sidebar.ejs") %>
+
+    <main class="main-content">
+      <div class="alerts-page">
+
+        <%- include("includes/pageHero.ejs", {
+          pageBadge: "Alerts",
+          pageTitle: 'Parameter <em>Alerts</em>',
+          pageSub: "Potential risks detected from your most recent health assessment. Values outside the safe range are highlighted below."
+        }) %>
+
+        <% if (!latestAssessment) { %>
+          <!-- ── No data yet ── -->
+          <div class="alerts-no-data">
+            <div class="alerts-no-data-icon">🩺</div>
+            <h3>No Assessment Yet</h3>
+            <p>Run your first health risk assessment and your alerts will appear here automatically.</p>
+            <a href="/riskTracker">Run Assessment</a>
+          </div>
+
+        <% } else if (alerts.length === 0) { %>
+          <!-- ── All clear ── -->
+          <!-- Source info -->
+          <div class="alerts-source">
+            <div class="alerts-source-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div>
+              Based on your assessment from
+              <strong><%= new Date(latestAssessment.assessed_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) %></strong>.
+              <a href="/riskTracker">Run a new assessment →</a>
+            </div>
+          </div>
+
+          <div class="alerts-clear">
+            <div class="alerts-clear-icon">✅</div>
+            <h3>All Parameters Look Good!</h3>
+            <p>All your clinical values from the most recent assessment are within normal ranges. Keep it up!</p>
+            <a href="/riskTracker">Track Again</a>
+          </div>
+
+        <% } else if (alreadyViewed) { %>
+          <!-- ── Already reviewed on a previous visit — don't re-show the
+               same warning banner/cards, but the reference table below
+               still reflects the real status of every parameter. ── -->
+          <div class="alerts-source">
+            <div class="alerts-source-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div>
+              Based on your assessment from
+              <strong><%= new Date(latestAssessment.assessed_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) %></strong>.
+              <a href="/riskTracker">Run a new assessment →</a>
+            </div>
+          </div>
+
+          <div class="alerts-clear">
+            <div class="alerts-clear-icon">👀</div>
+            <h3>You're all caught up</h3>
+            <p>
+              You've already reviewed the <%= alerts.length %> alert<%= alerts.length !== 1 ? 's' : '' %> from this assessment.
+              Their current status is still shown in the Full Parameter Reference table below. Run a new assessment any time to check again.
+            </p>
+            <a href="/riskTracker">Track Again</a>
+          </div>
+
+        <% } else { %>
+          <!-- ── Source strip ── -->
+          <div class="alerts-source">
+            <div class="alerts-source-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <div>
+              Based on your assessment from
+              <strong><%= new Date(latestAssessment.assessed_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) %></strong>.
+              <a href="/riskTracker">Run a new assessment →</a>
+            </div>
+          </div>
+
+          <!-- ── Summary chips ── -->
+          <div class="alert-summary">
+            <%
+              const criticalCount = alerts.filter(a => a.severity === 'critical').length;
+              const warningCount  = alerts.filter(a => a.severity === 'warning').length;
+            %>
+            <% if (criticalCount > 0) { %>
+              <div class="alert-chip critical">
+                <span class="chip-dot"></span>
+                <%= criticalCount %> Critical Alert<%= criticalCount !== 1 ? 's' : '' %>
+              </div>
+            <% } %>
+            <% if (warningCount > 0) { %>
+              <div class="alert-chip warning">
+                <span class="chip-dot"></span>
+                <%= warningCount %> Warning<%= warningCount !== 1 ? 's' : '' %>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- ── Alert cards ── -->
+          <div class="alerts-list">
+            <% alerts.forEach(function(alert) { %>
+              <div class="alert-card <%= alert.severity %>">
+                <div class="alert-icon">
+                  <%= alert.severity === 'critical' ? '🚨' : '⚠️' %>
+                </div>
+                <div class="alert-body">
+                  <div class="alert-top">
+                    <span class="alert-param-name"><%= alert.label %></span>
+                    <span class="alert-severity-badge">
+                      <%= alert.severity === 'critical' ? 'Critical' : 'Warning' %>
+                    </span>
+                  </div>
+                  <div class="alert-value-row">
+                    <span class="alert-value"><%= alert.value %></span>
+                    <span class="alert-unit"><%= alert.unit %></span>
+                    <span class="alert-direction-arrow">
+                      <%= alert.direction === 'high' ? '↑' : '↓' %>
+                    </span>
+                  </div>
+                  <p class="alert-message"><%= alert.message %></p>
+
+                  <%
+                    // Build normal range string dynamically
+                    const t = thresholds[alert.paramKey];
+                    let rangeStr = '';
+                    if (t) {
+                      const lo = t.low !== undefined ? t.low : t.criticalLow;
+                      const hi = t.high !== undefined ? t.high : t.criticalHigh;
+                      if (lo !== undefined && hi !== undefined) {
+                        rangeStr = lo + ' – ' + hi + ' ' + t.unit;
+                      } else if (hi !== undefined) {
+                        rangeStr = '< ' + hi + ' ' + t.unit;
+                      } else if (lo !== undefined) {
+                        rangeStr = '> ' + lo + ' ' + t.unit;
+                      }
+                    }
+                  %>
+                  <% if (rangeStr) { %>
+                    <div class="alert-range">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                      </svg>
+                      Normal range: <strong><%= rangeStr %></strong>
+                    </div>
+                  <% } %>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+
+        <!-- ── Reference Table — always shown when there IS an assessment ── -->
+        <% if (latestAssessment) { %>
+          <div class="ref-section">
+            <div class="ref-section-title">Full Parameter Reference</div>
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th>Your Value</th>
+                  <th>Normal Range</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <%
+                  const paramRows = [
+                    { key: 'systolic_bp',  label: 'Systolic BP',         unit: 'mmHg',        val: latestAssessment.systolic_bp },
+                    { key: 'diastolic_bp', label: 'Diastolic BP',        unit: 'mmHg',        val: latestAssessment.diastolic_bp },
+                    { key: 'body_temp',    label: 'Body Temperature',    unit: '°F',           val: latestAssessment.body_temp },
+                    { key: 'heart_rate',   label: 'Heart Rate',          unit: 'bpm',          val: latestAssessment.heart_rate },
+                    { key: 'rr',           label: 'Respiratory Rate',    unit: 'breaths/min',  val: latestAssessment.rr },
+                    { key: 'rbs',          label: 'Random Blood Sugar',  unit: 'mg/dL',        val: latestAssessment.rbs },
+                    { key: 'hb',           label: 'Haemoglobin',         unit: 'g/dL',         val: latestAssessment.hb },
+                    { key: 'hba1c',        label: 'HbA1c',               unit: '%',            val: latestAssessment.hba1c },
+                  ];
+                %>
+                <% paramRows.forEach(function(row) {
+                  const t = thresholds[row.key];
+                  let rangeLabel = '—';
+                  if (t) {
+                    const lo = t.low !== undefined ? t.low : (t.criticalLow !== undefined ? t.criticalLow : null);
+                    const hi = t.high !== undefined ? t.high : (t.criticalHigh !== undefined ? t.criticalHigh : null);
+                    if (lo !== null && hi !== null)  rangeLabel = lo + ' – ' + hi;
+                    else if (hi !== null)             rangeLabel = '< ' + hi;
+                    else if (lo !== null)             rangeLabel = '> ' + lo;
+                  }
+                  const alertForRow = alerts.find(a => a.paramKey === row.key);
+                  const statusClass = alertForRow
+                    ? alertForRow.severity
+                    : (row.val !== null && row.val !== undefined ? 'ok' : 'na');
+                  const statusLabel = alertForRow
+                    ? (alertForRow.severity === 'critical' ? '🚨 Critical' : '⚠️ Warning')
+                    : (row.val !== null && row.val !== undefined ? '✅ Normal' : '—');
+                %>
+                <tr>
+                  <td><strong><%= row.label %></strong></td>
+                  <td>
+                    <% if (row.val !== null && row.val !== undefined) { %>
+                      <span class="your-val <%= statusClass %>"><%= row.val %> <%= row.unit %></span>
+                    <% } else { %>
+                      <span class="your-val na">—</span>
+                    <% } %>
+                  </td>
+                  <td class="ref-range-ok"><%= rangeLabel %> <%= row.unit %></td>
+                  <td><%= statusLabel %></td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alerts-disclaimer">
+            ⚕️ <strong>Medical Disclaimer:</strong> Alerts are generated automatically based on standard clinical reference ranges. They are for informational purposes only and do not replace professional medical advice. Always consult your doctor or midwife.
+          </div>
+        <% } %>
+
+        <%- include("includes/pageFooter.ejs") %>
+      </div>
+    </main>
+
+    <script src="dash.js"></script>
+  </body>
+</html>

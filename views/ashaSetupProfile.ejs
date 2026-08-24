@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ASHA Profile | MatriCare</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/dash.css" />
+    <link rel="stylesheet" href="/setupProfile.css" />
+    <link rel="stylesheet" href="/asha.css" />
+  </head>
+
+  <body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <%- include("includes/topbar.ejs") %>
+    <%- include("includes/sidebarAsha.ejs") %>
+
+    <main class="main-content">
+      <%- include("includes/pageHero.ejs", { pageBadge: "ASHA Profile", pageTitle: 'Your <em>ASHA</em> Worker Profile', pageSub: "This information helps mothers recognise and trust you as their community health worker." }) %>
+
+      <div class="setup-wrapper">
+        <div class="profile-card">
+          <%
+            const fields = [
+              { key: 'employee_code', label: 'Employee Code' },
+              { key: 'district', label: 'District' },
+              { key: 'village', label: 'Village' },
+              { key: 'health_center', label: 'Health Center' },
+              { key: 'qualification', label: 'Qualification' },
+              { key: 'phone', label: 'Contact Number' },
+            ];
+            let filled = 0;
+            fields.forEach(f => {
+              if (ashaProfile && ashaProfile[f.key] !== null && ashaProfile[f.key] !== undefined && ashaProfile[f.key] !== '') filled++;
+            });
+            const percent = Math.round((filled / fields.length) * 100);
+            const isComplete = percent === 100;
+            const showForm = editing || !isComplete;
+          %>
+
+          <div class="profile-badge">ASHA WORKER PROFILE</div>
+
+          <% if (showForm) { %>
+
+          <h1 class="profile-title">
+            <%= isComplete ? "Edit Your Profile" : "Complete Your ASHA Profile" %>
+          </h1>
+          <p class="profile-subtitle">
+            <%= isComplete ? "Update your details below." : "Tell us about yourself so we can set up your dashboard and connect you with mothers in your area." %>
+          </p>
+
+          <form action="/asha/setup-profile" method="POST">
+            <div class="form-grid">
+              <div class="field">
+                <label>Employee Code</label>
+                <input type="text" name="employee_code" placeholder="ASHA-1234"
+                  value="<%= ashaProfile ? (ashaProfile.employee_code ?? '') : '' %>" required />
+              </div>
+
+              <div class="field">
+                <label>District</label>
+                <input type="text" name="district"
+                  value="<%= ashaProfile ? (ashaProfile.district ?? '') : '' %>" required />
+              </div>
+
+              <div class="field">
+                <label>Village</label>
+                <input type="text" name="village"
+                  value="<%= ashaProfile ? (ashaProfile.village ?? '') : '' %>" required />
+              </div>
+
+              <div class="field">
+                <label>Health Center</label>
+                <input type="text" name="health_center" placeholder="PHC Sultanwind"
+                  value="<%= ashaProfile ? (ashaProfile.health_center ?? '') : '' %>" required />
+              </div>
+
+              <div class="field">
+                <label>Qualification</label>
+                <input type="text" name="qualification" placeholder="ANM / GNM / 10+2"
+                  value="<%= ashaProfile ? (ashaProfile.qualification ?? '') : '' %>" required />
+              </div>
+
+              <div class="field">
+                <label>Contact Number</label>
+                <input type="tel" name="phone" pattern="[6-9][0-9]{9}" placeholder="9876543210"
+                  value="<%= ashaProfile ? (ashaProfile.phone ?? '') : '' %>" required />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="save-btn">Save Profile</button>
+              <% if (isComplete) { %>
+                <a href="/asha/setup-profile" class="cancel-btn">Cancel</a>
+              <% } %>
+            </div>
+          </form>
+
+          <% } else { %>
+
+          <h1 class="profile-title">Your Profile</h1>
+          <p class="profile-subtitle">Here's the information you've shared with us.</p>
+
+          <div class="view-grid">
+            <div class="view-field">
+              <span class="view-label">Name</span>
+              <span class="view-value"><%= user.name %></span>
+            </div>
+            <div class="view-field">
+              <span class="view-label">Role</span>
+              <span class="view-value">ASHA Worker</span>
+            </div>
+            <div class="view-field">
+              <span class="view-label">Employee Code</span>
+              <span class="view-value"><%= ashaProfile.employee_code %></span>
+            </div>
+            <div class="view-field">
+              <span class="view-label">District</span>
+              <span class="view-value"><%= ashaProfile.district %></span>
+            </div>
+            <div class="view-field">
+              <span class="view-label">Village</span>
+              <span class="view-value"><%= ashaProfile.village %></span>
+            </div>
+            <div class="view-field">
+              <span class="view-label">Health Center</span>
+              <span class="view-value"><%= ashaProfile.health_center %></span>
+            </div>
+            <div class="view-field">
+              <span class="view-label">Qualification</span>
+              <span class="view-value"><%= ashaProfile.qualification %></span>
+            </div>
+            <div class="view-field">
+              <span class="view-label">Contact Number</span>
+              <span class="view-value"><%= ashaProfile.phone %></span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a href="/asha/setup-profile?edit=true" class="save-btn edit-link">Edit Profile</a>
+          </div>
+
+          <% } %>
+
+          <div class="completion-section">
+            <div class="completion-header">
+              <span>Profile Completion</span>
+              <span class="completion-percent"><%= percent %>%</span>
+            </div>
+            <div class="completion-bar">
+              <div class="completion-fill" style="width: <%= percent %>%"></div>
+            </div>
+            <% if (!isComplete) { %>
+              <p class="completion-hint">Complete all fields to activate your dashboard fully.</p>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="/dash.js"></script>
+  </body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatriCare — Health History</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="dash.css" />
+    <link rel="stylesheet" href="history.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <%- include("includes/topbar.ejs") %>
+    <%- include("includes/sidebar.ejs") %>
+
+    <main class="main-content">
+      <div class="history-page">
+
+        <!-- Back link -->
+        <a href="/home" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="13" height="13"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Dashboard
+        </a>
+
+        <%- include("includes/pageHero.ejs", { pageBadge: "Health History", pageTitle: "Your <em>Assessment</em> History", pageSub: "Track how your clinical parameters change over time. Green = safe, amber = moderate, red = high risk." }) %>
+
+        <% if (!assessments || assessments.length === 0) { %>
+          <!-- Empty state -->
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h3>No assessments yet</h3>
+            <p>Complete your first health risk assessment to start building your history. Your data will appear here as charts and a detailed table.</p>
+            <a href="/riskTracker" class="empty-cta">Run First Assessment →</a>
+          </div>
+        <% } else {
+          const total   = assessments.length;
+          const highRisk = assessments.filter(a => a.prediction === 1).length;
+          const latest  = assessments[assessments.length - 1]; // newest (array is oldest→newest)
+        %>
+
+        <!-- Summary strip -->
+        <div class="summary-strip">
+          <div class="ss-card">
+            <div class="ss-label">Total Assessments</div>
+            <div class="ss-value"><%= total %></div>
+            <div class="ss-sub">Last 30 records</div>
+          </div>
+          <div class="ss-card <%= highRisk > 0 ? 'risk-high' : 'risk-ok' %>">
+            <div class="ss-label">High-Risk Results</div>
+            <div class="ss-value"><%= highRisk %></div>
+            <div class="ss-sub"><%= total - highRisk %> clear</div>
+          </div>
+          <div class="ss-card">
+            <div class="ss-label">Latest Result</div>
+            <div class="ss-value is-badge">
+              <span class="result-badge <%= latest.prediction === 1 ? 'danger' : 'safe' %>">
+                <%= latest.risk_label %>
+              </span>
+            </div>
+            <div class="ss-sub"><%= new Date(latest.assessed_at).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) %></div>
+          </div>
+        </div>
+
+        <!-- View toggle -->
+        <div class="view-toggle">
+          <button class="vt-btn active" id="btnChart" onclick="switchView('chart')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Charts
+          </button>
+          <button class="vt-btn" id="btnTable" onclick="switchView('table')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            Table
+          </button>
+        </div>
+
+        <!-- ══ CHART VIEW ══ -->
+        <div id="chartView">
+
+          <div class="risk-legend">
+            <span class="rl-item"><span class="rl-dot safe"></span> Safe / Normal</span>
+            <span class="rl-item"><span class="rl-dot mod"></span> Moderate risk</span>
+            <span class="rl-item"><span class="rl-dot danger"></span> High risk</span>
+          </div>
+
+          <div class="chart-grid">
+
+            <!-- Blood Pressure -->
+            <div class="chart-card">
+              <div class="chart-title">Blood Pressure</div>
+              <div class="chart-sub">Systolic (mmHg) &amp; Diastolic (mmHg) — Normal: 90–120 / 60–80</div>
+              <div class="chart-wrap"><canvas id="chartBP"></canvas></div>
+            </div>
+
+            <!-- Blood Sugar -->
+            <div class="chart-card">
+              <div class="chart-title">Blood Sugar (RBS)</div>
+              <div class="chart-sub">mg/dL — Normal: 70–140</div>
+              <div class="chart-wrap"><canvas id="chartRBS"></canvas></div>
+            </div>
+
+            <!-- Heart Rate -->
+            <div class="chart-card">
+              <div class="chart-title">Heart Rate</div>
+              <div class="chart-sub">bpm — Normal: 60–100</div>
+              <div class="chart-wrap"><canvas id="chartHR"></canvas></div>
+            </div>
+
+            <!-- Hemoglobin -->
+            <div class="chart-card">
+              <div class="chart-title">Hemoglobin (HB)</div>
+              <div class="chart-sub">g/dL — Normal: 11–16</div>
+              <div class="chart-wrap"><canvas id="chartHB"></canvas></div>
+            </div>
+
+            <!-- HbA1c -->
+            <div class="chart-card">
+              <div class="chart-title">HbA1c</div>
+              <div class="chart-sub">% — Normal: &lt;5.7</div>
+              <div class="chart-wrap"><canvas id="chartHBA1C"></canvas></div>
+            </div>
+
+            <!-- Body Temp -->
+            <div class="chart-card">
+              <div class="chart-title">Body Temperature</div>
+              <div class="chart-sub">°F — Normal: 97–99</div>
+              <div class="chart-wrap"><canvas id="chartTemp"></canvas></div>
+            </div>
+
+            <!-- Respiratory Rate -->
+            <div class="chart-card">
+              <div class="chart-title">Respiratory Rate (RR)</div>
+              <div class="chart-sub">breaths/min — Normal: 12–20</div>
+              <div class="chart-wrap"><canvas id="chartRR"></canvas></div>
+            </div>
+
+          </div>
+        </div><!-- /chartView -->
+
+        <!-- ══ TABLE VIEW ══ -->
+        <div id="tableView">
+
+          <!-- Vital Signs group -->
+          <div class="param-group">
+            <div class="param-group-title">Vital Signs</div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Systolic BP<br><span class="normal-range">Normal 90–120 mmHg</span></th>
+                    <th>Diastolic BP<br><span class="normal-range">Normal 60–80 mmHg</span></th>
+                    <th>Body Temp<br><span class="normal-range">Normal 97–99 °F</span></th>
+                    <th>Heart Rate<br><span class="normal-range">Normal 60–100 bpm</span></th>
+                    <th>RR<br><span class="normal-range">Normal 12–20 /min</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% assessments.slice().reverse().forEach(a => { %>
+                  <tr>
+                    <td><span class="date-badge"><%= new Date(a.assessed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %><br><span class="badge-time"><%= new Date(a.assessed_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) %></span></span></td>
+                    <td><%- valuePill(a.systolic_bp, 90, 120, 140, 'mmHg') %></td>
+                    <td><%- valuePill(a.diastolic_bp, 60, 80, 90, 'mmHg') %></td>
+                    <td><%- valuePill(a.body_temp, 97, 99, 100.5, '°F') %></td>
+                    <td><%- valuePill(a.heart_rate, 60, 100, 120, 'bpm') %></td>
+                    <td><%- valuePill(a.rr, 12, 20, 25, '/min') %></td>
+                  </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Lab Values group -->
+          <div class="param-group">
+            <div class="param-group-title">Lab Values</div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Blood Sugar (RBS)<br><span class="normal-range">Normal 70–140 mg/dL</span></th>
+                    <th>Hemoglobin (HB)<br><span class="normal-range">Normal 11–16 g/dL</span></th>
+                    <th>HbA1c<br><span class="normal-range">Normal &lt;5.7 %</span></th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% assessments.slice().reverse().forEach(a => { %>
+                  <tr>
+                    <td><span class="date-badge"><%= new Date(a.assessed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></span></td>
+                    <td><%- valuePill(a.rbs, 70, 140, 200, 'mg/dL') %></td>
+                    <td><%- valuePill(a.hb, 11, 16, null, 'g/dL', true) %></td>
+                    <td><%- hba1cPill(a.hba1c) %></td>
+                    <td><span class="result-badge <%= a.prediction === 1 ? 'danger' : 'safe' %>"><%= a.risk_label %></span></td>
+                  </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Demographics group -->
+          <div class="param-group">
+            <div class="param-group-title">Obstetric History (at time of assessment)</div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Age</th>
+                    <th>Gravida (G)</th>
+                    <th>Para (P)</th>
+                    <th>Living (L)</th>
+                    <th>Abortion (A)</th>
+                    <th>Death (D)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% assessments.slice().reverse().forEach(a => { %>
+                  <tr>
+                    <td><span class="date-badge"><%= new Date(a.assessed_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></span></td>
+                    <td><span class="val-pill neutral"><%= a.age %></span></td>
+                    <td><span class="val-pill neutral"><%= a.gravida %></span></td>
+                    <td><span class="val-pill neutral"><%= a.para %></span></td>
+                    <td><span class="val-pill neutral"><%= a.living %></span></td>
+                    <td><span class="val-pill <%= a.abortion > 0 ? 'mod' : 'neutral' %>"><span class="dot <%= a.abortion > 0 ? 'mod' : '' %>"></span><%= a.abortion %></span></td>
+                    <td><span class="val-pill <%= a.death > 0 ? 'danger' : 'neutral' %>"><span class="dot <%= a.death > 0 ? 'danger' : '' %>"></span><%= a.death %></span></td>
+                  </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div><!-- /tableView -->
+
+        <% } /* end else assessments.length > 0 */ %>
+
+        <%- include("includes/pageFooter.ejs") %>
+      </div>
+    </main>
+
+    <%
+    // ── EJS helper functions (rendered server-side into data attrs) ──
+    // valuePill(value, safeMin, safeMax, dangerThreshold, unit, invertLow)
+    // Returns the HTML string for a coloured pill
+    function valuePill(val, safeMin, safeMax, dangerThreshold, unit, invertLow) {
+      if (val === null || val === undefined) return '<span class="val-pill neutral">—</span>';
+      const v = parseFloat(val);
+      let cls = 'safe';
+      if (invertLow) {
+        // Low is bad (e.g. hemoglobin)
+        if (v < safeMin) cls = 'danger';
+        else if (v > safeMax) cls = 'mod';
+      } else {
+        if (dangerThreshold !== null && v >= dangerThreshold) cls = 'danger';
+        else if (v > safeMax || v < safeMin) cls = 'mod';
+      }
+      return `<span class="val-pill ${cls}"><span class="dot ${cls}"></span>${v} ${unit}</span>`;
+    }
+    function hba1cPill(val) {
+      if (val === null || val === undefined) return '<span class="val-pill neutral">—</span>';
+      const v = parseFloat(val);
+      let cls = v < 5.7 ? 'safe' : v < 6.5 ? 'mod' : 'danger';
+      return `<span class="val-pill ${cls}"><span class="dot ${cls}"></span>${v}%</span>`;
+    }
+    %>
+
+    <script>
+      /* Raw data from server — must stay inline so EJS can inject it.
+         Everything else now lives in history.js */
+      window.ASSESSMENTS = <%- JSON.stringify(assessments) %>;
+    </script>
+    <script src="history.js"></script>
+    <script src="dash.js"></script>
+  </body>
+</html>

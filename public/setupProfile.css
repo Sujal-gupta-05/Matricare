@@ -1,0 +1,422 @@
+.setup-wrapper {
+    padding: 32px;
+}
+
+.profile-card {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.08);
+}
+
+.profile-badge {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(232,160,168,.18);
+    color: #c4707a;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.profile-title {
+    font-family: "Playfair Display", serif;
+    font-size: 34px;
+    margin-bottom: 10px;
+    color: #2c2018;
+}
+
+.profile-subtitle {
+    color: #8a7a6e;
+    margin-bottom: 30px;
+    line-height: 1.7;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+}
+
+.field label {
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.field input {
+    padding: 14px;
+    border: 1px solid #eadcdf;
+    border-radius: 14px;
+    font-size: 14px;
+    outline: none;
+}
+
+.field input:focus {
+    border-color: #c4707a;
+}
+
+.save-btn {
+    width: 100%;
+    margin-top: 28px;
+    border: none;
+    background: #c4707a;
+    color: white;
+    padding: 16px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.save-btn:hover {
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .profile-card {
+        padding: 24px;
+    }
+}
+
+/* ---- View mode (completed profile) ---- */
+.view-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.view-field {
+    display: flex;
+    flex-direction: column;
+    background: #fbf3f1;
+    border: 1px solid #eadcdf;
+    border-radius: 14px;
+    padding: 14px;
+}
+
+.view-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #a99086;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 6px;
+}
+
+.view-value {
+    font-size: 16px;
+    font-weight: 500;
+    color: #2c2018;
+}
+
+/* ---- Form actions ---- */
+.form-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 28px;
+}
+
+.form-actions .save-btn {
+    margin-top: 0;
+    flex: 1;
+}
+
+.edit-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.cancel-btn {
+    text-decoration: none;
+    color: #a99086;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 16px 22px;
+    border: 1px solid #eadcdf;
+    border-radius: 999px;
+    transition: .3s;
+    white-space: nowrap;
+}
+
+.cancel-btn:hover {
+    background: #fbf3f1;
+    color: #c4707a;
+}
+
+/* ---- Completion bar ---- */
+.completion-section {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1px solid #eadcdf;
+}
+
+.completion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c2018;
+}
+
+.completion-percent {
+    color: #c4707a;
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+}
+
+.completion-bar {
+    width: 100%;
+    height: 12px;
+    background: #f3e6e8;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.completion-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e8a0a8, #c4707a);
+    border-radius: 999px;
+    transition: width .5s ease;
+}
+
+.completion-hint {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #a99086;
+}
+
+/* ---- Field hints & readonly ---- */
+.field-hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: #a99086;
+}
+
+.field input[readonly] {
+    background: #fbf3f1;
+    cursor: not-allowed;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .view-grid {
+        grid-template-columns: 1fr;
+    }
+    .form-actions {
+        flex-direction: column;
+    }
+    .cancel-btn {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+}
+
+
+/* ======================================================
+   POLISH — Setup Profile UI Enhancements
+   ====================================================== */
+
+/* Profile card — richer shadow */
+.profile-card {
+  box-shadow: 0 8px 36px rgba(44,32,24,0.09), 0 2px 10px rgba(44,32,24,0.04) !important;
+  border: 1px solid rgba(44,32,24,0.06);
+}
+
+/* Title — tighter tracking */
+.profile-title {
+  font-size: 32px !important;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* Profile badge */
+.profile-badge {
+  border: 1px solid rgba(196,112,122,0.2);
+  box-shadow: 0 2px 8px rgba(196,112,122,0.1);
+}
+
+/* Input fields — better focus */
+.field input {
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s !important;
+  background: #fdf9f7;
+}
+.field input:focus {
+  border-color: #c4707a !important;
+  box-shadow: 0 0 0 4px rgba(196,112,122,0.15) !important;
+  background: #fff !important;
+}
+
+/* Save button — gradient + shadow */
+.save-btn {
+  background: linear-gradient(135deg, #c4707a, #a85060) !important;
+  box-shadow: 0 6px 20px rgba(196,112,122,0.32) !important;
+  letter-spacing: 0.02em;
+  transition: transform 0.18s, box-shadow 0.2s, opacity 0.2s !important;
+}
+.save-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 26px rgba(196,112,122,0.42) !important;
+  opacity: 0.95;
+}
+
+/* View fields — cleaner */
+.view-field {
+  transition: box-shadow 0.2s;
+}
+.view-field:hover {
+  box-shadow: 0 3px 12px rgba(44,32,24,0.07);
+}
+
+/* Completion bar — more polished */
+.completion-bar {
+  height: 10px !important;
+  background: #f0e4e6 !important;
+}
+.completion-fill {
+  background: linear-gradient(90deg, #e8a0a8, #c4707a, #a85060) !important;
+  box-shadow: 0 2px 6px rgba(196,112,122,0.3);
+}
+
+/* Cancel button */
+.cancel-btn {
+  transition: background 0.2s, color 0.2s, transform 0.15s !important;
+}
+.cancel-btn:hover {
+  transform: translateY(-1px) !important;
+}
+/* ══════════════════════════
+   TRIMESTER PROGRESS RING
+   A donut split into 3 slices (sized by weeks-per-trimester), each
+   filled in proportion to how far along that trimester the mother
+   currently is. Built with a conic-gradient computed server-side
+   in setUpProfile.ejs from the (auto-updating) pregnancy week.
+   ══════════════════════════ */
+.trimester-progress {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(44, 32, 24, 0.08);
+  text-align: center;
+}
+
+/* When shown at the very top of the profile card (above the form/view
+   content) there's nothing above it to divide from, so drop the top
+   border/margin and add breathing room below instead. */
+.trimester-progress.trimester-progress-top {
+  margin-top: 6px;
+  padding-top: 0;
+  padding-bottom: 28px;
+  margin-bottom: 8px;
+  border-top: none;
+  border-bottom: 1px solid rgba(44, 32, 24, 0.08);
+}
+
+.trimester-progress-title {
+  font-family: "Playfair Display", serif;
+  font-size: 19px;
+  color: #2c2018;
+  margin-bottom: 20px;
+}
+
+.trimester-ring-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.trimester-ring {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 28px rgba(44, 32, 24, 0.12);
+  position: relative;
+}
+
+.trimester-ring::before {
+  content: "";
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 2px 6px rgba(44, 32, 24, 0.06);
+}
+
+.trimester-ring-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.trimester-ring-week {
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #2c2018;
+}
+
+.trimester-ring-label {
+  font-size: 12.5px;
+  color: #8a7a6e;
+}
+
+.trimester-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+}
+
+.trimester-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #2c2018;
+}
+
+.trimester-legend-item small {
+  color: #8a7a6e;
+  margin-left: 2px;
+}
+
+.trimester-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.trimester-dot.t1 { background: #c4707a; }
+.trimester-dot.t2 { background: #e0a94a; }
+.trimester-dot.t3 { background: #7ba68a; }
+
+@media (max-width: 480px) {
+  .trimester-ring { width: 160px; height: 160px; }
+  .trimester-ring::before { width: 110px; height: 110px; }
+  .trimester-ring-week { font-size: 19px; }
+}

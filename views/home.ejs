@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatriCare — Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="dash.css" />
+  </head>
+  <body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <%- include("includes/topbar.ejs") %>
+    <%- include("includes/sidebar.ejs") %>
+
+    <main class="main-content">
+
+      <!-- ── Hero ── -->
+      <section class="home-hero">
+        <span class="home-hero-badge">MatriCare</span>
+        <h1 class="home-hero-title">
+          Caring for <em>two heartbeats</em>, every step of the way.
+        </h1>
+        <p class="home-hero-sub">
+          A calm, simple space to look after your health, your baby,
+          and everything in between.
+        </p>
+      </section>
+
+      <!-- ── Profile completion prompt ── -->
+      <% if(!profile){ %>
+        <div class="profile-alert-card">
+          <div class="profile-alert-inner">
+            <div class="profile-alert-text">
+              <div class="profile-alert-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                     width="20" height="20">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <div>
+                <h3>Complete Your Pregnancy Profile</h3>
+                <p>Add your pregnancy details to receive personalised recommendations.</p>
+              </div>
+            </div>
+            <a href="/setup-profile" class="complete-profile-btn">Complete Now</a>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- ── Track Your Health ── -->
+      <div class="track-health-hero">
+        <div
+          class="track-health-hero-inner"
+          onclick="window.location.href='/riskTracker'"
+          role="button"
+          tabindex="0"
+        >
+          <div class="track-health-hero-glow"></div>
+
+          <div class="track-health-hero-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 width="32" height="32">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          </div>
+
+          <h2 class="track-health-hero-title">Track Your Health</h2>
+
+          <p class="track-health-hero-sub">
+            Enter your clinical parameters and get an instant AI-powered
+            maternal risk assessment — built to help you stay informed and
+            confident.
+          </p>
+
+          <div class="track-health-hero-tags">
+            <span class="th-tag">Blood Pressure</span>
+            <span class="th-tag">Blood Sugar</span>
+            <span class="th-tag">Heart Rate</span>
+            <span class="th-tag">Hemoglobin</span>
+            <span class="th-tag">+more</span>
+          </div>
+
+          <div class="track-health-hero-cta">
+            <span>Run Assessment</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                 width="16" height="16">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Quick links ── -->
+      <section class="home-quicklinks">
+        <div class="home-quicklinks-grid">
+
+          <a href="/nutrition" class="ql-card">
+            <div class="ql-icon sage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   width="22" height="22">
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.667 0-.43-.163-.813-.434-1.1-.268-.28-.43-.663-.43-1.088 0-.924.746-1.671 1.67-1.671h1.979c3.07 0 5.567-2.497 5.567-5.567C21.5 6.01 17.28 2 12 2z"/>
+                <circle cx="8.5" cy="10.5" r="1"/>
+                <circle cx="12.5" cy="7.5" r="1"/>
+                <circle cx="15.5" cy="11.5" r="1"/>
+              </svg>
+            </div>
+            <div class="ql-text">
+              <div class="ql-title">Nutrition</div>
+              <div class="ql-sub">Personalised meal &amp; diet guidance</div>
+            </div>
+            <div class="ql-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" width="15" height="15">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </a>
+
+          <a href="/yogaAndExercises" class="ql-card">
+            <div class="ql-icon rose">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   width="22" height="22">
+                <circle cx="12" cy="4" r="1.5"/>
+                <path d="M12 6v5l-3 3"/>
+                <path d="M12 11l3 3"/>
+                <path d="M9 14l-2 5"/>
+                <path d="M15 14l2 5"/>
+              </svg>
+            </div>
+            <div class="ql-text">
+              <div class="ql-title">Yoga &amp; Exercises</div>
+              <div class="ql-sub">Safe routines for every trimester</div>
+            </div>
+            <div class="ql-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" width="15" height="15">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </a>
+
+          <a href="/setup-profile" class="ql-card">
+            <div class="ql-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   width="22" height="22">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div class="ql-text">
+              <div class="ql-title">My Profile</div>
+              <div class="ql-sub">View or update your pregnancy details</div>
+            </div>
+            <div class="ql-arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" width="15" height="15">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+      <!-- ── Maternal Guide ── -->
+      <footer class="maternal-guide">
+        <div class="maternal-guide-inner">
+
+          <div class="mg-header">
+            <span class="mg-badge">Maternal Guide</span>
+            <h2 class="mg-title">How to make the best use of MatriCare</h2>
+            <p class="mg-sub">
+              A quick walkthrough of every part of the app, so you can get
+              the most out of your pregnancy journey.
+            </p>
+          </div>
+
+          <div class="mg-grid">
+            <div class="mg-item">
+              <div class="mg-num">01</div>
+              <div>
+                <div class="mg-item-title">Complete your profile first</div>
+                <div class="mg-item-text">
+                  Add your age, height, weight, pregnancy week and due date so
+                  every recommendation across the app is personalised to you.
+                </div>
+              </div>
+            </div>
+            <div class="mg-item">
+              <div class="mg-num">02</div>
+              <div>
+                <div class="mg-item-title">Track Your Health regularly</div>
+                <div class="mg-item-text">
+                  Use the Risk Tracker to log clinical readings like blood
+                  pressure, sugar and hemoglobin. The AI model flags potential
+                  risks early so you can act on time.
+                </div>
+              </div>
+            </div>
+            <div class="mg-item">
+              <div class="mg-num">03</div>
+              <div>
+                <div class="mg-item-title">Follow your nutrition plan</div>
+                <div class="mg-item-text">
+                  Visit the Nutrition page for diet guidance tailored to your
+                  trimester — helping you and your baby get the right nourishment.
+                </div>
+              </div>
+            </div>
+            <div class="mg-item">
+              <div class="mg-num">04</div>
+              <div>
+                <div class="mg-item-title">Stay active with safe yoga</div>
+                <div class="mg-item-text">
+                  Explore the Yoga &amp; Exercises section for routines designed
+                  to be safe and beneficial at every stage of pregnancy.
+                </div>
+              </div>
+            </div>
+            <div class="mg-item">
+              <div class="mg-num">05</div>
+              <div>
+                <div class="mg-item-title">Connect with an ASHA worker</div>
+                <div class="mg-item-text">
+                  Find a nearby ASHA worker for in-person guidance, routine
+                  check-ups and community health support whenever you need it.
+                </div>
+              </div>
+            </div>
+            <div class="mg-item">
+              <div class="mg-num">06</div>
+              <div>
+                <div class="mg-item-title">Keep your profile updated</div>
+                <div class="mg-item-text">
+                  As your pregnancy progresses, update your week, weight and
+                  health details so the app continues to give accurate insights.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mg-footer-note">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
+              <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/>
+            </svg>
+            MatriCare — built to support mothers and ASHA workers with simple, accessible maternal health tools.
+          </div>
+
+        </div>
+      </footer>
+
+    </main>
+
+    <script>
+      const trackHeroInner = document.querySelector(".track-health-hero-inner");
+      if (trackHeroInner) {
+        trackHeroInner.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            window.location.href = "/riskTracker";
+          }
+        });
+      }
+    </script>
+    <script src="dash.js"></script>
+  </body>
+</html>

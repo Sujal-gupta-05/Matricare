@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatriCare — Appointments</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/dash.css" />
+    <link rel="stylesheet" href="/history.css" />
+    <link rel="stylesheet" href="/asha.css" />
+  </head>
+  <body>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <%- include("includes/topbar.ejs") %>
+    <%- include("includes/sidebarAsha.ejs") %>
+
+    <main class="main-content">
+      <div class="history-page">
+
+        <a href="/asha/home" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="13" height="13"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Dashboard
+        </a>
+
+        <%- include("includes/pageHero.ejs", { pageBadge: "Appointments", pageTitle: "Schedule &amp; Track <em>Check-ups</em>", pageSub: "Book physical check-up appointments for the mothers under your care and track their status." }) %>
+
+        <% if (error) { %><div class="form-msg error"><%= error %></div><% } %>
+        <% if (success) { %><div class="form-msg success"><%= success %></div><% } %>
+
+        <% if (mothers.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <h3>Add a mother first</h3>
+            <p>You need at least one mother assigned to your list before you can schedule an appointment.</p>
+            <a href="/asha/mothers" class="empty-cta">Go to My Mothers →</a>
+          </div>
+        <% } else { %>
+
+        <div class="appt-form">
+          <div class="amb-title">Schedule a Check-up</div>
+          <div class="amb-sub">Book an in-person appointment. The mother will be notified automatically.</div>
+          <form action="/asha/appointments" method="POST">
+            <div class="form-row-2">
+              <div>
+                <label>Mother</label>
+                <select name="mother_id" required>
+                  <option value="" disabled <%= !presetMotherId ? 'selected' : '' %>>Select a mother</option>
+                  <% mothers.forEach(m => { %>
+                    <option value="<%= m.mother_id %>" <%= String(presetMotherId) === String(m.mother_id) ? 'selected' : '' %>><%= m.name %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div>
+                <label>Purpose</label>
+                <input type="text" name="purpose" placeholder="Routine check-up, Ultrasound, etc." required />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div>
+                <label>Date</label>
+                <input type="date" name="appointment_date" required />
+              </div>
+              <div>
+                <label>Time</label>
+                <input type="time" name="appointment_time" required />
+              </div>
+            </div>
+            <label>Hospital / Health Center</label>
+            <input type="text" name="hospital" placeholder="PHC Sultanwind" />
+            <label>Notes (optional)</label>
+            <textarea name="notes" placeholder="Anything the mother should know or bring"></textarea>
+            <button type="submit" class="appt-submit">Schedule Appointment</button>
+          </form>
+        </div>
+
+        <div class="mothers-toolbar">
+          <div>
+            <h2>All Appointments</h2>
+            <div class="sub"><%= appointments.length %> total</div>
+          </div>
+        </div>
+
+        <% if (appointments.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">🗓️</div>
+            <h3>No appointments yet</h3>
+            <p>Appointments you schedule will show up here so you can track their status.</p>
+          </div>
+        <% } else { %>
+          <div class="appt-list">
+            <% appointments.forEach(a => { %>
+              <div class="appt-item">
+                <div class="appt-item-left">
+                  <div class="appt-item-name"><%= a.mother_name %> — <%= a.purpose || 'Check-up' %></div>
+                  <div class="appt-item-detail">
+                    <%= new Date(a.appointment_date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
+                    <% if (a.appointment_time) { %> at <%= a.appointment_time %><% } %>
+                    <% if (a.hospital) { %> &middot; <%= a.hospital %><% } %>
+                    &middot; <%= a.mother_mobile %>
+                  </div>
+                </div>
+                <span class="appt-status <%= a.status %>"><%= a.status %></span>
+                <% if (a.status === 'Pending' || a.status === 'Confirmed') { %>
+                  <div class="appt-actions">
+                    <% if (a.status === 'Pending') { %>
+                      <form action="/asha/appointments/<%= a.id %>/status" method="POST">
+                        <input type="hidden" name="status" value="Confirmed" />
+                        <button type="submit">Confirm</button>
+                      </form>
+                    <% } %>
+                    <form action="/asha/appointments/<%= a.id %>/status" method="POST">
+                      <input type="hidden" name="status" value="Completed" />
+                      <button type="submit">Mark Done</button>
+                    </form>
+                    <form action="/asha/appointments/<%= a.id %>/status" method="POST">
+                      <input type="hidden" name="status" value="Cancelled" />
+                      <button type="submit">Cancel</button>
+                    </form>
+                  </div>
+                <% } %>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+
+        <% } %>
+
+      </div>
+    </main>
+
+    <script src="/dash.js"></script>
+  </body>
+</html>
