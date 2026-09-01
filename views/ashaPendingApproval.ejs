@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registration Status · MatriCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body class="admin-login-page">
+  <div class="admin-login-card" style="max-width: 440px; text-align: center;">
+    <div class="admin-login-brand" style="justify-content: center;">
+      <div class="dot">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z" />
+        </svg>
+      </div>
+      <div>
+        <span>Matri<em>Care</em></span>
+      </div>
+    </div>
+
+    <% if (ashaProfile.status === "rejected") { %>
+      <h1>Registration not approved</h1>
+      <p class="sub">Hi <%= user.name %>, an admin reviewed your ASHA registration and it wasn't approved this time.</p>
+      <div class="rejection-note" style="text-align: left;">
+        <%= ashaProfile.rejection_reason || "No reason was given." %>
+      </div>
+      <p class="sub" style="margin-top: 18px;">You can update your details and resubmit for review.</p>
+      <a href="/asha/setup-profile?edit=true" class="admin-btn">Edit profile &amp; resubmit</a>
+    <% } else { %>
+      <h1>Under review</h1>
+      <p class="sub">
+        Hi <%= user.name %>, thanks for registering as an ASHA worker. An admin needs to verify your
+        details before you can access your dashboard and start adding mothers to your care list.
+        This usually doesn't take long — check back soon.
+      </p>
+      <a href="/asha/setup-profile?edit=true" class="admin-btn ghost">View / edit my details</a>
+    <% } %>
+
+    <div style="margin-top: 14px;">
+      <a href="/logout" class="admin-btn ghost small">Log out</a>
+    </div>
+  </div>
+</body>
+</html>

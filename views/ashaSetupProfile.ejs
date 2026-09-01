@@ -43,6 +43,17 @@
 
           <div class="profile-badge">ASHA WORKER PROFILE</div>
 
+          <% if (ashaProfile && ashaProfile.status === "pending") { %>
+            <div style="background:#faf1e0; color:#a9761f; border-radius:10px; padding:10px 16px; margin-bottom:16px; font-size:0.85rem;">
+              ⏳ Your profile is awaiting admin approval. You'll be notified once it's reviewed.
+            </div>
+          <% } else if (ashaProfile && ashaProfile.status === "rejected") { %>
+            <div style="background:#fbeceb; color:#c4534f; border-radius:10px; padding:10px 16px; margin-bottom:16px; font-size:0.85rem;">
+              ❌ Your registration wasn't approved<% if (ashaProfile.rejection_reason) { %>: <%= ashaProfile.rejection_reason %><% } %>.
+              Update your details below and resubmit.
+            </div>
+          <% } %>
+
           <% if (showForm) { %>
 
           <h1 class="profile-title">

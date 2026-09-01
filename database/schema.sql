@@ -50,7 +50,25 @@ CREATE TABLE users (
 
 
 /* ─────────────────────────────────────────────────────────────────
-   2. MOTHER_PROFILES — one-to-one with users (role='mother')
+   2. ADMINS — kept separate from `users` on purpose: there is no
+      signup route that can create a row here. The only way an admin
+      account is created is via scripts/createAdmin.js, run from the
+      server's own terminal.
+   ───────────────────────────────────────────────────────────────── */
+CREATE TABLE admins (
+  id          INT NOT NULL AUTO_INCREMENT,
+  name        VARCHAR(100) NOT NULL,
+  email       VARCHAR(150) NOT NULL,
+  password    VARCHAR(255) NOT NULL,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_admins_email (email)
+);
+
+
+/* ─────────────────────────────────────────────────────────────────
+   3. MOTHER_PROFILES — one-to-one with users (role='mother')
    ───────────────────────────────────────────────────────────────── */
 CREATE TABLE mother_profiles (
   id              INT NOT NULL AUTO_INCREMENT,
@@ -74,29 +92,39 @@ CREATE TABLE mother_profiles (
 
 
 /* ─────────────────────────────────────────────────────────────────
-   3. ASHA_PROFILES — one-to-one with users (role='asha')
+   4. ASHA_PROFILES — one-to-one with users (role='asha')
    ───────────────────────────────────────────────────────────────── */
 CREATE TABLE asha_profiles (
-  id             INT NOT NULL AUTO_INCREMENT,
-  user_id        INT NOT NULL,
-  employee_code  VARCHAR(50),
-  district       VARCHAR(100),
-  village        VARCHAR(100),
-  health_center  VARCHAR(100),
-  qualification  VARCHAR(100),
-  phone          VARCHAR(15),
-  created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  id                INT NOT NULL AUTO_INCREMENT,
+  user_id           INT NOT NULL,
+  employee_code     VARCHAR(50),
+  district          VARCHAR(100),
+  village           VARCHAR(100),
+  health_center     VARCHAR(100),
+  qualification     VARCHAR(100),
+  phone             VARCHAR(15),
+  -- Admin review workflow: a new ASHA profile is 'pending' until an
+  -- admin approves it. She can't reach her dashboard or be assigned
+  -- mothers until then — see middleware/ashaApproval.js.
+  status            ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+  rejection_reason  VARCHAR(255) NULL,
+  reviewed_by       INT NULL,
+  reviewed_at       TIMESTAMP NULL,
+  created_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_asha_profiles_user (user_id),   -- exactly one profile per user
   UNIQUE KEY uq_asha_employee_code (employee_code),
+  KEY idx_asha_status (status),
   CONSTRAINT asha_profiles_fk_user
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT asha_profiles_fk_reviewed_by
+    FOREIGN KEY (reviewed_by) REFERENCES admins(id) ON DELETE SET NULL
 );
 
 
 /* ─────────────────────────────────────────────────────────────────
-   4. ASHA_MOTHER_MAPPING — which ASHA is assigned to which mother.
+   5. ASHA_MOTHER_MAPPING — which ASHA is assigned to which mother.
       A mother can be reassigned over time (old rows go 'inactive'),
       but the generated column + unique index below guarantees she
       can never have two ACTIVE assignments at once.
@@ -122,7 +150,7 @@ CREATE TABLE asha_mother_mapping (
 
 
 /* ─────────────────────────────────────────────────────────────────
-   5. RISK_ASSESSMENTS — every /predict result, one row per submission
+   6. RISK_ASSESSMENTS — every /predict result, one row per submission
    ───────────────────────────────────────────────────────────────── */
 CREATE TABLE risk_assessments (
   id             INT NOT NULL AUTO_INCREMENT,
@@ -163,7 +191,7 @@ CREATE TABLE risk_assessments (
 
 
 /* ─────────────────────────────────────────────────────────────────
-   6. APPOINTMENTS — mother deleted → appointment gone (CASCADE);
+   7. APPOINTMENTS — mother deleted → appointment gone (CASCADE);
       ASHA account removed → appointment stays, just unassigned
       (SET NULL), so a mother's history is never silently deleted
       because her ASHA's account happened to be removed.
@@ -192,7 +220,7 @@ CREATE TABLE appointments (
 
 
 /* ─────────────────────────────────────────────────────────────────
-   7. CHAT_ROOMS — exactly one room per (mother, asha) pair
+   8. CHAT_ROOMS — exactly one room per (mother, asha) pair
    ───────────────────────────────────────────────────────────────── */
 CREATE TABLE chat_rooms (
   id          INT NOT NULL AUTO_INCREMENT,
@@ -209,7 +237,7 @@ CREATE TABLE chat_rooms (
 
 
 /* ─────────────────────────────────────────────────────────────────
-   8. CHAT_MESSAGES — room deleted → messages go with it
+   9. CHAT_MESSAGES — room deleted → messages go with it
    ───────────────────────────────────────────────────────────────── */
 CREATE TABLE chat_messages (
   id         INT NOT NULL AUTO_INCREMENT,
@@ -229,7 +257,7 @@ CREATE TABLE chat_messages (
 
 
 /* ─────────────────────────────────────────────────────────────────
-   9. NOTIFICATIONS — user deleted → their notifications go with them
+   10. NOTIFICATIONS — user deleted → their notifications go with them
    ───────────────────────────────────────────────────────────────── */
 CREATE TABLE notifications (
   id          INT NOT NULL AUTO_INCREMENT,
@@ -242,4 +270,24 @@ CREATE TABLE notifications (
   KEY idx_notif_user_unread (user_id, is_read), -- matches the "unread badge" query
   CONSTRAINT notif_fk_user
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+
+/* ─────────────────────────────────────────────────────────────────
+   11. ADMIN_ACTIONS — audit log of every approve/reject decision an
+       admin makes on an ASHA profile
+   ───────────────────────────────────────────────────────────────── */
+CREATE TABLE admin_actions (
+  id               INT NOT NULL AUTO_INCREMENT,
+  admin_id         INT NOT NULL,
+  asha_profile_id  INT NOT NULL,
+  action           ENUM('approved', 'rejected') NOT NULL,
+  reason           VARCHAR(255) NULL,
+  created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_admin_actions_asha (asha_profile_id),
+  CONSTRAINT admin_actions_fk_admin
+    FOREIGN KEY (admin_id) REFERENCES admins(id) ON DELETE CASCADE,
+  CONSTRAINT admin_actions_fk_asha
+    FOREIGN KEY (asha_profile_id) REFERENCES asha_profiles(id) ON DELETE CASCADE
 );

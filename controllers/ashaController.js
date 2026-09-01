@@ -22,11 +22,26 @@ module.exports.renderSetupProfile = async (req, res) => {
 module.exports.saveSetupProfile = async (req, res) => {
   try {
     await AshaProfile.upsert(req.session.user.id, req.body);
-    res.redirect("/asha/home");
+    const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
+    // Only an approved profile gets into the real dashboard — everyone
+    // else (freshly submitted, or resubmitted after a rejection) lands
+    // on the "under review" page instead.
+    res.redirect(ashaProfile.status === "approved" ? "/asha/home" : "/asha/pending-approval");
   } catch (err) {
     console.error(err);
     res.send("Could not save ASHA profile — that employee code may already be registered.");
   }
+};
+
+module.exports.renderPendingApproval = async (req, res) => {
+  const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
+  if (!ashaProfile) return res.redirect("/asha/setup-profile");
+  if (ashaProfile.status === "approved") return res.redirect("/asha/home");
+
+  res.render("ashaPendingApproval", {
+    user: req.session.user,
+    ashaProfile,
+  });
 };
 
 module.exports.renderHome = async (req, res) => {

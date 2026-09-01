@@ -53,7 +53,10 @@ module.exports.login = async (req, res) => {
 
     if (user.role === "asha") {
       const ashaProfile = await AshaProfile.findByUserId(user.id);
-      return res.json({ redirect: ashaProfile ? "/asha/home" : "/asha/setup-profile" });
+      if (!ashaProfile) return res.json({ redirect: "/asha/setup-profile" });
+      return res.json({
+        redirect: ashaProfile.status === "approved" ? "/asha/home" : "/asha/pending-approval",
+      });
     }
 
     const motherProfile = await MotherProfile.findByUserId(user.id);

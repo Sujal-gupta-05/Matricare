@@ -5,15 +5,23 @@ const ashaController = require("../controllers/ashaController");
 const chatController = require("../controllers/chatController");
 const wrapAsync = require("../utils/wrapAsync");
 const { isLoggedIn, isAsha } = require("../middleware/auth");
+const { requireApprovedAsha } = require("../middleware/ashaApproval");
 
 // Every route here is an ASHA-only page, so guard once instead of
 // repeating isLoggedIn/isAsha on each line.
 router.use(isLoggedIn, isAsha);
 
+// Reachable regardless of admin-approval status: she needs to be able
+// to submit her profile, and to see why she's waiting/was rejected.
 router
   .route("/setup-profile")
   .get(wrapAsync(ashaController.renderSetupProfile))
   .post(wrapAsync(ashaController.saveSetupProfile));
+
+router.get("/pending-approval", wrapAsync(ashaController.renderPendingApproval));
+
+// Everything below is the real dashboard — requires an approved profile.
+router.use(wrapAsync(requireApprovedAsha));
 
 router.get("/home", wrapAsync(ashaController.renderHome));
 

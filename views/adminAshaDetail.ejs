@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= ashaProfile.name %> · Admin · MatriCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <div class="admin-topbar">
+    <div class="brand">
+      <div class="dot">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z" />
+        </svg>
+      </div>
+      <div>
+        Matri<em>Care</em>
+        <small>Admin Console</small>
+      </div>
+    </div>
+    <div class="admin-topbar-right">
+      <span>Signed in as <strong><%= admin.name %></strong></span>
+      <a href="/admin/logout" class="admin-btn ghost small">Log out</a>
+    </div>
+  </div>
+
+  <main class="admin-main">
+    <a href="/admin/dashboard" class="admin-back-link">&larr; Back to all registrations</a>
+
+    <div class="detail-card">
+      <div class="detail-header">
+        <div>
+          <h1><%= ashaProfile.name %></h1>
+          <span class="status-pill <%= ashaProfile.status %>"><%= ashaProfile.status %></span>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-field">
+          <div class="label">Mobile</div>
+          <div class="value"><%= ashaProfile.mobile %></div>
+        </div>
+        <div class="detail-field">
+          <div class="label">Employee Code</div>
+          <div class="value"><%= ashaProfile.employee_code || "—" %></div>
+        </div>
+        <div class="detail-field">
+          <div class="label">District</div>
+          <div class="value"><%= ashaProfile.district || "—" %></div>
+        </div>
+        <div class="detail-field">
+          <div class="label">Village</div>
+          <div class="value"><%= ashaProfile.village || "—" %></div>
+        </div>
+        <div class="detail-field">
+          <div class="label">Health Center</div>
+          <div class="value"><%= ashaProfile.health_center || "—" %></div>
+        </div>
+        <div class="detail-field">
+          <div class="label">Qualification</div>
+          <div class="value"><%= ashaProfile.qualification || "—" %></div>
+        </div>
+        <div class="detail-field">
+          <div class="label">Contact Phone</div>
+          <div class="value"><%= ashaProfile.phone || "—" %></div>
+        </div>
+        <div class="detail-field">
+          <div class="label">Submitted</div>
+          <div class="value"><%= new Date(ashaProfile.created_at).toLocaleDateString() %></div>
+        </div>
+      </div>
+
+      <% if (ashaProfile.status === "rejected" && ashaProfile.rejection_reason) { %>
+        <div class="rejection-note">Rejected: <%= ashaProfile.rejection_reason %></div>
+      <% } %>
+
+      <% if (ashaProfile.status === "pending") { %>
+        <div class="review-actions">
+          <form method="POST" action="/admin/asha/<%= ashaProfile.id %>/approve">
+            <button type="submit" class="admin-btn small">Approve</button>
+          </form>
+          <button
+            type="button"
+            class="admin-btn danger small"
+            data-reject-url="/admin/asha/<%= ashaProfile.id %>/reject"
+            data-reject-name="<%= ashaProfile.name %>"
+          >
+            Reject
+          </button>
+        </div>
+      <% } else if (ashaProfile.status === "rejected") { %>
+        <div class="review-actions">
+          <form method="POST" action="/admin/asha/<%= ashaProfile.id %>/approve">
+            <button type="submit" class="admin-btn small">Approve anyway</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (ashaProfile.status === "approved") { %>
+      <div class="detail-card">
+        <h2 class="section-title">Mothers under her care (<%= mothers.length %>)</h2>
+        <% if (mothers.length === 0) { %>
+          <div class="empty-state">She hasn't added any mothers yet.</div>
+        <% } else { %>
+          <table class="mother-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Week</th>
+                <th>Due Date</th>
+                <th>Latest Assessment</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% mothers.forEach(m => { %>
+                <tr>
+                  <td><%= m.name %></td>
+                  <td><%= m.mobile %></td>
+                  <td><%= m.current_week || m.pregnancy_week || "—" %></td>
+                  <td><%= m.due_date ? new Date(m.due_date).toLocaleDateString() : "—" %></td>
+                  <td><%= m.latest_label || "Not assessed yet" %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if (history.length > 0) { %>
+      <div class="detail-card">
+        <h2 class="section-title">Review history</h2>
+        <% history.forEach(h => { %>
+          <div class="history-item">
+            <span class="status-pill <%= h.action === 'approved' ? 'approved' : 'rejected' %>"><%= h.action %></span>
+            <div>
+              <div>
+                By <%= h.admin_name %><% if (h.reason) { %> &mdash; <%= h.reason %><% } %>
+              </div>
+              <div class="when"><%= new Date(h.created_at).toLocaleString() %></div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </main>
+
+  <!-- Reject reason modal -->
+  <div class="modal-overlay" id="rejectModal">
+    <div class="modal-card">
+      <h3>Reject <span id="rejectAshaName"></span>?</h3>
+      <p>She'll be notified with this reason and can edit her profile to resubmit.</p>
+      <form method="POST" id="rejectForm">
+        <textarea name="reason" id="rejectReason" placeholder="e.g. Employee code could not be verified" required></textarea>
+        <div class="modal-actions">
+          <button type="button" class="admin-btn ghost small" data-close-modal>Cancel</button>
+          <button type="submit" class="admin-btn danger small">Confirm rejection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

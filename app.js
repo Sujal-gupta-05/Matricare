@@ -9,6 +9,7 @@ const authRoutes = require("./routes/authRoutes");
 const motherRoutes = require("./routes/motherRoutes");
 const ashaRoutes = require("./routes/ashaRoutes");
 const chatRoutes = require("./routes/chatRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 const ExpressError = require("./utils/ExpressError");
 
 const app = express();
@@ -69,6 +70,7 @@ app.use("/", authRoutes);
 app.use("/", motherRoutes);
 app.use("/asha", ashaRoutes);
 app.use("/api/chat", chatRoutes);
+app.use("/admin", adminRoutes);
 
 // ── 404 + centralized error handling ────────────────────────────────
 app.use((req, res, next) => {
