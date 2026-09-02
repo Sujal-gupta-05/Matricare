@@ -11,10 +11,16 @@ const { getGreeting } = require("../utils/pregnancy");
 
 module.exports.renderSetupProfile = async (req, res) => {
   const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
+  // Pre-fill Contact Number with the mobile she signed up with, so
+  // she isn't asked to type the same number twice — she can still
+  // change it if her contact number is different from her login number.
+  const account = await User.findById(req.session.user.id);
+
   res.render("ashaSetupProfile", {
     user: req.session.user,
     greeting: getGreeting(),
     ashaProfile,
+    signupMobile: account ? account.mobile : "",
     editing: req.query.edit === "true",
   });
 };

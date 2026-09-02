@@ -28,7 +28,7 @@
   <!-- Topbar action icons — use div, NOT nested <a> -->
   <div class="topbar-actions">
     <!-- Profile -->
-    <a href="/setup-profile" class="topbar-icon-btn" title="Profile">
+    <a href="<%= user.role === 'asha' ? '/asha/setup-profile' : '/setup-profile' %>" class="topbar-icon-btn" title="Profile">
       <svg
         width="15"
         height="15"

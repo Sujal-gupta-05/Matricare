@@ -26,6 +26,8 @@
           <%
             const fields = [
               { key: 'employee_code', label: 'Employee Code' },
+              { key: 'pincode', label: 'Pincode' },
+              { key: 'state', label: 'State' },
               { key: 'district', label: 'District' },
               { key: 'village', label: 'Village' },
               { key: 'health_center', label: 'Health Center' },
@@ -52,6 +54,10 @@
               ❌ Your registration wasn't approved<% if (ashaProfile.rejection_reason) { %>: <%= ashaProfile.rejection_reason %><% } %>.
               Update your details below and resubmit.
             </div>
+          <% } else if (ashaProfile && ashaProfile.status === "approved" && editing) { %>
+            <div style="background:#eaf3ee; color:#3f6b52; border-radius:10px; padding:10px 16px; margin-bottom:16px; font-size:0.85rem;">
+              ℹ️ Saving changes here will send your profile back for admin review, and your dashboard access will be paused until it's re-approved. Only edit if these details actually need to change.
+            </div>
           <% } %>
 
           <% if (showForm) { %>
@@ -72,15 +78,32 @@
               </div>
 
               <div class="field">
+                <label>Pincode</label>
+                <input type="text" name="pincode" id="pincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"
+                  placeholder="143001"
+                  value="<%= ashaProfile ? (ashaProfile.pincode ?? '') : '' %>" required />
+                <small id="pincodeStatus" style="display:block; margin-top:4px; font-size:0.75rem;"></small>
+              </div>
+
+              <div class="field">
+                <label>State</label>
+                <input type="text" name="state" id="state" placeholder="Auto-filled"
+                  value="<%= ashaProfile ? (ashaProfile.state ?? '') : '' %>" required />
+              </div>
+
+              <div class="field">
                 <label>District</label>
-                <input type="text" name="district"
+                <input type="text" name="district" id="district"
                   value="<%= ashaProfile ? (ashaProfile.district ?? '') : '' %>" required />
               </div>
 
               <div class="field">
                 <label>Village</label>
-                <input type="text" name="village"
-                  value="<%= ashaProfile ? (ashaProfile.village ?? '') : '' %>" required />
+                <div class="autocomplete-wrap">
+                  <input type="text" name="village" id="village" autocomplete="off"
+                    value="<%= ashaProfile ? (ashaProfile.village ?? '') : '' %>" required />
+                  <ul id="villageSuggestions" class="autocomplete-list"></ul>
+                </div>
               </div>
 
               <div class="field">
@@ -97,8 +120,8 @@
 
               <div class="field">
                 <label>Contact Number</label>
-                <input type="tel" name="phone" pattern="[6-9][0-9]{9}" placeholder="9876543210"
-                  value="<%= ashaProfile ? (ashaProfile.phone ?? '') : '' %>" required />
+                <input type="tel" name="phone" id="phone" pattern="[6-9][0-9]{9}" placeholder="9876543210"
+                  value="<%= (ashaProfile && ashaProfile.phone) ? ashaProfile.phone : signupMobile %>" required />
               </div>
             </div>
 
@@ -127,6 +150,14 @@
             <div class="view-field">
               <span class="view-label">Employee Code</span>
               <span class="view-value"><%= ashaProfile.employee_code %></span>
+            </div>
+            <div class="view-field">
+              <span class="view-label">Pincode</span>
+              <span class="view-value"><%= ashaProfile.pincode %></span>
+            </div>
+            <div class="view-field">
+              <span class="view-label">State</span>
+              <span class="view-value"><%= ashaProfile.state %></span>
             </div>
             <div class="view-field">
               <span class="view-label">District</span>
@@ -173,5 +204,6 @@
     </main>
 
     <script src="/dash.js"></script>
+    <script src="/pincodeAutofill.js"></script>
   </body>
 </html>

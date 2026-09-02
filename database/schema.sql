@@ -100,6 +100,8 @@ CREATE TABLE asha_profiles (
   employee_code     VARCHAR(50),
   district          VARCHAR(100),
   village           VARCHAR(100),
+  pincode           VARCHAR(6),
+  state             VARCHAR(100),
   health_center     VARCHAR(100),
   qualification     VARCHAR(100),
   phone             VARCHAR(15),

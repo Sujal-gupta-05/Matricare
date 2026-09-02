@@ -20,36 +20,30 @@ async function findByIdWithUser(id) {
 /** Insert or update an ASHA worker's profile. */
 async function upsert(
   userId,
-  { employee_code, district, village, health_center, qualification, phone }
+  { employee_code, district, village, pincode, state, health_center, qualification, phone }
 ) {
   const existing = await findByUserId(userId);
 
   if (existing) {
-    if (existing.status === "rejected") {
-      // Resubmitting after a rejection puts her back in the review
-      // queue and clears the old verdict. Editing a profile that's
-      // already 'pending' or 'approved' doesn't touch its status.
-      await db.execute(
-        `UPDATE asha_profiles
-         SET employee_code=?, district=?, village=?, health_center=?, qualification=?, phone=?,
-             status='pending', rejection_reason=NULL, reviewed_by=NULL, reviewed_at=NULL
-         WHERE user_id=?`,
-        [employee_code, district, village, health_center, qualification, phone, userId]
-      );
-    } else {
-      await db.execute(
-        `UPDATE asha_profiles
-         SET employee_code=?, district=?, village=?, health_center=?, qualification=?, phone=?
-         WHERE user_id=?`,
-        [employee_code, district, village, health_center, qualification, phone, userId]
-      );
-    }
+    // Any edit to an existing profile — whether it's currently
+    // pending, approved, or rejected — puts it back in the review
+    // queue. An approved ASHA changing her employee code, district,
+    // etc. shouldn't silently stay "approved" against new details an
+    // admin never actually saw.
+    await db.execute(
+      `UPDATE asha_profiles
+       SET employee_code=?, district=?, village=?, pincode=?, state=?,
+           health_center=?, qualification=?, phone=?,
+           status='pending', rejection_reason=NULL, reviewed_by=NULL, reviewed_at=NULL
+       WHERE user_id=?`,
+      [employee_code, district, village, pincode, state, health_center, qualification, phone, userId]
+    );
   } else {
     await db.execute(
       `INSERT INTO asha_profiles
-         (user_id, employee_code, district, village, health_center, qualification, phone, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
-      [userId, employee_code, district, village, health_center, qualification, phone]
+         (user_id, employee_code, district, village, pincode, state, health_center, qualification, phone, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+      [userId, employee_code, district, village, pincode, state, health_center, qualification, phone]
     );
   }
 }
