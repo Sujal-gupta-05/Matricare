@@ -248,6 +248,23 @@ body {
   font-size: 11px;
   font-weight: 500;
 }
+.card-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+.card-link:hover {
+  transform: translateX(3px);
+}
+.uc-mother .card-link {
+  color: var(--rose-deep);
+}
+.uc-asha .card-link {
+  color: #3d7a52;
+}
 .tag-rose {
   background: rgba(232, 160, 168, 0.2);
   color: var(--rose-deep);

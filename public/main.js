@@ -1,11 +1,7 @@
-const getStarted = document.querySelector(".btn-primary");
+const signupBtn = document.querySelector("#signupBtn");
+const loginBtn = document.querySelector("#loginBtn");
 
-getStarted.addEventListener("click", goToSignup);
+signupBtn?.addEventListener("click", () => window.location.href = "/signup");
+loginBtn?.addEventListener("click", () => window.location.href = "/login");
 
-function goToSignup() {
-  window.location.href = "/signup";
-}
 
-const motherLogin = document.querySelector("#motherLogin");
-
-motherLogin.addEventListener("click", goToSignup);

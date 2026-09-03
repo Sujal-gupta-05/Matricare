@@ -49,6 +49,21 @@ function goStep(n) {
   }
 }
 
+// If we arrived via a role-specific link (e.g. "Join as an ASHA Worker"
+// on the landing page), pre-select that role and skip straight to step 2
+// instead of making the user pick again.
+(function preselectRoleFromQuery() {
+  const params = new URLSearchParams(window.location.search);
+  const role = params.get("role");
+  if (role === "asha") {
+    selectRole("asha");
+    goStep(2);
+  } else if (role === "mother") {
+    selectRole("pregnant");
+    goStep(2);
+  }
+})();
+
 function togglePw(id) {
   const inp = document.getElementById(id);
   inp.type = inp.type === "text" ? "password" : "text";
