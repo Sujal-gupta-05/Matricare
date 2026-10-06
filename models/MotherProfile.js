@@ -25,23 +25,35 @@ async function findById(id) {
  * request) can hit ER_DUP_ENTRY on the INSERT branch even though the
  * initial SELECT found nothing — treated by the caller as "already saved".
  */
-async function upsert(userId, { age, height, weight, pregnancy_week, due_date, blood_group }) {
+async function upsert(
+  userId,
+  { age, height, weight, pregnancy_week, due_date, blood_group, pincode, state, district, village }
+) {
   const [existing] = await db.execute("SELECT id FROM mother_profiles WHERE user_id = ?", [
     userId,
   ]);
 
+  // Trim so "  Sultanwind " and "Sultanwind" match the ASHA's village.
+  const clean = (v) => (typeof v === "string" ? v.trim() || null : v ?? null);
+  pincode = clean(pincode);
+  state = clean(state);
+  district = clean(district);
+  village = clean(village);
+
   if (existing.length > 0) {
     await db.execute(
       `UPDATE mother_profiles
-       SET age=?, height=?, weight=?, pregnancy_week=?, due_date=?, blood_group=?
+       SET age=?, height=?, weight=?, pregnancy_week=?, due_date=?, blood_group=?,
+           pincode=?, state=?, district=?, village=?
        WHERE user_id=?`,
-      [age, height, weight, pregnancy_week, due_date, blood_group, userId]
+      [age, height, weight, pregnancy_week, due_date, blood_group, pincode, state, district, village, userId]
     );
   } else {
     await db.execute(
-      `INSERT INTO mother_profiles (user_id, age, height, pregnancy_week, due_date, blood_group, weight)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [userId, age, height, pregnancy_week, due_date, blood_group, weight]
+      `INSERT INTO mother_profiles
+         (user_id, age, height, pregnancy_week, due_date, blood_group, weight, pincode, state, district, village)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [userId, age, height, pregnancy_week, due_date, blood_group, weight, pincode, state, district, village]
     );
   }
 }

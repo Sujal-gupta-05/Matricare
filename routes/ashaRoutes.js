@@ -29,6 +29,9 @@ router.get("/mothers", wrapAsync(ashaController.renderMothers));
 router.post("/mothers/add", wrapAsync(ashaController.addMother));
 router.get("/mothers/:motherId", wrapAsync(ashaController.renderMotherDetail));
 
+router.get("/village-mothers", wrapAsync(ashaController.renderVillageMothers));
+router.post("/village-mothers/:motherId/assign", wrapAsync(ashaController.assignVillageMother));
+
 router
   .route("/appointments")
   .get(wrapAsync(ashaController.renderAppointments))

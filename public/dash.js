@@ -91,6 +91,7 @@
     ai: "/ai",
     "asha-dashboard": "/asha/home",
     "asha-mothers": "/asha/mothers",
+    "asha-village": "/asha/village-mothers",
     "asha-appointments": "/asha/appointments",
     "asha-profile": "/asha/setup-profile?edit=true",
   };

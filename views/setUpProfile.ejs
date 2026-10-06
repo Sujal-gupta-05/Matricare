@@ -27,7 +27,9 @@
           <% const fields = [ { key: 'age', label: 'Age' }, { key: 'height',
           label: 'Height' }, { key: 'weight', label: 'Weight' }, { key:
           'pregnancy_week', label: 'Pregnancy Week' }, { key: 'due_date', label:
-          'Due Date' }, { key: 'blood_group', label: 'Blood Group' }, ]; let
+          'Due Date' }, { key: 'blood_group', label: 'Blood Group' }, { key: 'pincode', label:
+          'Pincode' }, { key: 'state', label: 'State' }, { key: 'district',
+          label: 'District' }, { key: 'village', label: 'Village' }, ]; let
           filled = 0; fields.forEach(f => { if (profile && profile[f.key] !==
           null && profile[f.key] !== undefined && profile[f.key] !== '')
           filled++; }); const percent = Math.round((filled / fields.length) *
@@ -184,6 +186,36 @@
                   required
                 />
               </div>
+
+              <div class="field">
+                <label>Pincode</label>
+                <input type="text" name="pincode" id="pincode" inputmode="numeric"
+                  maxlength="6" pattern="[0-9]{6}" placeholder="143001"
+                  value="<%= profile ? (profile.pincode ?? '') : '' %>" required />
+                <small id="pincodeStatus" style="display:block; margin-top:4px; font-size:0.75rem;"></small>
+              </div>
+
+              <div class="field">
+                <label>State</label>
+                <input type="text" name="state" id="state" placeholder="Auto-filled"
+                  value="<%= profile ? (profile.state ?? '') : '' %>" required />
+              </div>
+
+              <div class="field">
+                <label>District</label>
+                <input type="text" name="district" id="district"
+                  value="<%= profile ? (profile.district ?? '') : '' %>" required />
+              </div>
+
+              <div class="field">
+                <label>Village</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" name="village" id="village" autocomplete="off"
+                    value="<%= profile ? (profile.village ?? '') : '' %>" required />
+                  <ul id="villageSuggestions" class="autocomplete-list"></ul>
+                </div>
+                <small class="field-hint">Your ASHA worker is assigned by village</small>
+              </div>
             </div>
 
             <div class="form-actions">
@@ -246,6 +278,16 @@
             <div class="view-field">
               <span class="view-label">Blood Group</span>
               <span class="view-value"><%= profile.blood_group %></span>
+            </div>
+
+            <div class="view-field">
+              <span class="view-label">Pincode</span>
+              <span class="view-value"><%= profile.pincode %></span>
+            </div>
+
+            <div class="view-field">
+              <span class="view-label">Village</span>
+              <span class="view-value"><%= profile.village %>, <%= profile.district %>, <%= profile.state %></span>
             </div>
           </div>
 
@@ -311,5 +353,6 @@
     </script>
 
     <script src="/dash.js"></script>
+    <script src="/pincodeAutofill.js"></script>
   </body>
 </html>

@@ -33,10 +33,18 @@ async function listForAsha(ashaId) {
   return rows;
 }
 
+// async function listForAshaAndMother(motherId, ashaId, limit = 10) {
+//   const [rows] = await db.execute(
+//     `SELECT * FROM appointments WHERE mother_id = ? AND asha_id = ? ORDER BY appointment_date DESC, appointment_time DESC LIMIT ?`,
+//     [motherId, ashaId, limit]
+//   );
+//   return rows;
+// }
 async function listForAshaAndMother(motherId, ashaId, limit = 10) {
+  const safeLimit = Math.max(1, Math.min(100, Number.parseInt(limit, 10) || 10));
   const [rows] = await db.execute(
-    `SELECT * FROM appointments WHERE mother_id = ? AND asha_id = ? ORDER BY appointment_date DESC, appointment_time DESC LIMIT ?`,
-    [motherId, ashaId, limit]
+    `SELECT * FROM appointments WHERE mother_id = ? AND asha_id = ? ORDER BY appointment_date DESC, appointment_time DESC LIMIT ${safeLimit}`,
+    [motherId, ashaId]
   );
   return rows;
 }

@@ -79,6 +79,12 @@ CREATE TABLE mother_profiles (
   pregnancy_week  TINYINT UNSIGNED,
   due_date        DATE,
   blood_group     VARCHAR(10),
+  -- Where the mother lives. Matched against asha_profiles.district/village
+  -- so an ASHA can see every mother in her village (see migration 003).
+  pincode         VARCHAR(6),
+  state           VARCHAR(100),
+  district        VARCHAR(100) COLLATE utf8mb4_general_ci,  -- case-insensitive so matching
+  village         VARCHAR(100) COLLATE utf8mb4_general_ci,  -- ASHA village = mother village
   risk_status     VARCHAR(50) NOT NULL DEFAULT 'Low Risk',
   bmi             DECIMAL(5,2)
     GENERATED ALWAYS AS (weight / POWER(height / 100, 2)) STORED,
@@ -86,6 +92,8 @@ CREATE TABLE mother_profiles (
   updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_mother_profiles_user (user_id), -- exactly one profile per user
+  KEY idx_mother_location (district, village),
+  KEY idx_mother_pincode (pincode),
   CONSTRAINT mother_profiles_fk_user
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

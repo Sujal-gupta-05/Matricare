@@ -162,6 +162,98 @@ function redirectMothers(res, key, message) {
   res.redirect(`/asha/mothers?${key}=${encodeURIComponent(message)}`);
 }
 
+/**
+ * "Village Mothers" — every mother registered in this ASHA's village, with
+ * whether she's unassigned, already mine, or assigned to another ASHA.
+ */
+module.exports.renderVillageMothers = async (req, res) => {
+  try {
+    const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
+    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+
+    const scope = req.query.scope === "pincode" ? "pincode" : "village";
+    const filter = ["all", "unassigned", "mine", "other"].includes(req.query.status)
+      ? req.query.status
+      : "all";
+
+    const all = await AshaMotherMapping.listInAshaArea(ashaProfile, scope);
+    const counts = {
+      all: all.length,
+      unassigned: all.filter((m) => m.assignment === "unassigned").length,
+      mine: all.filter((m) => m.assignment === "mine").length,
+      other: all.filter((m) => m.assignment === "other").length,
+    };
+    const mothers = filter === "all" ? all : all.filter((m) => m.assignment === filter);
+    const missingLocation = await AshaMotherMapping.countMothersWithoutLocation();
+
+    res.render("ashaVillageMothers", {
+      user: req.session.user,
+      greeting: getGreeting(),
+      ashaProfile,
+      mothers,
+      counts,
+      areaScope: scope, // not "scope": EJS reserves that name as an internal option
+      filter,
+      missingLocation,
+      error: req.query.error,
+      success: req.query.success,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send(err.message);
+  }
+};
+
+/** One-click "Assign to me" for an unassigned mother in the ASHA's own village. */
+module.exports.assignVillageMother = async (req, res) => {
+  const back = (key, msg) =>
+    res.redirect(
+      `/asha/village-mothers?scope=${req.body.scope === "pincode" ? "pincode" : "village"}` +
+        `&status=${encodeURIComponent(req.body.status || "all")}&${key}=${encodeURIComponent(msg)}`
+    );
+
+  try {
+    const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
+    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+
+    const motherProfile = await MotherProfile.findById(req.params.motherId);
+    if (!motherProfile) return back("error", "Mother not found.");
+
+    // Only mothers from her own village can be claimed from this page —
+    // the pincode view is read-only so ASHAs don't poach across villages.
+    const inVillage = await AshaMotherMapping.motherInAshaVillage(ashaProfile, motherProfile.id);
+    if (!inVillage) return back("error", "This mother doesn't live in your village.");
+
+    const existingMap = await AshaMotherMapping.findMapping(ashaProfile.id, motherProfile.id);
+    try {
+      if (existingMap) {
+        if (existingMap.status === "active") return back("error", "This mother is already in your list.");
+        await AshaMotherMapping.reactivate(existingMap.id);
+      } else {
+        await AshaMotherMapping.create(ashaProfile.id, motherProfile.id);
+      }
+    } catch (mapErr) {
+      // uq_one_active_asha_per_mother — another ASHA claimed her first.
+      if (mapErr.code === "ER_DUP_ENTRY") {
+        return back("error", "This mother was just assigned to another ASHA worker.");
+      }
+      throw mapErr;
+    }
+
+    await ChatRoom.getOrCreate(motherProfile.id, ashaProfile.id);
+    await Notification.create(
+      motherProfile.user_id,
+      "ASHA Assigned",
+      `${req.session.user.name} is now your ASHA worker and can view your health logs.`
+    );
+
+    back("success", `${motherProfile.name} has been added to your list.`);
+  } catch (err) {
+    console.error(err);
+    back("error", "Something went wrong. Please try again.");
+  }
+};
+
 module.exports.renderMotherDetail = async (req, res) => {
   try {
     const motherId = req.params.motherId;

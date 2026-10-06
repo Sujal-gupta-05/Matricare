@@ -64,6 +64,68 @@ async function listForAshaRoster(ashaId) {
   return mothers.map(attachCurrentWeek);
 }
 
+/**
+ * Every mother living in the ASHA's area, with her assignment status.
+ *
+ * scope = "village" (default): same district + same village (case-insensitive via column collation)
+ * scope = "pincode":           same pincode — wider, catches spelling variants of
+ *                              the village name and neighbouring villages.
+ *
+ * Because uq_one_active_asha_per_mother allows at most one ACTIVE mapping per
+ * mother, the LEFT JOIN below can never duplicate a mother's row.
+ */
+async function listInAshaArea(ashaProfile, scope = "village") {
+  const whereArea =
+    scope === "pincode"
+      ? "mp.pincode = ?"
+      : "mp.district = ? AND mp.village = ?";
+  const params =
+    scope === "pincode" ? [ashaProfile.pincode] : [(ashaProfile.district || "").trim(), (ashaProfile.village || "").trim()];
+
+  const [rows] = await db.execute(
+    `SELECT mp.id AS mother_id, mp.user_id, u.name, u.mobile, mp.pregnancy_week, mp.due_date,
+            mp.village, mp.pincode,
+            amm.asha_id AS assigned_asha_id, amm.assigned_date, asha_user.name AS assigned_asha_name,
+            (SELECT ra.risk_label FROM risk_assessments ra WHERE ra.user_id = mp.user_id ORDER BY ra.assessed_at DESC LIMIT 1) AS latest_label,
+            (SELECT ra.prediction FROM risk_assessments ra WHERE ra.user_id = mp.user_id ORDER BY ra.assessed_at DESC LIMIT 1) AS latest_prediction
+     FROM mother_profiles mp
+     JOIN users u ON u.id = mp.user_id
+     LEFT JOIN asha_mother_mapping amm ON amm.mother_id = mp.id AND amm.status = 'active'
+     LEFT JOIN asha_profiles ap ON ap.id = amm.asha_id
+     LEFT JOIN users asha_user ON asha_user.id = ap.user_id
+     WHERE ${whereArea}
+     ORDER BY (amm.asha_id IS NULL) DESC, latest_prediction DESC, u.name ASC`,
+    params
+  );
+
+  return rows.map((r) => {
+    let assignment = "unassigned";
+    if (r.assigned_asha_id !== null) {
+      assignment = r.assigned_asha_id === ashaProfile.id ? "mine" : "other";
+    }
+    return attachCurrentWeek({ ...r, assignment });
+  });
+}
+
+/** How many mothers have no location saved yet (so they can't show up in any ASHA's area). */
+async function countMothersWithoutLocation() {
+  const [rows] = await db.execute(
+    `SELECT COUNT(*) AS n FROM mother_profiles
+     WHERE village IS NULL OR village = '' OR district IS NULL OR district = ''`
+  );
+  return rows[0].n;
+}
+
+/** Does this mother live in the ASHA's village? Used to guard the "assign to me" action. */
+async function motherInAshaVillage(ashaProfile, motherId) {
+  const [rows] = await db.execute(
+    `SELECT 1 FROM mother_profiles
+     WHERE id = ? AND district = ? AND village = ?`,
+    [motherId, (ashaProfile.district || "").trim(), (ashaProfile.village || "").trim()]
+  );
+  return rows.length > 0;
+}
+
 /** Mother names for populating an appointment-scheduling dropdown. */
 async function listNamesForAsha(ashaId) {
   const [rows] = await db.execute(
@@ -98,5 +160,8 @@ module.exports = {
   listForAshaDashboard,
   listForAshaRoster,
   listNamesForAsha,
+  listInAshaArea,
+  countMothersWithoutLocation,
+  motherInAshaVillage,
   findActiveAshaForMother,
 };
