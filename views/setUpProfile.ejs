@@ -107,6 +107,12 @@
             <%= isComplete ? "Update your details below." : "Help us personalize your pregnancy journey with accurate health insights." %>
           </p>
 
+          <% if (locals.error) { %>
+          <div style="background:#fbeceb; color:#c4534f; border-radius:10px; padding:10px 16px; margin-bottom:16px; font-size:0.85rem;">
+            ⚠️ <%= error %>
+          </div>
+          <% } %>
+
           <form action="/setup-profile" method="POST">
             <div class="form-grid">
               <div class="field">
@@ -149,7 +155,7 @@
                   type="number"
                   id="pregnancyWeekInput"
                   min="1"
-                  max="40"
+                  max="42"
                   name="pregnancy_week"
                   value="<%= profile ? (profile.pregnancy_week ?? '') : '' %>"
                   required
@@ -181,6 +187,9 @@
                 <input
                   type="text"
                   name="blood_group"
+                  maxlength="3"
+                  pattern="[AaBbOo]{1,2}[+\-]"
+                  title="Blood group such as A+, O-, AB+"
                   placeholder="AB+"
                   value="<%= profile ? (profile.blood_group ?? '') : '' %>"
                   required

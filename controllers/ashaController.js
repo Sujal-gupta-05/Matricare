@@ -8,6 +8,7 @@ const ChatMessage = require("../models/ChatMessage");
 const Notification = require("../models/Notification");
 const User = require("../models/User");
 const { getGreeting } = require("../utils/pregnancy");
+const ExpressError = require("../utils/ExpressError");
 
 module.exports.renderSetupProfile = async (req, res) => {
   const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
@@ -22,6 +23,7 @@ module.exports.renderSetupProfile = async (req, res) => {
     ashaProfile,
     signupMobile: account ? account.mobile : "",
     editing: req.query.edit === "true",
+    error: req.query.error || null, // validation / duplicate message from a failed save
   });
 };
 
@@ -34,8 +36,12 @@ module.exports.saveSetupProfile = async (req, res) => {
     // on the "under review" page instead.
     res.redirect(ashaProfile.status === "approved" ? "/asha/home" : "/asha/pending-approval");
   } catch (err) {
-    console.error(err);
-    res.send("Could not save ASHA profile — that employee code may already be registered.");
+    // employee_code is UNIQUE — the only expected failure here.
+    if (err.code === "ER_DUP_ENTRY") {
+      const msg = "That employee code is already registered to another account.";
+      return res.redirect(`/asha/setup-profile?edit=true&error=${encodeURIComponent(msg)}`);
+    }
+    throw err; // anything else -> central error handler
   }
 };
 
@@ -51,53 +57,43 @@ module.exports.renderPendingApproval = async (req, res) => {
 };
 
 module.exports.renderHome = async (req, res) => {
-  try {
-    const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
-    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+  const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
+  if (!ashaProfile) return res.redirect("/asha/setup-profile");
 
-    const mothers = await AshaMotherMapping.listForAshaDashboard(ashaProfile.id);
-    const highRiskCount = mothers.filter((m) => m.latest_prediction === 1).length;
-    const upcomingAppointments = await Appointment.countUpcomingForAsha(ashaProfile.id);
-    const unreadMessages = await ChatMessage.countUnreadForAsha(
-      ashaProfile.id,
-      req.session.user.id
-    );
+  const mothers = await AshaMotherMapping.listForAshaDashboard(ashaProfile.id);
+  const highRiskCount = mothers.filter((m) => m.latest_prediction === 1).length;
+  const upcomingAppointments = await Appointment.countUpcomingForAsha(ashaProfile.id);
+  const unreadMessages = await ChatMessage.countUnreadForAsha(
+    ashaProfile.id,
+    req.session.user.id
+  );
 
-    res.render("ashaHome", {
-      user: req.session.user,
-      greeting: getGreeting(),
-      ashaProfile,
-      mothers,
-      totalMothers: mothers.length,
-      highRiskCount,
-      upcomingAppointments,
-      unreadMessages,
-    });
-  } catch (err) {
-    console.error("ASHA HOME ERROR:", err);
-    res.status(500).send(err.message);
-  }
+  res.render("ashaHome", {
+    user: req.session.user,
+    greeting: getGreeting(),
+    ashaProfile,
+    mothers,
+    totalMothers: mothers.length,
+    highRiskCount,
+    upcomingAppointments,
+    unreadMessages,
+  });
 };
 
 module.exports.renderMothers = async (req, res) => {
-  try {
-    const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
-    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+  const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
+  if (!ashaProfile) return res.redirect("/asha/setup-profile");
 
-    const mothers = await AshaMotherMapping.listForAshaRoster(ashaProfile.id);
+  const mothers = await AshaMotherMapping.listForAshaRoster(ashaProfile.id);
 
-    res.render("ashaMothers", {
-      user: req.session.user,
-      greeting: getGreeting(),
-      ashaProfile,
-      mothers,
-      error: req.query.error,
-      success: req.query.success,
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).send(err.message);
-  }
+  res.render("ashaMothers", {
+    user: req.session.user,
+    greeting: getGreeting(),
+    ashaProfile,
+    mothers,
+    error: req.query.error,
+    success: req.query.success,
+  });
 };
 
 /**
@@ -153,7 +149,7 @@ module.exports.addMother = async (req, res) => {
 
     redirectMothers(res, "success", `${motherUser.name} has been added to your list.`);
   } catch (err) {
-    console.error(err);
+    req.log.error({ err }, "addMother failed");
     redirectMothers(res, "error", "Something went wrong. Please try again.");
   }
 };
@@ -167,41 +163,36 @@ function redirectMothers(res, key, message) {
  * whether she's unassigned, already mine, or assigned to another ASHA.
  */
 module.exports.renderVillageMothers = async (req, res) => {
-  try {
-    const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
-    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+  const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
+  if (!ashaProfile) return res.redirect("/asha/setup-profile");
 
-    const scope = req.query.scope === "pincode" ? "pincode" : "village";
-    const filter = ["all", "unassigned", "mine", "other"].includes(req.query.status)
-      ? req.query.status
-      : "all";
+  const scope = req.query.scope === "pincode" ? "pincode" : "village";
+  const filter = ["all", "unassigned", "mine", "other"].includes(req.query.status)
+    ? req.query.status
+    : "all";
 
-    const all = await AshaMotherMapping.listInAshaArea(ashaProfile, scope);
-    const counts = {
-      all: all.length,
-      unassigned: all.filter((m) => m.assignment === "unassigned").length,
-      mine: all.filter((m) => m.assignment === "mine").length,
-      other: all.filter((m) => m.assignment === "other").length,
-    };
-    const mothers = filter === "all" ? all : all.filter((m) => m.assignment === filter);
-    const missingLocation = await AshaMotherMapping.countMothersWithoutLocation();
+  const all = await AshaMotherMapping.listInAshaArea(ashaProfile, scope);
+  const counts = {
+    all: all.length,
+    unassigned: all.filter((m) => m.assignment === "unassigned").length,
+    mine: all.filter((m) => m.assignment === "mine").length,
+    other: all.filter((m) => m.assignment === "other").length,
+  };
+  const mothers = filter === "all" ? all : all.filter((m) => m.assignment === filter);
+  const missingLocation = await AshaMotherMapping.countMothersWithoutLocation();
 
-    res.render("ashaVillageMothers", {
-      user: req.session.user,
-      greeting: getGreeting(),
-      ashaProfile,
-      mothers,
-      counts,
-      areaScope: scope, // not "scope": EJS reserves that name as an internal option
-      filter,
-      missingLocation,
-      error: req.query.error,
-      success: req.query.success,
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).send(err.message);
-  }
+  res.render("ashaVillageMothers", {
+    user: req.session.user,
+    greeting: getGreeting(),
+    ashaProfile,
+    mothers,
+    counts,
+    areaScope: scope, // not "scope": EJS reserves that name as an internal option
+    filter,
+    missingLocation,
+    error: req.query.error,
+    success: req.query.success,
+  });
 };
 
 /** One-click "Assign to me" for an unassigned mother in the ASHA's own village. */
@@ -249,62 +240,52 @@ module.exports.assignVillageMother = async (req, res) => {
 
     back("success", `${motherProfile.name} has been added to your list.`);
   } catch (err) {
-    console.error(err);
+    req.log.error({ err }, "assignVillageMother failed");
     back("error", "Something went wrong. Please try again.");
   }
 };
 
 module.exports.renderMotherDetail = async (req, res) => {
-  try {
-    const motherId = req.params.motherId;
-    const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
-    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+  const motherId = req.params.motherId;
+  const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
+  if (!ashaProfile) return res.redirect("/asha/setup-profile");
 
-    const hasAccess = await AshaMotherMapping.verifyAccess(ashaProfile.id, motherId);
-    if (!hasAccess) return res.status(403).send("You don't have access to this mother's records.");
+  const hasAccess = await AshaMotherMapping.verifyAccess(ashaProfile.id, motherId);
+  if (!hasAccess) throw new ExpressError(403, "You don't have access to this mother's records.");
 
-    const mother = await MotherProfile.findById(motherId);
-    if (!mother) return res.status(404).send("Mother not found.");
+  const mother = await MotherProfile.findById(motherId);
+  if (!mother) throw new ExpressError(404, "Mother not found.");
 
-    const assessments = await RiskAssessment.historyForUser(mother.user_id);
-    const appointments = await Appointment.listForAshaAndMother(motherId, ashaProfile.id);
+  const assessments = await RiskAssessment.historyForUser(mother.user_id);
+  const appointments = await Appointment.listForAshaAndMother(motherId, ashaProfile.id);
 
-    res.render("ashaMotherDetail", {
-      user: req.session.user,
-      greeting: getGreeting(),
-      ashaProfile,
-      mother,
-      assessments,
-      appointments,
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).send(err.message);
-  }
+  res.render("ashaMotherDetail", {
+    user: req.session.user,
+    greeting: getGreeting(),
+    ashaProfile,
+    mother,
+    assessments,
+    appointments,
+  });
 };
 
 module.exports.renderAppointments = async (req, res) => {
-  try {
-    const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
-    if (!ashaProfile) return res.redirect("/asha/setup-profile");
+  const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
+  if (!ashaProfile) return res.redirect("/asha/setup-profile");
 
-    const mothers = await AshaMotherMapping.listNamesForAsha(ashaProfile.id);
-    const appointments = await Appointment.listForAsha(ashaProfile.id);
+  const mothers = await AshaMotherMapping.listNamesForAsha(ashaProfile.id);
+  const appointments = await Appointment.listForAsha(ashaProfile.id);
 
-    res.render("ashaAppointments", {
-      user: req.session.user,
-      greeting: getGreeting(),
-      ashaProfile,
-      mothers,
-      appointments,
-      error: req.query.error,
-      success: req.query.success,
-      presetMotherId: req.query.mother_id || null,
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).send(err.message);
-  }
+  res.render("ashaAppointments", {
+    user: req.session.user,
+    greeting: getGreeting(),
+    ashaProfile,
+    mothers,
+    appointments,
+    error: req.query.error,
+    success: req.query.success,
+    presetMotherId: req.query.mother_id || null,
+  });
 };
 
 module.exports.createAppointment = async (req, res) => {
@@ -339,7 +320,7 @@ module.exports.createAppointment = async (req, res) => {
 
     res.redirect("/asha/appointments?success=" + encodeURIComponent("Appointment scheduled."));
   } catch (err) {
-    console.error(err);
+    req.log.error({ err }, "createAppointment failed");
     res.redirect("/asha/appointments?error=" + encodeURIComponent("Could not schedule appointment."));
   }
 };
@@ -368,7 +349,7 @@ module.exports.updateAppointmentStatus = async (req, res) => {
 
     res.redirect("/asha/appointments?success=" + encodeURIComponent("Appointment updated."));
   } catch (err) {
-    console.error(err);
+    req.log.error({ err }, "updateAppointmentStatus failed");
     res.redirect("/asha/appointments?error=" + encodeURIComponent("Could not update appointment."));
   }
 };

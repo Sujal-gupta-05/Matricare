@@ -42,7 +42,7 @@
               <div class="field">
                 <label data-tooltip="Your current age in years."><span class="param-name">Age</span> <span>(years)</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="Age" placeholder="e.g. 28" min="10" max="65" autocomplete="off" />
+                  <input type="number" id="Age" min="10" max="65" placeholder="e.g. 28" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -52,7 +52,7 @@
               <div class="field">
                 <label data-tooltip="Total number of times you have been pregnant, including this pregnancy."><span class="param-name">G</span> <span>Gravida</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="G" placeholder="e.g. 2" min="0" autocomplete="off" />
+                  <input type="number" id="G" min="0" max="20" placeholder="e.g. 2" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -62,7 +62,7 @@
               <div class="field">
                 <label data-tooltip="Number of times you have given birth after 20 weeks of pregnancy."><span class="param-name">P</span> <span>Para</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="P" placeholder="e.g. 1" min="0" autocomplete="off" />
+                  <input type="number" id="P" min="0" max="20" placeholder="e.g. 1" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -72,7 +72,7 @@
               <div class="field">
                 <label data-tooltip="Number of your children who are currently alive."><span class="param-name">L</span> <span>Living</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="L" placeholder="e.g. 1" min="0" autocomplete="off" />
+                  <input type="number" id="L" min="0" max="20" placeholder="e.g. 1" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -82,7 +82,7 @@
               <div class="field">
                 <label data-tooltip="Number of pregnancies that ended in a miscarriage or abortion."><span class="param-name">A</span> <span>Abortion</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="A" placeholder="e.g. 0" min="0" autocomplete="off" />
+                  <input type="number" id="A" min="0" max="20" placeholder="e.g. 0" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -92,7 +92,7 @@
               <div class="field">
                 <label data-tooltip="Number of children who passed away after birth."><span class="param-name">D</span> <span>Death</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="D" placeholder="e.g. 0" min="0" autocomplete="off" />
+                  <input type="number" id="D" min="0" max="20" placeholder="e.g. 0" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -110,7 +110,7 @@
               <div class="field">
                 <label data-tooltip="The top number in a blood pressure reading — the pressure in your arteries when your heart beats."><span class="param-name">Systolic BP</span> <span>(mmHg)</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="SystolicBP" placeholder="e.g. 120" autocomplete="off" />
+                  <input type="number" id="SystolicBP" min="50" max="260" placeholder="e.g. 120" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -120,7 +120,7 @@
               <div class="field">
                 <label data-tooltip="The bottom number in a blood pressure reading — the pressure in your arteries when your heart rests between beats."><span class="param-name">Diastolic BP</span> <span>(mmHg)</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="DiastolicBP" placeholder="e.g. 80" autocomplete="off" />
+                  <input type="number" id="DiastolicBP" min="30" max="160" placeholder="e.g. 80" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -130,7 +130,7 @@
               <div class="field">
                 <label data-tooltip="Your body temperature, usually measured in Fahrenheit. Normal is around 98.6°F."><span class="param-name">Body Temp</span> <span>(°F)</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="BodyTemp" placeholder="e.g. 98.6" step="0.1" autocomplete="off" />
+                  <input type="number" id="BodyTemp" min="90" max="110" placeholder="e.g. 98.6" step="0.1" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -140,7 +140,7 @@
               <div class="field">
                 <label data-tooltip="How many times your heart beats in one minute."><span class="param-name">Heart Rate</span> <span>(bpm)</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="HeartRate" placeholder="e.g. 75" autocomplete="off" />
+                  <input type="number" id="HeartRate" min="30" max="220" placeholder="e.g. 75" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -150,7 +150,7 @@
               <div class="field">
                 <label data-tooltip="Respiratory rate — how many breaths you take in one minute."><span class="param-name">RR</span> <span>(breaths/min)</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="RR" placeholder="e.g. 16" autocomplete="off" />
+                  <input type="number" id="RR" min="5" max="60" placeholder="e.g. 16" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -168,7 +168,7 @@
               <div class="field">
                 <label data-tooltip="Random Blood Sugar — the amount of sugar (glucose) in your blood at any time of day, not necessarily fasting."><span class="param-name">RBS</span> <span>(mg/dL)</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="RBS" placeholder="e.g. 100" autocomplete="off" />
+                  <input type="number" id="RBS" min="20" max="600" placeholder="e.g. 100" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -179,7 +179,7 @@
               <div class="field">
                 <label data-tooltip="Hemoglobin — the protein in your blood that carries oxygen. Low levels can mean anemia."><span class="param-name">HB</span> <span>(g/dL)</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="HB" placeholder="e.g. 12" step="0.1" autocomplete="off" />
+                  <input type="number" id="HB" min="2" max="20" placeholder="e.g. 12" step="0.1" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>
@@ -190,7 +190,7 @@
               <div class="field">
                 <label data-tooltip="Your average blood sugar level over the past 2–3 months. Used to check for diabetes risk."><span class="param-name">HBA1C</span> <span>(%)</span></label>
                 <div class="input-wrap">
-                  <input type="number" id="HBA1C" placeholder="e.g. 5.5" step="0.1" autocomplete="off" />
+                  <input type="number" id="HBA1C" min="3" max="15" placeholder="e.g. 5.5" step="0.1" autocomplete="off" />
                   <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
                   <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
                 </div>

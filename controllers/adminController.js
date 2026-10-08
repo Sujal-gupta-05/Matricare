@@ -25,12 +25,10 @@ module.exports.login = async (req, res) => {
   res.redirect("/admin/dashboard");
 };
 
-module.exports.logout = (req, res) => {
+module.exports.logout = (req, res, next) => {
   req.session.destroy((err) => {
-    if (err) {
-      console.error(err);
-      return res.send("Error logging out");
-    }
+    if (err) return next(err); // logged + generic message by the central handler
+
     res.clearCookie("connect.sid");
     res.redirect("/admin/login");
   });

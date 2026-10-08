@@ -1,5 +1,6 @@
 const RiskAssessment = require("../models/RiskAssessment");
 const { countAlerts } = require("./alertEngine");
+const logger = require("./logger");
 
 /**
  * Sidebar alert badge count for a mother, based on her latest risk
@@ -20,7 +21,7 @@ async function getAlertData(userId) {
 
     return { latestAssessment, alertCount };
   } catch (err) {
-    console.error("getAlertData error:", err.message);
+    logger.error({ err }, "getAlertData failed");
     return { latestAssessment: null, alertCount: 0 };
   }
 }

@@ -1,3 +1,5 @@
+const ExpressError = require("../utils/ExpressError");
+
 /**
  * Requires a logged-in session. Anonymous visitors are sent to /login.
  */
@@ -23,7 +25,7 @@ function isLoggedOut(req, res, next) {
  */
 function isMother(req, res, next) {
   if (req.session.user.role === "mother") return next();
-  res.status(403).send("This page is only available to mothers.");
+  next(new ExpressError(403, "This page is only available to mothers."));
 }
 
 /**
@@ -32,7 +34,7 @@ function isMother(req, res, next) {
  */
 function isAsha(req, res, next) {
   if (req.session.user.role === "asha") return next();
-  res.status(403).send("This page is only available to ASHA workers.");
+  next(new ExpressError(403, "This page is only available to ASHA workers."));
 }
 
 module.exports = { isLoggedIn, isLoggedOut, isMother, isAsha };

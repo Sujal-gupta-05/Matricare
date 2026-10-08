@@ -105,6 +105,13 @@ async function handleSignup() {
     return;
   }
 
+  // Same rule as the server (validators/schemas.js): 8-72 chars, at least one letter and one number.
+  // The server re-checks this, so this only saves the user a round trip.
+  if (password.length < 8 || password.length > 72 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    alert("Password must be 8-72 characters and contain at least one letter and one number.");
+    return;
+  }
+
   try {
     const response = await fetch("/signup", {
       method: "POST",

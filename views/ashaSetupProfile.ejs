@@ -69,6 +69,12 @@
             <%= isComplete ? "Update your details below." : "Tell us about yourself so we can set up your dashboard and connect you with mothers in your area." %>
           </p>
 
+          <% if (locals.error) { %>
+            <div style="background:#fbeceb; color:#c4534f; border-radius:10px; padding:10px 16px; margin-bottom:16px; font-size:0.85rem;">
+              ⚠️ <%= error %>
+            </div>
+          <% } %>
+
           <form action="/asha/setup-profile" method="POST">
             <div class="form-grid">
               <div class="field">

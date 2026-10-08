@@ -45,4 +45,16 @@ function attachCurrentWeek(profile) {
   return profile;
 }
 
-module.exports = { getGreeting, computeCurrentWeek, attachCurrentWeek };
+/**
+ * Expected due date (as a plain "YYYY-MM-DD" string) for a given pregnancy week:
+ * today + (40 - week) * 7 days. Calculated on the server so the browser can't fake it.
+ * Kept as a string (not a Date) so MySQL can't shift it by a day because of time zones.
+ */
+function dueDateFromWeek(week) {
+  const d = new Date();
+  d.setDate(d.getDate() + (40 - Number(week)) * 7);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+module.exports = { getGreeting, computeCurrentWeek, attachCurrentWeek, dueDateFromWeek };
