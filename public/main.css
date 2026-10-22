@@ -598,3 +598,47 @@ body {
   letter-spacing: 0.1em !important;
   font-weight: 600 !important;
 }
+
+/* ── Free tools for guests ── */
+.btn-link {
+  display: inline-block;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.btn-sage {
+  background: var(--sage);
+  color: #fff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: "DM Sans", sans-serif;
+  transition: filter 0.2s, transform 0.15s;
+}
+.btn-sage:hover {
+  filter: brightness(0.94);
+  transform: translateY(-1px);
+}
+.hero-note {
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.free-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-color: rgba(123, 166, 138, 0.35);
+}
+.free-card-cta {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--rose-deep);
+}
+.free-grid {
+  margin-top: 24px;
+}

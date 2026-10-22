@@ -1,3 +1,4 @@
+<% const isGuest = typeof user === 'undefined' || !user; %>
 <header class="topbar">
   <!-- Mobile hamburger button -->
   <button id="menuBtn" class="menu-btn" aria-label="Toggle sidebar">
@@ -17,7 +18,7 @@
   </button>
 
   <h1 class="topbar-title">
-    <%= greeting %>, <span><%= user.name %></span> 👋
+    <%= isGuest ? "Welcome" : greeting %>, <span><%= isGuest ? "Guest" : user.name %></span> 👋
   </h1>
 
   <!-- Week pill — only when profile exists -->
@@ -27,6 +28,11 @@
 
   <!-- Topbar action icons — use div, NOT nested <a> -->
   <div class="topbar-actions">
+    <% if (isGuest) { %>
+      <!-- Guest: no profile, offer sign in / sign up instead -->
+      <a href="/login" class="topbar-auth-link">Log in</a>
+      <a href="/signup?role=mother" class="topbar-auth-link primary">Sign up</a>
+    <% } else { %>
     <!-- Profile -->
     <a href="<%= user.role === 'asha' ? '/asha/setup-profile' : '/setup-profile' %>" class="topbar-icon-btn" title="Profile">
       <svg
@@ -43,5 +49,6 @@
         <circle cx="12" cy="7" r="4" />
       </svg>
     </a>
+    <% } %>
   </div>
 </header>

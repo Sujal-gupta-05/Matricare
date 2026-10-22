@@ -120,8 +120,11 @@ async function runPrediction() {
       ? "Your values suggest a higher pregnancy risk. Please consult your ASHA worker or doctor."
       : "Your values are within the range we'd expect — no risk detected right now.";
 
+    // Members see "View in History"; guests see a sign-up prompt instead.
     const hp = document.getElementById("historyPrompt");
     if (hp) hp.style.display = "";
+    const gp = document.getElementById("guestSavePrompt");
+    if (gp) gp.style.display = "";
 
     setTimeout(() => {
       const main = document.querySelector(".main-content") || window;

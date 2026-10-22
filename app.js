@@ -24,6 +24,10 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Behind a proxy (Railway/Render) req.ip would otherwise be the proxy's,
+// putting every visitor in the same rate-limit bucket.
+app.set("trust proxy", 1);
+
 // ── Sessions ──────────────────────────────────────────────────────
 app.use(
   session({
@@ -64,7 +68,7 @@ process.on("SIGTERM", () => {
 });
 
 // ── Routes ────────────────────────────────────────────────────────
-app.get("/", (req, res) => res.render("main"));
+app.get("/", (req, res) => res.render("main", { user: req.session.user || null }));
 
 app.use("/", authRoutes);
 app.use("/", motherRoutes);
