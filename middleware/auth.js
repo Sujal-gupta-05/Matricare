@@ -37,4 +37,19 @@ function isAsha(req, res, next) {
   next(new ExpressError(403, "This page is only available to ASHA workers."));
 }
 
-module.exports = { isLoggedIn, isLoggedOut, isMother, isAsha };
+/**
+ * For the public pages (risk assessment, nutrition, yoga): lets anonymous
+ * visitors AND mothers through. Guests get no session and nothing about them
+ * is ever written to the database.
+ *
+ * ASHA workers have their own dashboard, so one who lands here is sent
+ * back to it instead of seeing the mother/guest layout.
+ */
+function allowGuest(req, res, next) {
+  if (req.session.user && req.session.user.role === "asha") {
+    return res.redirect("/asha/home");
+  }
+  next();
+}
+
+module.exports = { isLoggedIn, isLoggedOut, isMother, isAsha, allowGuest };

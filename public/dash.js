@@ -80,6 +80,8 @@
 
   // Nav item clicks
   const pageRoutes = {
+    landing: "/",
+    risk: "/riskTracker",
     dashboard: "/home",
     tracker: "/tracker",
     history: "/history",

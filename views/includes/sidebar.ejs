@@ -1,3 +1,4 @@
+<% const isGuest = typeof user === 'undefined' || !user; %>
 <aside id="sidebar" class="sidebar">
   <!-- Sidebar Logo -->
   <div class="sidebar-logo">
@@ -33,6 +34,64 @@
     </button>
   </div>
   <!-- Sidebar Navigation -->
+  <% if (isGuest) { %>
+  <!-- ═════════ Guest navigation: only the public tools ═════════ -->
+  <nav class="sidebar-nav">
+    <p class="nav-section">Explore</p>
+
+    <div class="menu-item" data-page="landing">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      </span>
+      <span class="nav-label">Home</span>
+    </div>
+
+    <div class="menu-item" data-page="risk">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+        </svg>
+      </span>
+      <span class="nav-label">Risk Assessment</span>
+    </div>
+
+    <div class="menu-item" data-page="yoga">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="4" r="1.5" />
+          <path d="M12 6v5l-3 3" />
+          <path d="M12 11l3 3" />
+          <path d="M9 14l-2 5" />
+          <path d="M15 14l2 5" />
+        </svg>
+      </span>
+      <span class="nav-label">Yoga &amp; Exercises</span>
+    </div>
+
+    <div class="menu-item" data-page="nutrition">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.667 0-.43-.163-.813-.434-1.1-.268-.28-.43-.663-.43-1.088 0-.924.746-1.671 1.67-1.671h1.979c3.07 0 5.567-2.497 5.567-5.567C21.5 6.01 17.28 2 12 2z" />
+          <circle cx="8.5" cy="10.5" r="1" />
+          <circle cx="12.5" cy="7.5" r="1" />
+          <circle cx="15.5" cy="11.5" r="1" />
+        </svg>
+      </span>
+      <span class="nav-label">Nutrition Guide</span>
+    </div>
+
+    <!-- Nudge: what an account adds -->
+    <div class="guest-card">
+      <div class="guest-card-title">🔒 Members get more</div>
+      <p>Save your assessment history, get health alerts, chat with your ASHA worker and book appointments.</p>
+      <a href="/signup?role=mother" class="guest-card-btn primary">Create free account</a>
+      <a href="/login" class="guest-card-btn">I already have one</a>
+    </div>
+  </nav>
+  <% } else { %>
   <nav class="sidebar-nav">
     <!-- Section: Overview -->
     <p class="nav-section">Overview</p>
@@ -276,4 +335,21 @@
       </div>
     </div>
   </div>
+  <% } %>
+
+  <% if (isGuest) { %>
+  <!-- Guest strip (bottom) -->
+  <div class="sidebar-user">
+    <div class="user-avatar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+    </div>
+    <div class="user-info">
+      <div class="user-name">Guest</div>
+      <div class="user-role">Nothing you enter is saved</div>
+    </div>
+  </div>
+  <% } %>
 </aside>

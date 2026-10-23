@@ -1,0 +1,26 @@
+<%#
+  Shared "Verified Sources" block shown at the bottom of the Nutrition and
+  Yoga pages. Pass: sourcesIntro, sources [{ org, title, url }], sourcesNote.
+%>
+<section class="sources-section" id="sources" aria-labelledby="sourcesHeading">
+  <div class="sources-head">
+    <span class="sources-badge">Verified Sources</span>
+    <h2 class="sources-title" id="sourcesHeading">Where this information comes from</h2>
+    <p class="sources-intro"><%= sourcesIntro %></p>
+  </div>
+
+  <ol class="sources-list">
+    <% sources.forEach((s, i) => { %>
+      <li class="source-item">
+        <span class="source-num"><%= i + 1 %></span>
+        <div class="source-body">
+          <div class="source-org"><%= s.org %></div>
+          <div class="source-doc">&ldquo;<%= s.title %>&rdquo;</div>
+          <a class="source-link" href="<%= s.url %>" target="_blank" rel="noopener noreferrer"><%= s.url %></a>
+        </div>
+      </li>
+    <% }) %>
+  </ol>
+
+  <p class="sources-note"><%= sourcesNote %></p>
+</section>

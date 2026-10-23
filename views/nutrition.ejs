@@ -14,7 +14,7 @@
     <%- include("includes/sidebar.ejs") %>
 
     <div class="main-content" id="mainContent">
-      <%- include("includes/pageHero.ejs", { pageBadge: "Nutrition Guide", pageTitle: "Pregnancy <em>Nutrition</em>", pageSub: "Trimester-wise food guide and smart craving help - everything in one place." }) %>
+      <%- include("includes/pageHero.ejs", { pageBadge: "Nutrition Guide", pageTitle: "Pregnancy <em>Nutrition</em>", pageSub: "A trimester-wise nutrition guide compiled from verified medical sources." }) %>
 
       <section class="trim-section">
         <div class="trim-intro">
@@ -24,26 +24,26 @@
         <div class="trim-cards">
           <button class="trim-card" data-trim="1">
             <div class="trim-card-bg bg1"></div>
-            <span class="trim-week">Week 1-12</span>
+            <span class="trim-week">Weeks 1–12</span>
             <span class="trim-num">1<sup>st</sup></span>
             <span class="trim-name">Trimester</span>
-            <span class="trim-tag">Folic Acid &amp; Nausea Care</span>
+            <span class="trim-tag">Folic Acid &amp; Food Safety</span>
             <div class="trim-arrow">&#8594;</div>
           </button>
           <button class="trim-card" data-trim="2">
             <div class="trim-card-bg bg2"></div>
-            <span class="trim-week">Week 13-26</span>
+            <span class="trim-week">Weeks 13–27</span>
             <span class="trim-num">2<sup>nd</sup></span>
             <span class="trim-name">Trimester</span>
-            <span class="trim-tag">Iron, Calcium &amp; Growth</span>
+            <span class="trim-tag">Iron, Protein &amp; Calcium</span>
             <div class="trim-arrow">&#8594;</div>
           </button>
           <button class="trim-card" data-trim="3">
             <div class="trim-card-bg bg3"></div>
-            <span class="trim-week">Week 27-40</span>
+            <span class="trim-week">Weeks 28–40</span>
             <span class="trim-num">3<sup>rd</sup></span>
             <span class="trim-name">Trimester</span>
-            <span class="trim-tag">Energy, Fiber &amp; Final Prep</span>
+            <span class="trim-tag">Calcium, Vitamin D &amp; DHA</span>
             <div class="trim-arrow">&#8594;</div>
           </button>
         </div>
@@ -52,23 +52,33 @@
       <section class="detail-section" id="detailSection">
         <div class="detail-panel" id="detailPanel">
           <button class="back-btn" id="backBtn">&#8592; Change Trimester</button>
-          <div class="panel-tabs">
-            <button class="ptab active" data-ptab="eat">&#x1F957; What to Eat</button>
-            <button class="ptab" data-ptab="avoid">&#x1F6AB; What to Avoid</button>
-            <button class="ptab" data-ptab="meal">&#x1F552; Meal Plan</button>
+          <div class="panel-trim-title" id="panelTrimTitle"></div>
+          <div class="panel-tabs" id="panelTabs">
+            <button class="ptab active" data-ptab="overview">&#x1F4CA; Overview</button>
+            <button class="ptab" data-ptab="produce">&#x1F957; Fruits &amp; Vegetables</button>
+            <button class="ptab" data-ptab="protein">&#x1F969; Protein, Dairy &amp; Fish</button>
+            <button class="ptab" data-ptab="street">&#x1F35F; Fast &amp; Street Food</button>
+            <button class="ptab" data-ptab="sweets">&#x1F36C; Sweet / Sugary Foods</button>
+            <button class="ptab" data-ptab="avoid">&#x1F6AB; Foods to Avoid</button>
           </div>
-          <div class="ptab-content active" id="ptab-eat">
-            <div class="panel-focus" id="panelFocus"></div>
-            <div class="eat-grid" id="eatGrid"></div>
-          </div>
-          <div class="ptab-content" id="ptab-avoid">
-            <div class="avoid-grid" id="avoidGrid"></div>
-          </div>
-          <div class="ptab-content" id="ptab-meal">
-            <div class="meal-plan-wrap" id="mealPlanWrap"></div>
-          </div>
+          <div class="ptab-content active" id="ptab-overview"></div>
+          <div class="ptab-content" id="ptab-produce"></div>
+          <div class="ptab-content" id="ptab-protein"></div>
+          <div class="ptab-content" id="ptab-street"></div>
+          <div class="ptab-content" id="ptab-sweets"></div>
+          <div class="ptab-content" id="ptab-avoid"></div>
         </div>
       </section>
+
+      <%- include("includes/sources.ejs", {
+        sourcesIntro: "The information on this page has been compiled and cross-checked against the following three authoritative medical sources.",
+        sources: [
+          { org: "ACOG — American College of Obstetricians and Gynecologists", title: "Nutrition During Pregnancy", url: "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy" },
+          { org: "CDC — Centers for Disease Control and Prevention", title: "Safer Food Choices for Pregnant Women", url: "https://www.cdc.gov/food-safety/foods/pregnant-women.html" },
+          { org: "FDA — U.S. Food and Drug Administration", title: "Food Safety for Pregnant Women and Their Unborn Babies", url: "https://www.fda.gov/food/people-risk-foodborne-illness/food-safety-pregnant-women-and-their-unborn-babies" }
+        ],
+        sourcesNote: "This guide is for educational use and is not a substitute for personalized medical advice. Always consult an OB/GYN or licensed healthcare provider."
+      }) %>
 
       <%- include("includes/pageFooter.ejs") %>
     </div>

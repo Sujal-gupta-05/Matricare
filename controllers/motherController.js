@@ -56,37 +56,31 @@ module.exports.renderHome = async (req, res) => {
   });
 };
 
+/**
+ * Shared view data for the three public pages (yoga, nutrition, risk
+ * tracker). A guest has no session, so everything about them is null/0 and
+ * NOTHING is read from or written to the database for them.
+ */
+async function publicPageData(req) {
+  const sessionUser = req.session.user;
+  if (!sessionUser) {
+    return { user: null, isGuest: true, profile: null, greeting: getGreeting(), alertCount: 0 };
+  }
+  const profile = await MotherProfile.findByUserId(sessionUser.id);
+  const { alertCount } = await getAlertData(sessionUser.id);
+  return { user: sessionUser, isGuest: false, profile, greeting: getGreeting(), alertCount };
+}
+
 module.exports.renderYoga = async (req, res) => {
-  const profile = await MotherProfile.findByUserId(req.session.user.id);
-  const { alertCount } = await getAlertData(req.session.user.id);
-  res.render("yogaAndExercises", {
-    user: req.session.user,
-    profile,
-    greeting: getGreeting(),
-    alertCount,
-  });
+  res.render("yogaAndExercises", await publicPageData(req));
 };
 
 module.exports.renderNutrition = async (req, res) => {
-  const profile = await MotherProfile.findByUserId(req.session.user.id);
-  const { alertCount } = await getAlertData(req.session.user.id);
-  res.render("nutrition", {
-    user: req.session.user,
-    profile,
-    greeting: getGreeting(),
-    alertCount,
-  });
+  res.render("nutrition", await publicPageData(req));
 };
 
 module.exports.renderRiskTracker = async (req, res) => {
-  const profile = await MotherProfile.findByUserId(req.session.user.id);
-  const { alertCount } = await getAlertData(req.session.user.id);
-  res.render("riskTracker", {
-    user: req.session.user,
-    profile,
-    greeting: getGreeting(),
-    alertCount,
-  });
+  res.render("riskTracker", await publicPageData(req));
 };
 
 // /tracker is a legacy URL kept working for anyone with it bookmarked.
@@ -124,12 +118,41 @@ module.exports.renderAlerts = async (req, res) => {
   });
 };
 
-/** Proxy /predict to the Python model server, then persist the result. */
+// The 14 clinical values the model expects. Only these are forwarded.
+const PREDICT_FIELDS = [
+  "Age", "G", "P", "L", "A", "D",
+  "SystolicBP", "DiastolicBP", "BodyTemp", "HeartRate", "RR",
+  "RBS", "HB", "HBA1C",
+];
+
+/**
+ * Proxy /predict to the Python model server.
+ *
+ * Open to guests. The result is only SAVED when the request comes from a
+ * logged-in mother; for a guest (or anyone else) the answer is returned to
+ * the browser and then forgotten — no database write, no session data.
+ */
 module.exports.predict = async (req, res) => {
+  // Whitelist + validate: the endpoint is public, so don't pass arbitrary
+  // JSON through to the model server.
+  const input = {};
+  for (const field of PREDICT_FIELDS) {
+    const value = Number(req.body?.[field]);
+    if (req.body?.[field] === "" || req.body?.[field] === null || !Number.isFinite(value)) {
+      return res.status(400).json({ error: `Please enter a valid number for ${field}.` });
+    }
+    input[field] = value;
+  }
+
   let response;
   try {
+<<<<<<< HEAD
     // req.body is the validated, number-only object from validate(schemas.riskAssessment)
     response = await axios.post(`${env.MODEL_SERVICE_URL}/predict`, req.body, { timeout: 10000 });
+=======
+    const modelServiceUrl = process.env.MODEL_SERVICE_URL || "http://127.0.0.1:5001";
+    response = await axios.post(`${modelServiceUrl}/predict`, input);
+>>>>>>> origin/main
   } catch (err) {
     // Log only safe fields: a raw axios error contains the request body (health data).
     req.log.error(
@@ -141,9 +164,12 @@ module.exports.predict = async (req, res) => {
     });
   }
 
-  // Model already returned a result — persistence happens best-effort so
-  // a transient DB hiccup doesn't hide a result the user is waiting on.
-  await RiskAssessment.recordAssessment(req.session.user.id, req.body, response.data);
+  // Persist only for a logged-in mother. Best-effort so a transient DB
+  // hiccup doesn't hide a result the user is waiting on.
+  const sessionUser = req.session.user;
+  if (sessionUser && sessionUser.role === "mother") {
+    await RiskAssessment.recordAssessment(sessionUser.id, input, response.data);
+  }
 
   res.json(response.data);
 };

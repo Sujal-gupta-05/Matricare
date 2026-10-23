@@ -20,11 +20,24 @@
     <main class="main-content">
       <%- include("includes/pageHero.ejs", {
         pageBadge: "Maternal Wellness",
-        pageTitle: 'MatriCare <em>Yoga</em>',
-        pageSub: "Gentle, trimester-safe routines crafted to nurture both body and mind throughout your pregnancy journey."
+        pageTitle: 'Pregnancy <em>Yoga &amp; Exercise</em>',
+        pageSub: "A trimester-wise guide with step-by-step instructions, compiled from verified medical sources."
       }) %>
 
     <div class="container">
+
+      <!-- Doctor clearance notice -->
+      <div class="notice-banner" role="note">
+        <span class="notice-icon">🩺</span>
+        <p id="clearanceNotice"></p>
+      </div>
+
+      <!-- General guidelines (all trimesters) -->
+      <section class="guidelines-card">
+        <h2 class="guidelines-title">General Exercise Guidelines <span>(All Trimesters)</span></h2>
+        <ul class="guidelines-list" id="guidelinesList"></ul>
+      </section>
+
       <!-- TABS -->
       <div class="tabs-wrapper">
         <p class="tabs-label">Select your trimester</p>
@@ -41,632 +54,22 @@
         </div>
       </div>
 
-      <!-- 1ST TRIMESTER -->
-      <div id="first" class="section-panel active">
-        <div class="section-header">
-          <div class="section-badge">🌿</div>
-          <div>
-            <h2>First Trimester</h2>
-            <p>
-              Weeks 1–12 · Gentle movements to ease early pregnancy discomforts
-            </p>
-          </div>
-        </div>
-        <div class="card-grid">
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://theyogahub.ie/wp-content/uploads/2017/09/Cat-Cow-Pose-768x768.jpg"
-                alt="Cat-Cow Stretch"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Cat-Cow Stretch</h3>
-              <p class="desc">
-                Improves spine flexibility and gently relieves morning stiffness
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">🧘 Floor</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Back relief</span>
-                <span class="benefit-tag">Posture</span>
-                <span class="benefit-tag">Spine mobility</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('cat-cow')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&q=80"
-                alt="Deep Breathing"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Deep Breathing</h3>
-              <p class="desc">
-                Reduces anxiety and promotes relaxation and better oxygen flow
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 10 min</span>
-                <span class="meta-pill rose">🌬 Seated</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Stress relief</span>
-                <span class="benefit-tag">Oxygen flow</span>
-                <span class="benefit-tag">Calm mind</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('breathing')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=600&q=80"
-                alt="Mountain Pose"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Mountain Pose</h3>
-              <p class="desc">
-                Improves posture and builds a stable foundation for your
-                changing body
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">🏔 Standing</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Alignment</span>
-                <span class="benefit-tag">Stability</span>
-                <span class="benefit-tag">Balance</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('mountain')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80"
-                alt="Side Stretch"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Side Stretch</h3>
-              <p class="desc">
-                Relieves rib and flank stiffness common in early pregnancy
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">🤸 Standing</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Flexibility</span>
-                <span class="benefit-tag">Mobility</span>
-                <span class="benefit-tag">Torso stretch</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('sidestretch')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1588286840104-8957b019727f?w=600&q=80"
-                alt="Neck Rolls"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Neck Rolls</h3>
-              <p class="desc">
-                Gently releases neck and shoulder tension from pregnancy fatigue
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 3 min</span>
-                <span class="meta-pill rose">💆 Seated</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Tension relief</span>
-                <span class="benefit-tag">Relax muscles</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('neckrolls')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1552196563-55cd4e45efb3?w=600&q=80"
-                alt="Standing Balance"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Standing Balance</h3>
-              <p class="desc">
-                Builds coordination and leg strength as your centre of gravity
-                shifts
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">🦵 Standing</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Leg strength</span>
-                <span class="benefit-tag">Coordination</span>
-                <span class="benefit-tag">Balance</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('balance')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2ND TRIMESTER -->
-      <div id="second" class="section-panel">
-        <div class="section-header">
-          <div class="section-badge">🌸</div>
-          <div>
-            <h2>Second Trimester</h2>
-            <p>Weeks 13–26 · Build strength and open hips as baby grows</p>
-          </div>
-        </div>
-        <div class="card-grid">
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1599058917212-d750089bc07e?w=600&q=80"
-                alt="Butterfly Pose"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Butterfly Pose</h3>
-              <p class="desc">
-                Opens the hips and inner thighs to prepare the pelvis for later
-                stages
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 7 min</span>
-                <span class="meta-pill rose">🦋 Floor</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Hip mobility</span>
-                <span class="benefit-tag">Relaxation</span>
-                <span class="benefit-tag">Pelvic opening</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('butterfly')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=600&q=80"
-                alt="Child's Pose"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Child's Pose</h3>
-              <p class="desc">
-                Deep resting posture that calms the nervous system and relieves
-                fatigue
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">🌙 Floor</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Fatigue relief</span>
-                <span class="benefit-tag">Calm mind</span>
-                <span class="benefit-tag">Back stretch</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('childs')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1518611012118-f9f2f1e0c5d7?w=600&q=80"
-                alt="Pelvic Tilts"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Medium</span>
-            </div>
-            <div class="card-content">
-              <h3>Pelvic Tilts</h3>
-              <p class="desc">
-                Relieves lower back pressure and strengthens the core as belly
-                grows
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">🔄 Floor</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Back relief</span>
-                <span class="benefit-tag">Core strength</span>
-                <span class="benefit-tag">Posture</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('pelvictiits')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1473091534298-04dcbce3278c?w=600&q=80"
-                alt="Prenatal Walking"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Prenatal Walking</h3>
-              <p class="desc">
-                Low-impact cardio that improves circulation and boosts energy
-                levels
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 15 min</span>
-                <span class="meta-pill rose">🚶 Outdoor</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Cardio</span>
-                <span class="benefit-tag">Stamina</span>
-                <span class="benefit-tag">Mood boost</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('walking')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&q=80"
-                alt="Leg Raises"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Medium</span>
-            </div>
-            <div class="card-content">
-              <h3>Supported Leg Raises</h3>
-              <p class="desc">
-                Strengthens legs and improves circulation to reduce swelling
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">🦵 Floor</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Leg strength</span>
-                <span class="benefit-tag">Reduce swelling</span>
-                <span class="benefit-tag">Balance</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('legraises')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=600&q=80"
-                alt="Wall Squats"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Medium</span>
-            </div>
-            <div class="card-content">
-              <h3>Wall Squats</h3>
-              <p class="desc">
-                Strengthens the lower body with wall support for safety and
-                stability
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">🧱 Wall</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Leg strength</span>
-                <span class="benefit-tag">Posture support</span>
-                <span class="benefit-tag">Glutes</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('wallsquats')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3RD TRIMESTER -->
-      <div id="third" class="section-panel">
-        <div class="section-header">
-          <div class="section-badge">🌼</div>
-          <div>
-            <h2>Third Trimester</h2>
-            <p>Weeks 27–40 · Gentle preparation for labour and childbirth</p>
-          </div>
-        </div>
-        <div class="card-grid">
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&q=80"
-                alt="Meditation"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Guided Meditation</h3>
-              <p class="desc">
-                Calms the mind and reduces birth anxiety through focused
-                awareness
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 10 min</span>
-                <span class="meta-pill rose">🧘 Seated</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Stress relief</span>
-                <span class="benefit-tag">Mental clarity</span>
-                <span class="benefit-tag">Birth prep</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('meditation')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=600&q=80"
-                alt="Squat Hold"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Medium</span>
-            </div>
-            <div class="card-content">
-              <h3>Squat Hold</h3>
-              <p class="desc">
-                Opens the pelvis and strengthens legs to actively prepare for
-                labour
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">💪 Standing</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Pelvic opening</span>
-                <span class="benefit-tag">Leg strength</span>
-                <span class="benefit-tag">Labour prep</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('squat')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1552196563-55cd4e45efb3?w=600&q=80"
-                alt="Chair Pose"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Medium</span>
-            </div>
-            <div class="card-content">
-              <h3>Chair Pose</h3>
-              <p class="desc">
-                Builds lower body strength and improves stability in the final
-                weeks
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">🪑 Standing</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Leg strength</span>
-                <span class="benefit-tag">Stability</span>
-                <span class="benefit-tag">Endurance</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('chair')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1474418397713-7ede21d49118?w=600&q=80"
-                alt="Labour Breathing"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Labour Breathing</h3>
-              <p class="desc">
-                Rhythmic breathing patterns that help manage contractions during
-                delivery
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 10 min</span>
-                <span class="meta-pill rose">🌬 Seated</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Pain control</span>
-                <span class="benefit-tag">Breathing rhythm</span>
-                <span class="benefit-tag">Focus</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('labourbreathing')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1518611012118-f9f2f1e0c5d7?w=600&q=80"
-                alt="Pelvic Floor"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Medium</span>
-            </div>
-            <div class="card-content">
-              <h3>Pelvic Floor (Kegel)</h3>
-              <p class="desc">
-                Strengthens the pelvic floor muscles to support the uterus and
-                bladder
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">💪 Any position</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Core support</span>
-                <span class="benefit-tag">Muscle control</span>
-                <span class="benefit-tag">Recovery prep</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('kegel')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-img-wrap">
-              <img
-                src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=600&q=80"
-                alt="Gentle Stretching"
-              />
-              <div class="card-img-overlay"></div>
-              <span class="card-badge">Easy</span>
-            </div>
-            <div class="card-content">
-              <h3>Full Body Stretch</h3>
-              <p class="desc">
-                Relieves body-wide tension and promotes restful sleep in the
-                third trimester
-              </p>
-              <div class="card-meta">
-                <span class="meta-pill">⏱ 5 min</span>
-                <span class="meta-pill rose">🌙 Floor</span>
-              </div>
-              <div class="benefits">
-                <span class="benefit-tag">Flexibility</span>
-                <span class="benefit-tag">Relaxation</span>
-                <span class="benefit-tag">Better sleep</span>
-              </div>
-              <button class="btn-steps" onclick="openModal('fullstretch')">
-                View Steps
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- Trimester panels are filled in by yoga.js from the exercise data -->
+      <div id="first" class="section-panel active"></div>
+      <div id="second" class="section-panel"></div>
+      <div id="third" class="section-panel"></div>
     </div>
+
+    <!-- SOURCES (bottom of page) -->
+    <%- include("includes/sources.ejs", {
+      sourcesIntro: "The exercise recommendations on this page have been compiled and cross-checked against the following three authoritative medical sources.",
+      sources: [
+        { org: "ACOG — American College of Obstetricians and Gynecologists", title: "Exercise During Pregnancy", url: "https://www.acog.org/womens-health/faqs/exercise-during-pregnancy" },
+        { org: "CDC — Centers for Disease Control and Prevention", title: "Pregnant & Postpartum Activity: An Overview", url: "https://www.cdc.gov/physical-activity-basics/guidelines/healthy-pregnant-or-postpartum-women.html" },
+        { org: "Mayo Clinic", title: "Pregnancy Exercises: 7 Types of Safe Workouts", url: "https://www.mayoclinic.org/healthy-lifestyle/pregnancy-week-by-week/in-depth/pregnancy-exercise/art-20046896" }
+      ],
+      sourcesNote: "Image reference links point to public pages (primarily Wikipedia) that illustrate each pose or exercise, for guidance only. This guide is for educational use and is not a substitute for personalized medical advice — always consult your OB/GYN before beginning any exercise program during pregnancy."
+    }) %>
 
     <!-- FOOTER -->
     <%- include("includes/pageFooter.ejs") %>
@@ -679,16 +82,32 @@
       id="modalOverlay"
       onclick="closeModalOnOverlay(event)"
     >
-      <div class="modal" id="modal">
-        <img id="modal-img" src="" alt="" class="modal-img" />
+      <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-body">
           <div class="modal-top">
-            <div class="modal-title" id="modal-title"></div>
-            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div>
+              <div class="modal-trim" id="modal-trim"></div>
+              <div class="modal-title" id="modal-title"></div>
+            </div>
+            <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
           </div>
-          <p class="modal-desc" id="modal-desc"></p>
-          <div class="steps-label">How to do it</div>
+
+          <div class="modal-benefit">
+            <span class="modal-label">Benefit</span>
+            <p id="modal-desc"></p>
+          </div>
+
+          <div class="steps-label">Steps to Perform</div>
           <ul class="steps-list" id="modal-steps"></ul>
+
+          <div class="modal-caution">
+            <span class="modal-label">⚠️ Caution</span>
+            <p id="modal-caution"></p>
+          </div>
+
+          <a class="modal-ref" id="modal-ref" href="#" target="_blank" rel="noopener noreferrer">
+            Image reference ↗
+          </a>
         </div>
       </div>
     </div>

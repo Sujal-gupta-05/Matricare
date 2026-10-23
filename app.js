@@ -52,6 +52,10 @@ app.use(
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true, limit: "10kb" }));
 
+// Behind a proxy (Railway/Render) req.ip would otherwise be the proxy's,
+// putting every visitor in the same rate-limit bucket.
+app.set("trust proxy", 1);
+
 // ── Sessions ──────────────────────────────────────────────────────
 // Behind a proxy (e.g. Railway) Express must trust it, otherwise "secure"
 // cookies are never set. Harmless locally: it only switches on in production.
@@ -105,7 +109,7 @@ process.on("SIGTERM", () => {
 });
 
 // ── Routes ────────────────────────────────────────────────────────
-app.get("/", (req, res) => res.render("main"));
+app.get("/", (req, res) => res.render("main", { user: req.session.user || null }));
 
 app.use("/", authRoutes);
 app.use("/", motherRoutes);

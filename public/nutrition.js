@@ -1,96 +1,148 @@
 // nutrition.js
+// Trimester content compiled from ACOG, CDC and FDA guidance (see Verified Sources on the page).
 
 // ===== DATA =====
 
 const trimesterData = {
-  1: {
-    focus: '🌱 Focus: Folic Acid, managing nausea, and light easy-to-digest foods.',
-    eat: [
-      { icon: '🥬', cat: 'Greens', title: 'Leafy Vegetables', items: ['Spinach', 'Broccoli', 'Kale', 'Methi (fenugreek)'] },
-      { icon: '🍊', cat: 'Fruits', title: 'Citrus & Mild Fruits', items: ['Oranges, lemon', 'Banana', 'Apple', 'Pomegranate'] },
-      { icon: '🌾', cat: 'Grains', title: 'Light Whole Grains', items: ['Dry toast', 'Oats', 'Whole wheat crackers', 'Khichdi'] },
-      { icon: '🥜', cat: 'Protein', title: 'Nuts & Legumes', items: ['Soaked almonds', 'Lentils (dal)', 'Chickpeas', 'Sunflower seeds'] },
-      { icon: '🫚', cat: 'Fluids', title: 'Soothing Drinks', items: ['Ginger tea (nausea relief)', 'Coconut water', 'Warm water + lemon', 'Buttermilk'] },
-      { icon: '🧀', cat: 'Dairy', title: 'Light Dairy', items: ['Milk (warm)', 'Curd / yogurt', 'Paneer (small portions)'] },
-    ],
-    avoid: [
-      { icon: '🍟', cat: 'Fried Food', title: 'Oily & Deep Fried', why: 'Worsens nausea and slows digestion' },
-      { icon: '🌶️', cat: 'Spicy', title: 'Very Spicy Foods', why: 'Triggers heartburn and irritates stomach' },
-      { icon: '🥩', cat: 'Raw Meat', title: 'Raw / Undercooked Meat', why: 'Risk of listeria and salmonella infections' },
-      { icon: '🥛', cat: 'Unpasteurized', title: 'Raw Milk / Soft Cheeses', why: 'Harmful bacteria like listeria can harm fetus' },
-      { icon: '☕', cat: 'Caffeine', title: 'Excess Caffeine', why: 'Limit to under 200mg/day; energy drinks strictly off' },
-      { icon: '🚭', cat: 'Harmful', title: 'Alcohol & Smoking', why: 'No safe level — linked to birth defects' },
-    ],
-    meals: [
-      { time: '6:30 AM', food: 'Warm water + 5–6 soaked almonds', why: 'Kickstarts metabolism, easy on empty stomach' },
-      { time: '8:00 AM', food: 'Dry toast + ginger tea', why: 'Combats morning nausea gently' },
-      { time: '10:30 AM', food: 'Oats porridge + banana', why: 'Folic acid, fiber, and sustained energy' },
-      { time: '1:00 PM',  food: 'Roti + dal + light sabzi', why: 'Balanced iron and protein mid-day' },
-      { time: '3:30 PM',  food: 'Coconut water + nuts', why: 'Electrolytes and healthy fats' },
-      { time: '6:00 PM',  food: 'Fruits + small cup of curd', why: 'Vitamins and probiotics' },
-      { time: '8:00 PM',  food: 'Khichdi or light soup', why: 'Easy to digest, prevents bloating at night' },
-      { time: '10:00 PM', food: 'Warm milk', why: 'Calcium and helps sleep' },
-    ]
+  "1": {
+    "weeks": "1–12",
+    "calories": "None needed",
+    "weight": "1–5 lbs total (or none)",
+    "focus": "Folic acid, managing nausea, food safety",
+    "produce": {
+      "items": [
+        "Citrus fruits",
+        "Spinach",
+        "Broccoli",
+        "Tomatoes",
+        "Peppers"
+      ],
+      "why": "Vitamin C, folate, supports early fetal development"
+    },
+    "protein": {
+      "items": [
+        "Lentils",
+        "Kidney beans",
+        "Pumpkin seeds",
+        "Lean cooked meat"
+      ],
+      "note": "Avoid raw/undercooked meat, fish, eggs"
+    },
+    "street": "Best minimized. Nausea already increases vulnerability; avoid anything undercooked, unrefrigerated, or of uncertain hygiene.",
+    "sweets": "Limit caffeine to under 200 mg/day. Prefer fruit-based sweetness over processed sugar."
   },
-  2: {
-    focus: '🌿 Focus: Iron + Calcium for bones and blood, protein for baby\'s growth, +300–350 extra calories/day.',
-    eat: [
-      { icon: '🥛', cat: 'Dairy', title: 'Calcium-Rich Dairy', items: ['Milk (1–2 glasses/day)', 'Curd / yogurt', 'Paneer', 'Pasteurized cheese'] },
-      { icon: '🥚', cat: 'Protein', title: 'High Protein Foods', items: ['Eggs (fully cooked)', 'Chicken (lean)', 'Fish (low mercury)', 'Soya, tofu'] },
-      { icon: '🫘', cat: 'Legumes', title: 'Pulses & Legumes', items: ['Dal (all types)', 'Rajma / kidney beans', 'Chickpeas (chole)', 'Moong sprouts'] },
-      { icon: '🥬', cat: 'Iron Rich', title: 'Iron-Rich Greens', items: ['Spinach, palak', 'Beetroot', 'Dates + figs', 'Methi leaves'] },
-      { icon: '🌾', cat: 'Grains', title: 'Whole Grains', items: ['Brown rice', 'Whole wheat roti', 'Oats', 'Bajra, jowar, ragi'] },
-      { icon: '🍌', cat: 'Fruits', title: 'Nutrient Fruits', items: ['Banana (potassium)', 'Orange (iron absorption)', 'Watermelon', 'Papaya (ripe, limited)'] },
-    ],
-    avoid: [
-      { icon: '🍬', cat: 'Sugar', title: 'Excess Sugar & Sweets', why: 'Raises gestational diabetes risk significantly' },
-      { icon: '🐟', cat: 'Mercury', title: 'High-Mercury Fish', why: 'Shark, swordfish, king mackerel — toxic to baby\'s brain' },
-      { icon: '🥡', cat: 'Processed', title: 'Packaged / Processed Food', why: 'High sodium, preservatives, low nutrition' },
-      { icon: '🧀', cat: 'Unpasteurized', title: 'Soft Unpasteurized Cheeses', why: 'Brie, camembert, blue cheese — listeria risk' },
-      { icon: '🏪', cat: 'Street Food', title: 'Street / Outside Food', why: 'Hygiene risk — food poisoning in 2nd trimester is serious' },
-      { icon: '🍺', cat: 'Alcohol', title: 'Any Alcohol', why: 'Linked to fetal alcohol syndrome — zero is safe' },
-    ],
-    meals: [
-      { time: '6:30 AM', food: 'Warm water + soaked almonds + walnuts', why: 'Omega-3 and healthy fats for brain development' },
-      { time: '8:00 AM', food: 'Milk + paratha / oats with nuts', why: 'Calcium + energy to start the day right' },
-      { time: '10:30 AM', food: 'Seasonal fruit + coconut water', why: 'Vitamins, fiber, and electrolytes' },
-      { time: '1:00 PM',  food: '2 rotis + dal + paneer sabzi + curd', why: 'Iron, protein, calcium — the full trifecta' },
-      { time: '3:30 PM',  food: 'Sprouts chaat or whole wheat sandwich', why: 'Protein snack to keep energy stable' },
-      { time: '6:00 PM',  food: 'Buttermilk + small fruit', why: 'Probiotics, hydration, digestion aid' },
-      { time: '8:00 PM',  food: 'Rice + mixed veggies + egg/chicken/dal', why: 'Balanced dinner with good protein' },
-      { time: '10:00 PM', food: 'Warm turmeric milk', why: 'Anti-inflammatory + calcium for sleep' },
-    ]
+  "2": {
+    "weeks": "13–27",
+    "calories": "+340 kcal/day",
+    "weight": "~0.5–1 lb/week (healthy BMI)",
+    "focus": "Iron, protein, calcium",
+    "produce": {
+      "items": [
+        "Leafy greens (spinach, kale)",
+        "Beans",
+        "Peas",
+        "Citrus"
+      ],
+      "why": "Iron and folate for increased blood volume"
+    },
+    "protein": {
+      "items": [
+        "Lean meat",
+        "Poultry",
+        "Cooked seafood",
+        "Eggs",
+        "Milk",
+        "Yogurt",
+        "Cottage cheese",
+        "Nuts",
+        "Soy"
+      ],
+      "note": "~71g protein/day needed in 2nd & 3rd trimester; 8–12 oz low-mercury fish/week"
+    },
+    "street": "Occasional fully-cooked, hot food is generally acceptable. Avoid raw chutneys, cut fruit left unrefrigerated, roadside juices, and unpasteurized items.",
+    "sweets": "Moderate added sugar; excess intake is linked to unhealthy gestational weight gain."
   },
-  3: {
-    focus: '🌸 Focus: Energy + fiber, preventing constipation and acidity, supporting baby\'s final weight gain.',
-    eat: [
-      { icon: '🌾', cat: 'Fiber', title: 'High-Fiber Foods', items: ['Oats, bran', 'Fruits (apple, pear, prune)', 'Flaxseeds, chia', 'All vegetables'] },
-      { icon: '🥚', cat: 'Protein', title: 'Complete Proteins', items: ['Eggs', 'Chicken (not fried)', 'Dal + rice combo', 'Paneer, soya'] },
-      { icon: '🥛', cat: 'Calcium', title: 'Strong Bone Foods', items: ['Milk', 'Sesame seeds (til)', 'Ragi (finger millet)', 'Curd'] },
-      { icon: '🥜', cat: 'Healthy Fats', title: 'Brain-Boosting Fats', items: ['Walnuts', 'Almonds', 'Ghee (1 tsp)', 'Avocado'] },
-      { icon: '🍵', cat: 'Liquids', title: 'Hydrating Foods', items: ['Soups (vegetable / lentil)', 'Smoothies', 'Coconut water', 'Warm herbal tea'] },
-      { icon: '🍇', cat: 'Fruits', title: 'Energy Fruits', items: ['Dates (2–3/day for labor prep)', 'Banana', 'Watermelon', 'Grapes'] },
-    ],
-    avoid: [
-      { icon: '🥩', cat: 'Heavy Meals', title: 'Large, Heavy Portions', why: 'Causes severe heartburn and pressure in 3rd trimester' },
-      { icon: '🍟', cat: 'Fried', title: 'Deep Fried Foods', why: 'Hard to digest, worsens acid reflux' },
-      { icon: '🧂', cat: 'Salt', title: 'Excess Salt', why: 'Leads to water retention (edema) and high blood pressure' },
-      { icon: '🥤', cat: 'Carbonated', title: 'Fizzy / Carbonated Drinks', why: 'Causes bloating and gas — very uncomfortable now' },
-      { icon: '☕', cat: 'Caffeine', title: 'Caffeine (strictly under 200mg)', why: 'Can reduce birth weight, disturb baby\'s sleep patterns' },
-      { icon: '🛌', cat: 'Habits', title: 'Lying Down Right After Eating', why: 'Severe acidity and heartburn — wait 30–45 mins' },
-    ],
-    meals: [
-      { time: '6:30 AM', food: 'Warm water + dates (2–3) + almonds', why: 'Dates help prepare cervix, almonds give energy' },
-      { time: '8:00 AM', food: 'Oats porridge + milk + fruits', why: 'High fiber, calcium — prevents constipation' },
-      { time: '10:30 AM', food: 'Nuts + seasonal fruit', why: 'Healthy fats and natural sugars for energy' },
-      { time: '1:00 PM',  food: 'Roti + dal + sabzi + curd + salad', why: 'Complete balanced meal for afternoon' },
-      { time: '3:30 PM',  food: 'Smoothie or vegetable soup', why: 'Light, easy to digest, hydrating' },
-      { time: '6:00 PM',  food: 'Sprouts or light snack', why: 'Keep energy up without heaviness' },
-      { time: '8:00 PM',  food: 'Khichdi / light rice + vegetables', why: 'Easy dinner, no pressure on stomach' },
-      { time: '10:00 PM', food: 'Warm milk', why: 'Calms down for sleep, good calcium dose' },
-    ]
+  "3": {
+    "weeks": "28–40",
+    "calories": "+450 kcal/day",
+    "weight": "~0.5–1 lb/week (healthy BMI)",
+    "focus": "Calcium, Vitamin D, DHA/Omega-3",
+    "produce": {
+      "items": [
+        "Leafy greens",
+        "Citrus",
+        "Berries",
+        "Fortified vegetables"
+      ],
+      "why": "Supports continued iron/calcium needs, fiber for digestion"
+    },
+    "protein": {
+      "items": [
+        "Salmon",
+        "Walnuts",
+        "Fortified eggs",
+        "Milk",
+        "Yogurt",
+        "Pasteurized cheese"
+      ],
+      "note": "Focus on DHA and calcium (~30g calcium needed for fetal bones, mostly in 3rd trimester)"
+    },
+    "street": "Keep portions small and infrequent — heavy, greasy, or spicy food can worsen heartburn/bloating. Same hygiene cautions apply (Listeria risk is elevated throughout pregnancy).",
+    "sweets": "Keep added sugar moderate — linked to higher gestational diabetes risk. Choose fruit, dates, or yogurt-based sweets over processed sweets."
   }
 };
+
+// Applies in every trimester
+const foodsToAvoid = [
+  {
+    "icon": "🍺",
+    "cat": "Alcohol",
+    "foods": "All beer, wine, spirits, mixed drinks",
+    "why": "No safe amount — causes Fetal Alcohol Spectrum Disorders"
+  },
+  {
+    "icon": "🧀",
+    "cat": "Dairy",
+    "foods": "Unpasteurized milk, brie, camembert, feta, blue cheese, queso fresco (unless pasteurized)",
+    "why": "Risk of Listeria infection"
+  },
+  {
+    "icon": "🥩",
+    "cat": "Meat, Poultry & Eggs",
+    "foods": "Raw or undercooked meat, poultry, eggs; refrigerated deli meat/pâté unless steaming hot",
+    "why": "Listeria, Salmonella, Toxoplasma risk"
+  },
+  {
+    "icon": "🍣",
+    "cat": "Seafood",
+    "foods": "Sushi, raw oysters/clams, ceviche, high-mercury fish (shark, swordfish, king mackerel, tilefish)",
+    "why": "Parasites, bacteria, and mercury harm fetal nervous system"
+  },
+  {
+    "icon": "🥬",
+    "cat": "Produce",
+    "foods": "Raw sprouts (alfalfa, clover, mung bean), unwashed fruits/vegetables",
+    "why": "Bacterial contamination (Salmonella, E. coli)"
+  },
+  {
+    "icon": "🧃",
+    "cat": "Juice",
+    "foods": "Unpasteurized (raw) juice or cider",
+    "why": "Risk of E. coli and Salmonella"
+  },
+  {
+    "icon": "☕",
+    "cat": "Caffeine",
+    "foods": "More than 200 mg/day (~1 cup of coffee)",
+    "why": "Crosses placenta; fetus cannot metabolize it efficiently"
+  },
+  {
+    "icon": "🏪",
+    "cat": "Street Food",
+    "foods": "Anything unrefrigerated, raw, or of uncertain hygiene/sourcing",
+    "why": "Elevated foodborne illness risk during pregnancy"
+  }
+];
 
 const cravingData = {
   sweet: {
@@ -200,49 +252,89 @@ const cravingData = {
 };
 
 // ===== HELPERS =====
-function renderEatGrid(trimNum) {
-  const d = trimesterData[trimNum];
-  const grid = document.getElementById('eatGrid');
-  const focus = document.getElementById('panelFocus');
-
-  focus.innerHTML = `<strong>🔑 Key Focus for Trimester ${trimNum}:</strong>&nbsp; ${d.focus}`;
-
-  grid.innerHTML = d.eat.map(item => `
-    <div class="eat-card">
-      <span class="eat-card-icon">${item.icon}</span>
-      <span class="eat-card-cat">${item.cat}</span>
-      <h4>${item.title}</h4>
-      <ul>${item.items.map(i => `<li>${i}</li>`).join('')}</ul>
-    </div>
-  `).join('');
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+const ordinal = { 1: '1st', 2: '2nd', 3: '3rd' };
 
-function renderAvoidGrid(trimNum) {
-  const d = trimesterData[trimNum];
-  const grid = document.getElementById('avoidGrid');
-  grid.innerHTML = d.avoid.map(item => `
-    <div class="avoid-card">
-      <span class="avoid-card-icon">${item.icon}</span>
-      <span class="avoid-card-cat">${item.cat}</span>
-      <h4>${item.title}</h4>
-      <p>${item.why}</p>
+function renderOverview(n) {
+  const d = trimesterData[n];
+  document.getElementById('ptab-overview').innerHTML = `
+    <div class="panel-focus">
+      <strong>🔑 Primary nutritional focus — ${ordinal[n]} trimester:</strong>&nbsp; ${esc(d.focus)}
     </div>
-  `).join('');
-}
-
-function renderMealPlan(trimNum) {
-  const d = trimesterData[trimNum];
-  const wrap = document.getElementById('mealPlanWrap');
-  wrap.innerHTML = d.meals.map(m => `
-    <div class="meal-row">
-      <span class="meal-row-time">${m.time}</span>
-      <div class="meal-row-dot"></div>
-      <div class="meal-row-text">
-        <div class="meal-row-food">${m.food}</div>
-        <div class="meal-row-why">${m.why}</div>
+    <div class="nut-stat-grid">
+      <div class="nut-stat">
+        <span class="nut-stat-icon">🔥</span>
+        <span class="nut-stat-label">Extra Calories / Day</span>
+        <span class="nut-stat-value">${esc(d.calories)}</span>
       </div>
-    </div>
-  `).join('');
+      <div class="nut-stat">
+        <span class="nut-stat-icon">⚖️</span>
+        <span class="nut-stat-label">Weight Gain Guide</span>
+        <span class="nut-stat-value">${esc(d.weight)}</span>
+      </div>
+    </div>`;
+}
+
+function renderListWithNote(id, icon, listCat, listTitle, items, noteLabel, note) {
+  document.getElementById(id).innerHTML = `
+    <div class="eat-grid two-col">
+      <div class="eat-card">
+        <span class="eat-card-icon">${icon}</span>
+        <span class="eat-card-cat">${esc(listCat)}</span>
+        <h4>${esc(listTitle)}</h4>
+        <ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
+      </div>
+      <div class="note-card">
+        <span class="note-label">${esc(noteLabel)}</span>
+        <p>${esc(note)}</p>
+      </div>
+    </div>`;
+}
+
+function renderGuidance(id, icon, heading, n, text) {
+  document.getElementById(id).innerHTML = `
+    <div class="guide-card">
+      <div class="guide-card-head">
+        <span class="guide-card-icon">${icon}</span>
+        <div>
+          <span class="guide-card-cat">${ordinal[n]} Trimester</span>
+          <h4>${esc(heading)}</h4>
+        </div>
+      </div>
+      <p>${esc(text)}</p>
+    </div>`;
+}
+
+function renderAvoid() {
+  document.getElementById('ptab-avoid').innerHTML = `
+    <p class="avoid-intro">These foods should be avoided in <strong>all trimesters</strong>.</p>
+    <div class="avoid-grid">
+      ${foodsToAvoid
+        .map(
+          (a) => `
+        <div class="avoid-card">
+          <span class="avoid-card-icon">${a.icon}</span>
+          <span class="avoid-card-cat">${esc(a.cat)}</span>
+          <h4>${esc(a.foods)}</h4>
+          <p><strong>Why:</strong> ${esc(a.why)}</p>
+        </div>`
+        )
+        .join('')}
+    </div>`;
+}
+
+function renderTrimester(n) {
+  const d = trimesterData[n];
+  document.getElementById('panelTrimTitle').innerHTML =
+    `<strong>${ordinal[n]} Trimester</strong> <span>· Weeks ${esc(d.weeks)}</span>`;
+  renderOverview(n);
+  renderListWithNote('ptab-produce', '🥗', 'Recommended', 'Fruits & Vegetables', d.produce.items, 'Why', d.produce.why);
+  renderListWithNote('ptab-protein', '🥩', 'Sources', 'Protein, Dairy & Fish', d.protein.items, 'Notes', d.protein.note);
+  renderGuidance('ptab-street', '🍟', 'Fast Food / Street Food Guidance', n, d.street);
+  renderGuidance('ptab-sweets', '🍬', 'Sweet / Sugary Food Guidance', n, d.sweets);
+  renderAvoid();
 }
 
 // ===== TRIMESTER CARDS =====
@@ -259,15 +351,13 @@ trimCards.forEach(card => {
     trimCards.forEach(c => c.classList.remove('active'));
     this.classList.add('active');
 
-    renderEatGrid(trimNum);
-    renderAvoidGrid(trimNum);
-    renderMealPlan(trimNum);
+    renderTrimester(trimNum);
 
-    // Reset to eat tab
+    // Reset to the first tab
     document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.ptab-content').forEach(c => c.classList.remove('active'));
-    document.querySelector('.ptab[data-ptab="eat"]').classList.add('active');
-    document.getElementById('ptab-eat').classList.add('active');
+    document.querySelector('.ptab[data-ptab="overview"]').classList.add('active');
+    document.getElementById('ptab-overview').classList.add('active');
 
     detailSection.classList.add('open');
 
