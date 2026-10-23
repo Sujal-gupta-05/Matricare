@@ -436,3 +436,79 @@ body.sidebar-open .main-content {
 .tab.active {
   box-shadow: 0 6px 20px rgba(196,112,122,0.22) !important;
 }
+/* ══════════ Content update: guidelines, cards, modal ══════════ */
+.notice-banner {
+  display: flex; align-items: flex-start; gap: 14px;
+  margin: 0 0 20px; padding: 16px 20px;
+  background: #faf1e0; border: 1px solid #ecd9a8; border-radius: 16px;
+}
+.notice-icon { font-size: 20px; line-height: 1.4; }
+.notice-banner p { font-size: 14px; line-height: 1.6; font-weight: 500; color: #7a5a1c; margin: 0; }
+
+.guidelines-card {
+  margin: 0 0 28px; padding: 22px 26px;
+  background: #fff; border: 1px solid var(--border); border-radius: 20px;
+  box-shadow: 0 2px 12px rgba(44, 32, 24, 0.05);
+}
+.guidelines-title {
+  font-family: "Playfair Display", serif; font-size: 20px; font-weight: 600;
+  color: var(--text); margin: 0 0 14px;
+}
+.guidelines-title span { font-family: "DM Sans", sans-serif; font-size: 13px; font-weight: 500; color: var(--muted); }
+.guidelines-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.guidelines-list li {
+  position: relative; padding-left: 26px;
+  font-size: 13.5px; line-height: 1.6; color: var(--text);
+}
+.guidelines-list li::before {
+  content: "✓"; position: absolute; left: 0; top: 1px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--sage-light); color: #4f7d5f;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Exercise cards (no stock photos — numbered header instead) */
+.ex-card-top {
+  position: relative; height: 96px; padding: 16px 20px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  background: linear-gradient(135deg, var(--rose-light), #f5d9dc);
+}
+.ex-card-top.second { background: linear-gradient(135deg, var(--sage-light), #d3e6da); }
+.ex-card-top.third  { background: linear-gradient(135deg, #f6eadf, #efd7c3); }
+.ex-num {
+  font-family: "Playfair Display", serif; font-size: 44px; line-height: 1;
+  font-weight: 600; color: rgba(44, 32, 24, 0.22);
+}
+.ex-trim {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--rose-deep); background: rgba(255, 255, 255, 0.85);
+  padding: 4px 11px; border-radius: 999px;
+}
+.ex-card .card-content h3 { line-height: 1.35; }
+.ex-card .desc { margin-bottom: 4px; }
+
+/* Modal */
+.modal-trim {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--rose-deep); margin-bottom: 4px;
+}
+.modal-label {
+  display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+}
+.modal-benefit { margin: 6px 0 18px; }
+.modal-benefit p, .modal-caution p { font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 0; }
+.modal-caution {
+  margin: 20px 0 14px; padding: 14px 16px;
+  background: #faf1e0; border-radius: 14px;
+}
+.modal-caution .modal-label { color: #a9761f; }
+.modal-ref {
+  display: inline-block; font-size: 13px; font-weight: 600;
+  color: var(--rose-deep); text-decoration: underline; text-underline-offset: 3px;
+}
+.modal-ref:hover { color: #a0556a; }
+@media (max-width: 600px) {
+  .guidelines-card { padding: 18px; }
+}
