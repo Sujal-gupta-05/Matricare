@@ -1,0 +1,26 @@
+<%#
+  Context column for login and signup (desktop only; below 992px the page shows just the form).
+  Pass: statement (short serif line), text (one sentence), optional points [[title, text], ...],
+  linkHref + linkLabel + linkLead (the "no account needed" link).
+%>
+<aside class="auth-aside">
+  <%- include("brand", { brandMargin: 0 }) %>
+
+  <div class="auth-aside-body">
+    <p class="display-heading auth-statement"><%= statement %></p>
+    <% if (typeof text !== "undefined" && text) { %><p class="text-body-secondary mb-4"><%= text %></p><% } %>
+
+    <% if (typeof points !== "undefined" && points) { %>
+      <dl class="mb-4">
+        <% points.forEach(([title, body]) => { %>
+          <dt class="fw-semibold"><%= title %></dt>
+          <dd class="text-body-secondary mb-3"><%= body %></dd>
+        <% }) %>
+      </dl>
+    <% } %>
+
+    <p class="small text-body-secondary mb-0">
+      <%= linkLead %> <a href="<%= linkHref %>"><%= linkLabel %></a>
+    </p>
+  </div>
+</aside>

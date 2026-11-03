@@ -1,367 +1,97 @@
+<%
+  const fields = ["age", "height", "weight", "pregnancy_week", "due_date", "blood_group", "pincode", "state", "district", "village"];
+  const filled = fields.filter((key) => profile && profile[key] !== null && profile[key] !== undefined && profile[key] !== "").length;
+  const percent = Math.round((filled / fields.length) * 100);
+  const isComplete = percent === 100;
+  const showForm = editing || !isComplete;
+  const dueDateVal = profile && profile.due_date ? new Date(profile.due_date).toISOString().split("T")[0] : "";
+  const val = (key) => (profile ? (profile[key] ?? "") : "");
+
+  const formFields = [
+    { name: "age", label: "Age", type: "number", min: 10, max: 60, value: val("age") },
+    { name: "height", label: "Height (cm)", type: "number", step: "0.01", value: val("height") },
+    { name: "weight", label: "Weight (kg)", type: "number", step: "0.01", value: val("weight") },
+    { name: "pregnancy_week", id: "pregnancyWeekInput", label: "Pregnancy Week", type: "number", min: 1, max: 42, value: val("pregnancy_week") },
+  ];
+  const lowerFields = [
+    { name: "blood_group", label: "Blood Group", maxlength: 3, pattern: "[AaBbOo]{1,2}[+\\-]", title: "Blood group such as A+, O-, AB+", placeholder: "AB+", value: val("blood_group") },
+    { name: "pincode", label: "Pincode", inputmode: "numeric", maxlength: 6, pattern: "[0-9]{6}", placeholder: "143001", value: val("pincode"), statusId: "pincodeStatus" },
+    { name: "state", label: "State", placeholder: "Auto-filled", value: val("state") },
+    { name: "district", label: "District", value: val("district") },
+    { name: "village", label: "Village", value: val("village"), suggestionsId: "villageSuggestions", hint: "Your ASHA worker is assigned by village" },
+  ];
+  const viewItems = profile ? [
+    ["Name", user.name],
+    ["Role", user.role.charAt(0).toUpperCase() + user.role.slice(1)],
+    ["Age", profile.age + " yrs"],
+    ["Height", profile.height + " cm"],
+    ["Weight", profile.weight + " kg"],
+    ["Pregnancy Week", "Week " + profile.pregnancy_week],
+    ["Expected Due Date", new Date(profile.due_date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })],
+    ["Blood Group", profile.blood_group],
+    ["Pincode", profile.pincode],
+    ["Village", profile.village + ", " + profile.district + ", " + profile.state],
+  ] : [];
+  const title = !showForm ? "Your Profile" : isComplete ? "Edit Your Profile" : "Complete Your Pregnancy Profile";
+  const sub = !showForm ? "Here's the information you've shared with us." : isComplete ? "Update your details below." : "Help us personalize your pregnancy journey with accurate health insights.";
+%>
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Profile | MatriCare</title>
+<head>
+  <%- include("includes/head", { title: "Profile | MatriCare", styles: ["/app.css", "/profile.css"] }) %>
+</head>
+<body class="app">
+  <%- include("includes/appNav", { active: "" }) %>
 
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
+  <main class="app-main">
+    <%- include("includes/pageHeader", { title, sub }) %>
 
-    <link rel="stylesheet" href="/dash.css" />
-    <link rel="stylesheet" href="/setupProfile.css" />
-  </head>
+    <% if (profile) { %>
+      <section class="card mb-4" aria-labelledby="progressLabel">
+        <div class="card-body p-4">
+          <h2 class="h6 mb-3" id="progressLabel">Pregnancy Progress</h2>
+          <%- include("includes/trimesterRing", { week: profile.pregnancy_week, dueDate: profile.due_date }) %>
+        </div>
+      </section>
+    <% } %>
 
-  <body>
-    <div id="sidebarOverlay" class="sidebar-overlay"></div>
-
-    <%- include("includes/topbar.ejs") %> <%- include("includes/sidebar.ejs") %>
-
-    <main class="main-content">
-      <%- include("includes/pageHero.ejs", { pageBadge: "Profile", pageTitle: 'Your <em>MatriCare</em> Profile', pageSub: "View and manage your personal and pregnancy details." }) %>
-
-      <div class="setup-wrapper">
-        <div class="profile-card">
-          <% const fields = [ { key: 'age', label: 'Age' }, { key: 'height',
-          label: 'Height' }, { key: 'weight', label: 'Weight' }, { key:
-          'pregnancy_week', label: 'Pregnancy Week' }, { key: 'due_date', label:
-          'Due Date' }, { key: 'blood_group', label: 'Blood Group' }, { key: 'pincode', label:
-          'Pincode' }, { key: 'state', label: 'State' }, { key: 'district',
-          label: 'District' }, { key: 'village', label: 'Village' }, ]; let
-          filled = 0; fields.forEach(f => { if (profile && profile[f.key] !==
-          null && profile[f.key] !== undefined && profile[f.key] !== '')
-          filled++; }); const percent = Math.round((filled / fields.length) *
-          100); const isComplete = percent === 100; const showForm = editing ||
-          !isComplete; let dueDateVal = ''; if (profile && profile.due_date) {
-          const d = new Date(profile.due_date); dueDateVal =
-          d.toISOString().split('T')[0]; } %>
-
-          <div class="profile-badge">MATRICARE PROFILE</div>
-
-          <% if (profile && profile.due_date) {
-            // Standard 40-week pregnancy split into 3 trimesters:
-            // T1 weeks 1–13, T2 weeks 14–27, T3 weeks 28–40.
-            const week = Math.min(40, Math.max(1, profile.pregnancy_week || 1));
-            const t1Weeks = 13, t2Weeks = 14, t3Weeks = 13;
-
-            const t1Fill = Math.min(1, week / t1Weeks);
-            const t2Fill = week <= t1Weeks ? 0 : Math.min(1, (week - t1Weeks) / t2Weeks);
-            const t3Fill = week <= t1Weeks + t2Weeks ? 0 : Math.min(1, (week - t1Weeks - t2Weeks) / t3Weeks);
-
-            const trimester = week <= t1Weeks ? 1 : (week <= t1Weeks + t2Weeks ? 2 : 3);
-
-            // Convert each trimester's share of the pregnancy into a slice
-            // of the 360° ring, sized proportionally to how many weeks
-            // it spans, then fill each slice according to progress.
-            const t1Span = (t1Weeks / 40) * 360;
-            const t2Span = (t2Weeks / 40) * 360;
-            const t3Span = (t3Weeks / 40) * 360;
-
-            const t1End = t1Span;
-            const t2End = t1End + t2Span;
-            const t3End = t2End + t3Span; // 360
-
-            const t1FillEnd = (t1Span * t1Fill).toFixed(2);
-            const t2FillEnd = (t1End + t2Span * t2Fill).toFixed(2);
-            const t3FillEnd = (t2End + t3Span * t3Fill).toFixed(2);
-
-            const ringGradient =
-              `conic-gradient(from 0deg, ` +
-              `#c4707a 0deg ${t1FillEnd}deg, #f0e4e0 ${t1FillEnd}deg ${t1End.toFixed(2)}deg, ` +
-              `#e0a94a ${t1End.toFixed(2)}deg ${t2FillEnd}deg, #f2e9d8 ${t2FillEnd}deg ${t2End.toFixed(2)}deg, ` +
-              `#7ba68a ${t2End.toFixed(2)}deg ${t3FillEnd}deg, #e6efe9 ${t3FillEnd}deg ${t3End.toFixed(2)}deg)`;
-          %>
-          <div class="trimester-progress trimester-progress-top">
-            <div class="trimester-progress-title">Pregnancy Progress</div>
-            <div class="trimester-ring-wrap">
-              <div class="trimester-ring" style="background: <%= ringGradient %>;">
-                <div class="trimester-ring-center">
-                  <span class="trimester-ring-week">Week <%= week %></span>
-                  <span class="trimester-ring-label">Trimester <%= trimester %> of 3</span>
-                </div>
-              </div>
-            </div>
-            <div class="trimester-legend">
-              <div class="trimester-legend-item">
-                <span class="trimester-dot t1"></span> 1st Trimester <small>Weeks 1–13</small>
-              </div>
-              <div class="trimester-legend-item">
-                <span class="trimester-dot t2"></span> 2nd Trimester <small>Weeks 14–27</small>
-              </div>
-              <div class="trimester-legend-item">
-                <span class="trimester-dot t3"></span> 3rd Trimester <small>Weeks 28–40</small>
-              </div>
-            </div>
-          </div>
-          <% } %>
-
-          <% if (showForm) { %>
-
-          <h1 class="profile-title">
-            <%= isComplete ? "Edit Your Profile" : "Complete Your Pregnancy Profile" %>
-          </h1>
-
-          <p class="profile-subtitle">
-            <%= isComplete ? "Update your details below." : "Help us personalize your pregnancy journey with accurate health insights." %>
-          </p>
-
-          <% if (locals.error) { %>
-          <div style="background:#fbeceb; color:#c4534f; border-radius:10px; padding:10px 16px; margin-bottom:16px; font-size:0.85rem;">
-            ⚠️ <%= error %>
-          </div>
-          <% } %>
+    <div class="card">
+      <div class="card-body p-4">
+        <% if (showForm) { %>
+          <% if (locals.error) { %><div class="alert alert-danger" role="alert"><%= error %></div><% } %>
 
           <form action="/setup-profile" method="POST">
-            <div class="form-grid">
-              <div class="field">
-                <label>Age</label>
-                <input
-                  type="number"
-                  name="age"
-                  min="10"
-                  max="60"
-                  value="<%= profile ? (profile.age ?? '') : '' %>"
-                  required
-                />
+            <div class="row g-3">
+              <% formFields.forEach((f) => { %><%- include("includes/formField", { f }) %><% }) %>
+
+              <div class="col-md-6">
+                <label for="dueDateDisplay" class="form-label">Expected Due Date</label>
+                <%# readonly and not required: calculated by profileDueDate.js, sent via the hidden field %>
+                <input type="date" class="form-control" id="dueDateDisplay" value="<%= dueDateVal %>" readonly />
+                <input type="hidden" id="dueDateInput" name="due_date" value="<%= dueDateVal %>" />
+                <div class="form-text">Auto-calculated from pregnancy week</div>
               </div>
 
-              <div class="field">
-                <label>Height (cm)</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  name="height"
-                  value="<%= profile ? (profile.height ?? '') : '' %>"
-                  required
-                />
-              </div>
-
-              <div class="field">
-                <label>Weight (kg)</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  name="weight"
-                  value="<%= profile ? (profile.weight ?? '') : '' %>"
-                  required
-                />
-              </div>
-
-              <div class="field">
-                <label>Pregnancy Week</label>
-                <input
-                  type="number"
-                  id="pregnancyWeekInput"
-                  min="1"
-                  max="42"
-                  name="pregnancy_week"
-                  value="<%= profile ? (profile.pregnancy_week ?? '') : '' %>"
-                  required
-                />
-              </div>
-
-              <div class="field">
-                <label>Expected Due Date</label>
-                <%# readonly + NOT required: calculated by JS, sent as hidden field backup %>
-                <input
-                  type="date"
-                  id="dueDateDisplay"
-                  value="<%= dueDateVal %>"
-                  readonly
-                />
-                <input
-                  type="hidden"
-                  id="dueDateInput"
-                  name="due_date"
-                  value="<%= dueDateVal %>"
-                />
-                <small class="field-hint"
-                  >Auto-calculated from pregnancy week</small
-                >
-              </div>
-
-              <div class="field">
-                <label>Blood Group</label>
-                <input
-                  type="text"
-                  name="blood_group"
-                  maxlength="3"
-                  pattern="[AaBbOo]{1,2}[+\-]"
-                  title="Blood group such as A+, O-, AB+"
-                  placeholder="AB+"
-                  value="<%= profile ? (profile.blood_group ?? '') : '' %>"
-                  required
-                />
-              </div>
-
-              <div class="field">
-                <label>Pincode</label>
-                <input type="text" name="pincode" id="pincode" inputmode="numeric"
-                  maxlength="6" pattern="[0-9]{6}" placeholder="143001"
-                  value="<%= profile ? (profile.pincode ?? '') : '' %>" required />
-                <small id="pincodeStatus" style="display:block; margin-top:4px; font-size:0.75rem;"></small>
-              </div>
-
-              <div class="field">
-                <label>State</label>
-                <input type="text" name="state" id="state" placeholder="Auto-filled"
-                  value="<%= profile ? (profile.state ?? '') : '' %>" required />
-              </div>
-
-              <div class="field">
-                <label>District</label>
-                <input type="text" name="district" id="district"
-                  value="<%= profile ? (profile.district ?? '') : '' %>" required />
-              </div>
-
-              <div class="field">
-                <label>Village</label>
-                <div class="autocomplete-wrap">
-                  <input type="text" name="village" id="village" autocomplete="off"
-                    value="<%= profile ? (profile.village ?? '') : '' %>" required />
-                  <ul id="villageSuggestions" class="autocomplete-list"></ul>
-                </div>
-                <small class="field-hint">Your ASHA worker is assigned by village</small>
-              </div>
+              <% lowerFields.forEach((f) => { %><%- include("includes/formField", { f }) %><% }) %>
             </div>
 
-            <div class="form-actions">
-              <button type="submit" class="save-btn">Save Profile</button>
-              <% if (isComplete) { %>
-              <a href="/setup-profile" class="cancel-btn">Cancel</a>
-              <% } %>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+              <% if (isComplete) { %><a href="/setup-profile" class="btn btn-outline-secondary">Cancel</a><% } %>
             </div>
           </form>
+        <% } else { %>
+          <%- include("includes/profileView", { items: viewItems }) %>
+          <div class="mt-4"><a href="/setup-profile?edit=true" class="btn btn-primary">Edit Profile</a></div>
+        <% } %>
 
-          <% } else { %>
-
-          <h1 class="profile-title">Your Profile</h1>
-          <p class="profile-subtitle">
-            Here's the information you've shared with us.
-          </p>
-
-          <div class="view-grid">
-            <div class="view-field">
-              <span class="view-label">Name</span>
-              <span class="view-value"><%= user.name %></span>
-            </div>
-
-            <div class="view-field">
-              <span class="view-label">Role</span>
-              <span class="view-value"
-                ><%= user.role.charAt(0).toUpperCase() + user.role.slice(1)
-                %></span
-              >
-            </div>
-
-            <div class="view-field">
-              <span class="view-label">Age</span>
-              <span class="view-value"><%= profile.age %> yrs</span>
-            </div>
-
-            <div class="view-field">
-              <span class="view-label">Height</span>
-              <span class="view-value"><%= profile.height %> cm</span>
-            </div>
-
-            <div class="view-field">
-              <span class="view-label">Weight</span>
-              <span class="view-value"><%= profile.weight %> kg</span>
-            </div>
-
-            <div class="view-field">
-              <span class="view-label">Pregnancy Week</span>
-              <span class="view-value">Week <%= profile.pregnancy_week %></span>
-            </div>
-
-            <div class="view-field">
-              <span class="view-label">Expected Due Date</span>
-              <span class="view-value">
-                <%= new Date(profile.due_date).toLocaleDateString('en-GB', {
-                day: '2-digit', month: 'short', year: 'numeric' }) %>
-              </span>
-            </div>
-
-            <div class="view-field">
-              <span class="view-label">Blood Group</span>
-              <span class="view-value"><%= profile.blood_group %></span>
-            </div>
-
-            <div class="view-field">
-              <span class="view-label">Pincode</span>
-              <span class="view-value"><%= profile.pincode %></span>
-            </div>
-
-            <div class="view-field">
-              <span class="view-label">Village</span>
-              <span class="view-value"><%= profile.village %>, <%= profile.district %>, <%= profile.state %></span>
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <a href="/setup-profile?edit=true" class="save-btn edit-link"
-              >Edit Profile</a
-            >
-          </div>
-
-          <% } %>
-
-          <!-- Completion Bar -->
-          <div class="completion-section">
-            <div class="completion-header">
-              <span>Profile Completion</span>
-              <span class="completion-percent"><%= percent %>%</span>
-            </div>
-            <div class="completion-bar">
-              <div class="completion-fill" style="width: <%= percent %>%"></div>
-            </div>
-            <% if (!isComplete) { %>
-            <p class="completion-hint">
-              Complete all fields to unlock full personalization.
-            </p>
-            <% } %>
-          </div>
-        </div>
+        <%- include("includes/completionMeter", { percent, hint: "Complete all fields to unlock full personalization." }) %>
       </div>
+    </div>
+  </main>
 
-      <%- include("includes/pageFooter.ejs") %>
-    </main>
-
-    <script>
-      // Auto-calculate Expected Due Date from Pregnancy Week
-      (function () {
-        const weekInput = document.getElementById("pregnancyWeekInput");
-        const dueDateDisp = document.getElementById("dueDateDisplay");
-        const dueDateHidden = document.getElementById("dueDateInput");
-
-        function calcDueDate() {
-          const week = parseInt(weekInput.value, 10);
-          if (!week || week < 1 || week > 40) {
-            dueDateDisp.value = "";
-            dueDateHidden.value = "";
-            return;
-          }
-          const remainingWeeks = 40 - week;
-          const dueDate = new Date();
-          dueDate.setDate(dueDate.getDate() + remainingWeeks * 7);
-          const iso = dueDate.toISOString().split("T")[0];
-          dueDateDisp.value = iso;
-          dueDateHidden.value = iso;
-        }
-
-        if (weekInput) {
-          weekInput.addEventListener("input", calcDueDate);
-          // Calculate on load if week already has a value but due date is empty
-          if (weekInput.value && !dueDateHidden.value) {
-            calcDueDate();
-          }
-        }
-      })();
-    </script>
-
-    <script src="/dash.js"></script>
-    <script src="/pincodeAutofill.js"></script>
-  </body>
+  <%- include("includes/appScripts") %>
+  <script type="module" src="/profileDueDate.js"></script>
+  <script type="module" src="/pincodeAutofill.js"></script>
+</body>
 </html>

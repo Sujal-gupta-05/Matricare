@@ -1,211 +1,141 @@
-/* =============================================
-   MatriCare — Health History Page Script
-   All chart rendering & view-toggle logic.
-   Behavior is unchanged from the original inline
-   <script> block — only moved out of history.ejs.
-   Relies on `window.ASSESSMENTS` being set by a
-   small inline script in history.ejs BEFORE this
-   file is loaded.
-   ============================================= */
+// Charts for the health history (mother page and ASHA's mother page).
+// Data comes from the data-assessments attribute on #assessmentHistory.
+const container = document.getElementById("assessmentHistory");
+const assessments = container ? JSON.parse(container.dataset.assessments || "[]") : [];
 
-(function () {
-  const ASSESSMENTS = window.ASSESSMENTS || [];
+const styles = getComputedStyle(document.documentElement);
+const token = (name) => styles.getPropertyValue(name).trim();
+const FONT = { size: 11, family: "DM Sans" };
 
-  const labels = ASSESSMENTS.map((a) => {
-    const d = new Date(a.assessed_at);
-    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-  });
+const labels = assessments.map((a) =>
+  new Date(a.assessed_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+);
 
-  /* Colour each point by risk level for that assessment */
-  function riskColor(a, alpha) {
-    const prob = parseFloat(a.prob_high_risk) || 0;
-    if (a.prediction === 1 && prob >= 70) return `rgba(192,57,43,${alpha})`;
-    if (a.prediction === 1 || prob >= 40) return `rgba(243,156,18,${alpha})`;
-    return `rgba(39,174,96,${alpha})`;
-  }
+const SINGLE_CHARTS = [
+  { id: "chartRBS", field: "rbs", label: "RBS", y: [40, 250], band: [70, 140] },
+  { id: "chartHR", field: "heart_rate", label: "HR", y: [40, 160], band: [60, 100] },
+  { id: "chartHB", field: "hb", label: "HB", y: [5, 20], band: [11, 16] },
+  { id: "chartHBA1C", field: "hba1c", label: "HbA1c", y: [3, 10], band: [4, 5.7] },
+  { id: "chartTemp", field: "body_temp", label: "Temp", y: [95, 104], band: [97, 99] },
+  { id: "chartRR", field: "rr", label: "RR", y: [8, 35], band: [12, 20] },
+];
 
-  /* ── Normal-range band plugin ── */
-  const bandPlugin = (min, max) => ({
+function withAlpha(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+// Point colour reflects that assessment's risk level: red, amber or green.
+function riskColor(assessment, alpha) {
+  const prob = parseFloat(assessment.prob_high_risk) || 0;
+  if (assessment.prediction === 1 && prob >= 70) return withAlpha(token("--mc-danger"), alpha);
+  if (assessment.prediction === 1 || prob >= 40) return withAlpha(token("--mc-warn"), alpha);
+  return withAlpha(token("--mc-ok"), alpha);
+}
+
+// Shades the normal range behind the line.
+function bandPlugin([min, max]) {
+  return {
     id: "band",
     beforeDraw(chart) {
-      const { ctx, chartArea: ca, scales: { y } } = chart;
-      if (!ca) return;
-      const yMin = y.getPixelForValue(min);
-      const yMax = y.getPixelForValue(max);
+      const { ctx, chartArea: area, scales: { y } } = chart;
+      if (!area) return;
+      const top = y.getPixelForValue(max);
       ctx.save();
-      ctx.fillStyle = "rgba(39,174,96,0.07)";
-      ctx.fillRect(ca.left, yMax, ca.right - ca.left, yMin - yMax);
+      ctx.fillStyle = withAlpha(token("--mc-ok"), 0.07);
+      ctx.fillRect(area.left, top, area.right - area.left, y.getPixelForValue(min) - top);
       ctx.restore();
     },
+  };
+}
+
+function chartOptions([yMin, yMax]) {
+  const axis = { grid: { color: withAlpha("#2c2018", 0.06) }, ticks: { font: FONT, color: token("--mc-text-muted") } };
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: (items) => labels[items[0].dataIndex],
+          afterLabel: (item) => {
+            const a = assessments[item.dataIndex];
+            return `Risk: ${a.risk_label} (${a.prob_high_risk ?? "—"}% high-risk prob)`;
+          },
+        },
+      },
+    },
+    scales: { x: { ...axis, ticks: { ...axis.ticks, maxRotation: 30 } }, y: { ...axis, min: yMin, max: yMax } },
+  };
+}
+
+function lineDataset(label, data, color, pointBorder, pointFill) {
+  return {
+    label,
+    data,
+    borderColor: color,
+    borderWidth: 2,
+    pointRadius: 5,
+    pointHoverRadius: 7,
+    pointBorderWidth: 2,
+    pointBackgroundColor: pointFill,
+    pointBorderColor: pointBorder,
+    tension: 0.35,
+    fill: false,
+    spanGaps: true,
+  };
+}
+
+function drawSingleChart({ id, field, label, y, band }) {
+  const values = assessments.map((a) => (a[field] !== null ? parseFloat(a[field]) : null));
+  const dataset = lineDataset(
+    label, values, token("--mc-accent"),
+    assessments.map((a) => riskColor(a, 1)),
+    assessments.map((a) => riskColor(a, 0.18))
+  );
+  new Chart(document.getElementById(id), {
+    type: "line",
+    data: { labels, datasets: [dataset] },
+    options: chartOptions(y),
+    plugins: [bandPlugin(band)],
   });
+}
 
-  /* ── Default chart options factory ── */
-  function makeOpts(yMin, yMax) {
-    return {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: { duration: 700 },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            title: (items) => labels[items[0].dataIndex],
-            afterLabel: (item) => {
-              const a = ASSESSMENTS[item.dataIndex];
-              return `Risk: ${a.risk_label} (${a.prob_high_risk ?? "—"}% high-risk prob)`;
-            },
-          },
-        },
-      },
-      scales: {
-        x: {
-          grid: { color: "rgba(44,32,24,0.05)" },
-          ticks: { font: { size: 11, family: "DM Sans" }, color: "#8a7a6e", maxRotation: 30 },
-        },
-        y: {
-          min: yMin,
-          max: yMax,
-          grid: { color: "rgba(44,32,24,0.05)" },
-          ticks: { font: { size: 11, family: "DM Sans" }, color: "#8a7a6e" },
-        },
-      },
-    };
-  }
-
-  /* ── Build a dataset ── */
-  function buildDataset(field, label) {
-    const vals = ASSESSMENTS.map((a) => (a[field] !== null ? parseFloat(a[field]) : null));
-    const pointColors = ASSESSMENTS.map((a) => riskColor(a, 1));
-    const pointBg = ASSESSMENTS.map((a) => riskColor(a, 0.18));
-    return {
-      label,
-      data: vals,
-      borderColor: "#c4707a",
-      borderWidth: 2,
-      pointRadius: 5,
-      pointHoverRadius: 7,
-      pointBackgroundColor: pointBg,
-      pointBorderColor: pointColors,
-      pointBorderWidth: 2,
-      tension: 0.35,
-      fill: false,
-      spanGaps: true,
-    };
-  }
-
-  /* ── Render charts ── */
-  function initCharts() {
-    const A = ASSESSMENTS;
-
-    // Blood Pressure (dual-line)
-    new Chart(document.getElementById("chartBP"), {
-      type: "line",
-      data: {
-        labels,
-        datasets: [
-          {
-            label: "Systolic",
-            data: A.map((a) => a.systolic_bp),
-            borderColor: "#c4707a",
-            borderWidth: 2,
-            pointBackgroundColor: A.map((a) => riskColor(a, 0.2)),
-            pointBorderColor: A.map((a) => riskColor(a, 1)),
-            pointRadius: 5,
-            pointBorderWidth: 2,
-            tension: 0.35,
-            fill: false,
-            spanGaps: true,
-          },
-          {
-            label: "Diastolic",
-            data: A.map((a) => a.diastolic_bp),
-            borderColor: "#7ba68a",
-            borderWidth: 2,
-            pointBackgroundColor: "rgba(123,166,138,0.2)",
-            pointBorderColor: "#7ba68a",
-            pointRadius: 5,
-            tension: 0.35,
-            fill: false,
-            spanGaps: true,
-          },
-        ],
-      },
-      options: {
-        ...makeOpts(40, 180),
-        plugins: {
-          ...makeOpts(40, 180).plugins,
-          legend: {
-            display: true,
-            position: "bottom",
-            labels: { font: { size: 12, family: "DM Sans" }, color: "#8a7a6e", boxWidth: 12, padding: 16 },
-          },
-        },
-      },
-      plugins: [bandPlugin(60, 120)],
-    });
-
-    // RBS
-    new Chart(document.getElementById("chartRBS"), {
-      type: "line",
-      data: { labels, datasets: [buildDataset("rbs", "RBS")] },
-      options: makeOpts(40, 250),
-      plugins: [bandPlugin(70, 140)],
-    });
-
-    // Heart Rate
-    new Chart(document.getElementById("chartHR"), {
-      type: "line",
-      data: { labels, datasets: [buildDataset("heart_rate", "HR")] },
-      options: makeOpts(40, 160),
-      plugins: [bandPlugin(60, 100)],
-    });
-
-    // HB
-    new Chart(document.getElementById("chartHB"), {
-      type: "line",
-      data: { labels, datasets: [buildDataset("hb", "HB")] },
-      options: makeOpts(5, 20),
-      plugins: [bandPlugin(11, 16)],
-    });
-
-    // HbA1c
-    new Chart(document.getElementById("chartHBA1C"), {
-      type: "line",
-      data: { labels, datasets: [buildDataset("hba1c", "HbA1c")] },
-      options: makeOpts(3, 10),
-      plugins: [bandPlugin(4, 5.7)],
-    });
-
-    // Body Temp
-    new Chart(document.getElementById("chartTemp"), {
-      type: "line",
-      data: { labels, datasets: [buildDataset("body_temp", "Temp")] },
-      options: makeOpts(95, 104),
-      plugins: [bandPlugin(97, 99)],
-    });
-
-    // RR
-    new Chart(document.getElementById("chartRR"), {
-      type: "line",
-      data: { labels, datasets: [buildDataset("rr", "RR")] },
-      options: makeOpts(8, 35),
-      plugins: [bandPlugin(12, 20)],
-    });
-  }
-
-  /* ── View toggle ── */
-  function switchView(v) {
-    const isChart = v === "chart";
-    document.getElementById("chartView").style.display = isChart ? "block" : "none";
-    document.getElementById("tableView").style.display = isChart ? "none" : "block";
-    document.getElementById("btnChart").classList.toggle("active", isChart);
-    document.getElementById("btnTable").classList.toggle("active", !isChart);
-  }
-  // exposed for the inline onclick handlers in history.ejs
-  window.switchView = switchView;
-
-  /* ── Init ── */
-  document.addEventListener("DOMContentLoaded", () => {
-    if (ASSESSMENTS.length > 0) initCharts();
+function drawBloodPressureChart() {
+  const systolic = lineDataset(
+    "Systolic", assessments.map((a) => a.systolic_bp), token("--mc-accent"),
+    assessments.map((a) => riskColor(a, 1)), assessments.map((a) => riskColor(a, 0.2))
+  );
+  const sage = token("--mc-sage");
+  const diastolic = lineDataset("Diastolic", assessments.map((a) => a.diastolic_bp), sage, sage, withAlpha(sage, 0.2));
+  const options = chartOptions([40, 180]);
+  options.plugins.legend = {
+    display: true,
+    position: "bottom",
+    labels: { font: { size: 12, family: "DM Sans" }, color: token("--mc-text-muted"), boxWidth: 12, padding: 16 },
+  };
+  new Chart(document.getElementById("chartBP"), {
+    type: "line",
+    data: { labels, datasets: [systolic, diastolic] },
+    options,
+    plugins: [bandPlugin([60, 120])],
   });
-})();
+}
+
+function showChartsUnavailable() {
+  const note = document.createElement("p");
+  note.className = "small text-danger";
+  note.textContent = "Charts couldn't load. Use the Table tab to see your readings.";
+  document.getElementById("chartView").prepend(note);
+}
+
+if (assessments.length > 0) {
+  if (window.Chart) {
+    drawBloodPressureChart();
+    SINGLE_CHARTS.forEach(drawSingleChart);
+  } else {
+    showChartsUnavailable();
+  }
+}

@@ -1,0 +1,10 @@
+<%# Admin header. Needs: admin (session admin, uses admin.name). %>
+<header class="bg-white border-bottom">
+  <div class="container-xl d-flex align-items-center justify-content-between gap-3 py-2">
+    <%- include("brand", { brandNote: "Admin Console", brandMargin: 0 }) %>
+    <div class="d-flex align-items-center gap-3">
+      <span class="small text-body-secondary d-none d-sm-inline">Signed in as <strong class="text-body"><%= admin.name %></strong></span>
+      <a href="/admin/logout" class="btn btn-outline-secondary btn-sm">Log out</a>
+    </div>
+  </div>
+</header>

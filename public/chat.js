@@ -1,85 +1,98 @@
-/* =============================================
-   MatriCare — Chat Script
-   Shared by both the mother chat page and the
-   ASHA chat page. Polls /api/chat/:roomId/messages
-   every few seconds and posts new messages to
-   /api/chat/:roomId/send.
-   ============================================= */
+// Chat for the mother and ASHA pages: polls for messages and posts new ones.
+const POLL_MS = 4000;
+const NEAR_BOTTOM_PX = 60;
 
-(function () {
-  const roomId = window.CHAT_ROOM_ID;
-  if (!roomId) return;
+const root = document.getElementById("chatRoot");
+const list = document.getElementById("chatMessages");
+const form = document.getElementById("chatForm");
+const input = document.getElementById("chatInput");
+const status = document.getElementById("chatStatus");
+const roomId = root ? root.dataset.roomId : null;
+const currentUserId = root ? Number(root.dataset.userId) : null;
+let renderedCount = 0;
 
-  const currentUserId = window.CHAT_CURRENT_USER_ID;
-  const messagesEl = document.getElementById("chatMessages");
-  const form = document.getElementById("chatForm");
-  const input = document.getElementById("chatInput");
+// ── Server requests ─────────────────────────────────────────────────
+async function fetchMessages() {
+  const res = await fetch(`/api/chat/${roomId}/messages`);
+  if (!res.ok) throw new Error("Could not load messages");
+  const data = await res.json();
+  return data.messages || [];
+}
 
-  let lastCount = 0;
+async function postMessage(message) {
+  const res = await fetch(`/api/chat/${roomId}/send`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+  if (!res.ok) throw new Error("Could not send message");
+}
 
-  function formatTime(iso) {
-    return new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+// ── Display ─────────────────────────────────────────────────────────
+function formatTime(iso) {
+  return new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+}
+
+function buildMessage(message) {
+  const isMine = message.sender_id === currentUserId;
+  const bubble = document.createElement("div");
+  bubble.className = `msg ${isMine ? "mine" : "theirs"}`;
+  bubble.append(message.message);
+
+  const meta = document.createElement("span");
+  meta.className = "msg-time";
+  meta.textContent = `${isMine ? "You" : message.sender_name} · ${formatTime(message.sent_at)}`;
+  bubble.append(meta);
+  return bubble;
+}
+
+function showStatus(text) {
+  status.textContent = text || "";
+  status.hidden = !text;
+}
+
+function renderEmpty() {
+  const empty = document.createElement("p");
+  empty.className = "chat-empty";
+  empty.textContent = "No messages yet. Say hello.";
+  list.replaceChildren(empty);
+}
+
+function render(messages) {
+  if (messages.length === 0) return renderEmpty();
+  const wasNearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < NEAR_BOTTOM_PX;
+  list.replaceChildren(...messages.map(buildMessage));
+  if (wasNearBottom || messages.length !== renderedCount) list.scrollTop = list.scrollHeight;
+  renderedCount = messages.length;
+}
+
+// ── Actions ─────────────────────────────────────────────────────────
+async function refresh() {
+  try {
+    render(await fetchMessages());
+    showStatus("");
+  } catch {
+    showStatus("Couldn't load messages. Retrying…");
   }
+}
 
-  function render(messages) {
-    if (!messages || messages.length === 0) {
-      messagesEl.innerHTML = '<div class="chat-empty">No messages yet — say hello 👋</div>';
-      return;
-    }
-    const wasAtBottom =
-      messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 60;
-
-    messagesEl.innerHTML = messages
-      .map((m) => {
-        const mine = m.sender_id === currentUserId;
-        return `<div class="msg ${mine ? "mine" : "theirs"}">
-          ${escapeHtml(m.message)}
-          <span class="msg-time">${mine ? "You" : m.sender_name} · ${formatTime(m.sent_at)}</span>
-        </div>`;
-      })
-      .join("");
-
-    if (wasAtBottom || messages.length !== lastCount) {
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
-    lastCount = messages.length;
+async function handleSubmit(event) {
+  event.preventDefault();
+  const message = input.value.trim();
+  if (!message) return;
+  input.value = "";
+  try {
+    await postMessage(message);
+    showStatus("");
+    refresh();
+  } catch {
+    input.value = message;
+    showStatus("Message not sent. Please try again.");
   }
+}
 
-  function escapeHtml(str) {
-    const div = document.createElement("div");
-    div.textContent = str;
-    return div.innerHTML;
-  }
-
-  async function fetchMessages() {
-    try {
-      const res = await fetch(`/api/chat/${roomId}/messages`);
-      const data = await res.json();
-      if (res.ok) render(data.messages);
-    } catch (err) {
-      console.error("Chat fetch error:", err);
-    }
-  }
-
-  if (form) {
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const message = input.value.trim();
-      if (!message) return;
-      input.value = "";
-      try {
-        await fetch(`/api/chat/${roomId}/send`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message }),
-        });
-        fetchMessages();
-      } catch (err) {
-        console.error("Chat send error:", err);
-      }
-    });
-  }
-
-  fetchMessages();
-  setInterval(fetchMessages, 4000);
-})();
+if (root) {
+  form.addEventListener("submit", handleSubmit);
+  refresh();
+  setInterval(refresh, POLL_MS);
+}

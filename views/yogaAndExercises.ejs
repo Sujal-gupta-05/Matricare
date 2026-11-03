@@ -1,118 +1,79 @@
+<%
+  const trimesters = [["first", "1st"], ["second", "2nd"], ["third", "3rd"]];
+%>
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MatriCare — Yoga & Exercises</title>
+<head>
+  <%- include("includes/head", { title: "MatriCare — Yoga & Exercises", styles: ["/app.css"] }) %>
+</head>
+<body class="app">
+  <%- include("includes/appNav", { active: "yoga" }) %>
 
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="dash.css" />
-    <link rel="stylesheet" href="yoga.css" />
-  </head>
+  <main class="app-main">
+    <%- include("includes/pageHeader", { title: "Pregnancy Yoga & Exercise", sub: "A trimester-wise guide with step-by-step instructions, compiled from verified medical sources." }) %>
 
-  <body>
-    <div id="sidebarOverlay" class="sidebar-overlay"></div>
-    <%- include("includes/topbar.ejs") %> <%- include("includes/sidebar.ejs") %>
+    <div class="alert alert-info" role="note"><p class="mb-0" id="clearanceNotice"></p></div>
 
-    <main class="main-content">
-      <%- include("includes/pageHero.ejs", {
-        pageBadge: "Maternal Wellness",
-        pageTitle: 'Pregnancy <em>Yoga &amp; Exercise</em>',
-        pageSub: "A trimester-wise guide with step-by-step instructions, compiled from verified medical sources."
-      }) %>
-
-    <div class="container">
-
-      <!-- Doctor clearance notice -->
-      <div class="notice-banner" role="note">
-        <span class="notice-icon">🩺</span>
-        <p id="clearanceNotice"></p>
+    <section class="card mb-4" aria-labelledby="guidelinesHeading">
+      <div class="card-body">
+        <h2 class="h6" id="guidelinesHeading">General Exercise Guidelines <span class="fw-normal text-body-secondary">(All Trimesters)</span></h2>
+        <ul class="small mb-0 ps-3" id="guidelinesList"></ul>
       </div>
+    </section>
 
-      <!-- General guidelines (all trimesters) -->
-      <section class="guidelines-card">
-        <h2 class="guidelines-title">General Exercise Guidelines <span>(All Trimesters)</span></h2>
-        <ul class="guidelines-list" id="guidelinesList"></ul>
-      </section>
-
-      <!-- TABS -->
-      <div class="tabs-wrapper">
-        <p class="tabs-label">Select your trimester</p>
-        <div class="tabs">
-          <button class="tab active" onclick="showSection('first', this)">
-            <span class="tab-num">1st</span>Trimester
-          </button>
-          <button class="tab" onclick="showSection('second', this)">
-            <span class="tab-num">2nd</span>Trimester
-          </button>
-          <button class="tab" onclick="showSection('third', this)">
-            <span class="tab-num">3rd</span>Trimester
-          </button>
-        </div>
-      </div>
-
-      <!-- Trimester panels are filled in by yoga.js from the exercise data -->
-      <div id="first" class="section-panel active"></div>
-      <div id="second" class="section-panel"></div>
-      <div id="third" class="section-panel"></div>
+    <h2 class="section-title mb-3">Select your trimester</h2>
+    <ul class="nav nav-tabs" role="tablist">
+      <% trimesters.forEach(([id, ordinal], i) => { %>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link<%= i === 0 ? ' active' : '' %>" type="button" role="tab" data-bs-toggle="tab"
+            data-bs-target="#<%= id %>" aria-controls="<%= id %>" aria-selected="<%= i === 0 %>"><%= ordinal %> Trimester</button>
+        </li>
+      <% }) %>
+    </ul>
+    <%# Panels are filled in by yoga.js from yogaData.js %>
+    <div class="tab-content pt-3">
+      <% trimesters.forEach(([id], i) => { %>
+        <div class="tab-pane<%= i === 0 ? ' show active' : '' %>" id="<%= id %>" role="tabpanel"></div>
+      <% }) %>
     </div>
 
-    <!-- SOURCES (bottom of page) -->
-    <%- include("includes/sources.ejs", {
+    <%- include("includes/sources", {
       sourcesIntro: "The exercise recommendations on this page have been compiled and cross-checked against the following three authoritative medical sources.",
       sources: [
         { org: "ACOG — American College of Obstetricians and Gynecologists", title: "Exercise During Pregnancy", url: "https://www.acog.org/womens-health/faqs/exercise-during-pregnancy" },
         { org: "CDC — Centers for Disease Control and Prevention", title: "Pregnant & Postpartum Activity: An Overview", url: "https://www.cdc.gov/physical-activity-basics/guidelines/healthy-pregnant-or-postpartum-women.html" },
         { org: "Mayo Clinic", title: "Pregnancy Exercises: 7 Types of Safe Workouts", url: "https://www.mayoclinic.org/healthy-lifestyle/pregnancy-week-by-week/in-depth/pregnancy-exercise/art-20046896" }
       ],
-      sourcesNote: "Image reference links point to public pages (primarily Wikipedia) that illustrate each pose or exercise, for guidance only. This guide is for educational use and is not a substitute for personalized medical advice — always consult your OB/GYN before beginning any exercise program during pregnancy."
+      sourcesNote: "Image reference links point to public pages (primarily Wikipedia) that illustrate each pose or exercise, for guidance only. This guide is for educational use and is not a substitute for personalized medical advice — always consult your OB/GYN or licensed healthcare provider."
     }) %>
+  </main>
 
-    <!-- FOOTER -->
-    <%- include("includes/pageFooter.ejs") %>
-
-    </main>
-
-    <!-- MODAL -->
-    <div
-      class="modal-overlay"
-      id="modalOverlay"
-      onclick="closeModalOnOverlay(event)"
-    >
-      <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal" id="exerciseModal" tabindex="-1" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <div class="text-meta" id="modal-trim"></div>
+            <h2 class="modal-title h5" id="modal-title"></h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
         <div class="modal-body">
-          <div class="modal-top">
-            <div>
-              <div class="modal-trim" id="modal-trim"></div>
-              <div class="modal-title" id="modal-title"></div>
-            </div>
-            <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+          <h3 class="h6">Benefit</h3>
+          <p id="modal-desc"></p>
+          <h3 class="h6">Steps to Perform</h3>
+          <ol class="ps-3" id="modal-steps"></ol>
+          <div class="alert alert-warning mb-3">
+            <h3 class="h6">Caution</h3>
+            <p class="mb-0" id="modal-caution"></p>
           </div>
-
-          <div class="modal-benefit">
-            <span class="modal-label">Benefit</span>
-            <p id="modal-desc"></p>
-          </div>
-
-          <div class="steps-label">Steps to Perform</div>
-          <ul class="steps-list" id="modal-steps"></ul>
-
-          <div class="modal-caution">
-            <span class="modal-label">⚠️ Caution</span>
-            <p id="modal-caution"></p>
-          </div>
-
-          <a class="modal-ref" id="modal-ref" href="#" target="_blank" rel="noopener noreferrer">
-            Image reference ↗
-          </a>
+          <a id="modal-ref" href="#" target="_blank" rel="noopener noreferrer">Image reference (opens in a new tab)</a>
         </div>
       </div>
     </div>
+  </div>
 
-    <script src="dash.js"></script>
-    <script src="yoga.js"></script>
-  </body>
+  <%- include("includes/appScripts") %>
+  <script type="module" src="/yoga.js"></script>
+</body>
 </html>

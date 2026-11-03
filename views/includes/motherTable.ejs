@@ -1,0 +1,44 @@
+<%#
+  Table of an ASHA's mothers. Pass: rows (mothers), viewLabel ("View" or "View Logs"),
+  showBlood (true to add the blood group column).
+%>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Mother</th>
+          <th scope="col">Week</th>
+          <th scope="col" class="d-none d-md-table-cell">Due</th>
+          <% if (showBlood) { %><th scope="col" class="d-none d-lg-table-cell">Blood group</th><% } %>
+          <th scope="col">Latest assessment</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.forEach((m) => { %>
+          <tr>
+            <td>
+              <div class="fw-medium"><%= m.name %></div>
+              <div class="text-meta"><%= m.mobile %></div>
+            </td>
+            <td><%= m.pregnancy_week || "—" %></td>
+            <td class="d-none d-md-table-cell"><%= m.due_date ? new Date(m.due_date).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : "—" %></td>
+            <% if (showBlood) { %><td class="d-none d-lg-table-cell"><%= m.blood_group || "—" %></td><% } %>
+            <td>
+              <% if (m.latest_label) { %>
+                <%- include("statusBadge", { status: m.latest_label, badgeTone: m.latest_prediction === 1 ? "danger" : "success" }) %>
+              <% } else { %>
+                <%- include("statusBadge", { status: "No assessment yet", badgeTone: "secondary" }) %>
+              <% } %>
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="/asha/mothers/<%= m.mother_id %>" class="btn btn-primary btn-sm"><%= viewLabel %></a>
+              <a href="/asha/chat/<%= m.mother_id %>" class="btn btn-outline-secondary btn-sm">Chat</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

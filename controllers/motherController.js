@@ -146,13 +146,7 @@ module.exports.predict = async (req, res) => {
 
   let response;
   try {
-<<<<<<< HEAD
-    // req.body is the validated, number-only object from validate(schemas.riskAssessment)
-    response = await axios.post(`${env.MODEL_SERVICE_URL}/predict`, req.body, { timeout: 10000 });
-=======
-    const modelServiceUrl = process.env.MODEL_SERVICE_URL || "http://127.0.0.1:5001";
-    response = await axios.post(`${modelServiceUrl}/predict`, input);
->>>>>>> origin/main
+    response = await axios.post(`${env.MODEL_SERVICE_URL}/predict`, input, { timeout: 10000 });
   } catch (err) {
     // Log only safe fields: a raw axios error contains the request body (health data).
     req.log.error(

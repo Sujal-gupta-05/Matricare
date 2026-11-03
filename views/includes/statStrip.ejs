@@ -1,0 +1,18 @@
+<%#
+  One bordered strip of figures. Pass: stats = [{ label, value, tone?, note? }].
+  tone (success | warning | danger) colours the number only when it has meaning.
+  valueHtml (trusted markup, e.g. a badge) replaces the plain value.
+%>
+<div class="stat-strip mb-4">
+  <% stats.forEach((s) => { %>
+    <div>
+      <% if (s.valueHtml) { %>
+        <div class="stat-value stat-value-badge"><%- s.valueHtml %></div>
+      <% } else { %>
+        <div class="stat-value<%= s.tone ? ' text-' + s.tone : '' %>"><%= s.value %></div>
+      <% } %>
+      <div class="small text-body-secondary"><%= s.label %></div>
+      <% if (s.note) { %><div class="text-meta"><%= s.note %></div><% } %>
+    </div>
+  <% }) %>
+</div>

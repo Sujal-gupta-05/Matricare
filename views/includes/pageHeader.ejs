@@ -1,0 +1,13 @@
+<%#
+  Page title block. Pass: title; optional sub, backHref + backLabel.
+  Plain text only (everything is escaped).
+%>
+<% if (typeof backHref !== "undefined" && backHref) { %>
+  <a href="<%= backHref %>" class="d-inline-flex align-items-center gap-1 small mb-3">
+    <%- include("icon", { name: "arrow-left", size: 14 }) %> <%= backLabel %>
+  </a>
+<% } %>
+<header class="page-header">
+  <h1 class="page-title"><%= title %></h1>
+  <% if (typeof sub !== "undefined" && sub) { %><p class="page-sub"><%= sub %></p><% } %>
+</header>

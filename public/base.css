@@ -1,0 +1,327 @@
+/* Maps MatriCare tokens onto Bootstrap 5.3 and defines the few shared
+   classes Bootstrap does not cover. Load after Bootstrap and tokens.css. */
+:root {
+  --bs-body-font-family: var(--mc-font);
+  --bs-body-font-size: var(--mc-fs-body);
+  --bs-body-color: var(--mc-text);
+  --bs-body-color-rgb: 44, 32, 24;
+  --bs-body-bg: var(--mc-bg);
+  --bs-body-bg-rgb: 253, 248, 245;
+  --bs-secondary-color: var(--mc-text-muted);
+  --bs-border-color: var(--mc-border);
+  --bs-border-radius: var(--mc-radius);
+  --bs-border-radius-sm: var(--mc-radius-sm);
+  --bs-border-radius-lg: var(--mc-radius-lg);
+
+  --bs-primary: var(--mc-accent);
+  --bs-primary-rgb: var(--mc-accent-rgb);
+  --bs-link-color: var(--mc-accent);
+  --bs-link-color-rgb: var(--mc-accent-rgb);
+  --bs-link-hover-color: var(--mc-accent-hover);
+  --bs-link-hover-color-rgb: 150, 68, 87;
+  --bs-heading-color: var(--mc-heading);
+  --bs-focus-ring-color: rgba(var(--mc-accent-rgb), 0.25);
+
+  --bs-success: var(--mc-ok);
+  --bs-success-rgb: 63, 107, 82;
+  --bs-success-bg-subtle: var(--mc-ok-bg);
+  --bs-success-text-emphasis: var(--mc-ok);
+  --bs-success-border-subtle: #cfe2d6;
+  --bs-warning: var(--mc-warn);
+  --bs-warning-rgb: 138, 90, 16;
+  --bs-warning-bg-subtle: var(--mc-warn-bg);
+  --bs-warning-text-emphasis: var(--mc-warn);
+  --bs-warning-border-subtle: #ecd9b0;
+  --bs-danger: var(--mc-danger);
+  --bs-danger-rgb: 179, 64, 60;
+  --bs-danger-bg-subtle: var(--mc-danger-bg);
+  --bs-danger-text-emphasis: var(--mc-danger);
+  --bs-danger-border-subtle: #f0c9c7;
+  --bs-info: var(--mc-info);
+  --bs-info-rgb: 47, 95, 138;
+  --bs-info-bg-subtle: var(--mc-info-bg);
+  --bs-info-text-emphasis: var(--mc-info);
+  --bs-info-border-subtle: #c8dbea;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-weight: 600;
+  line-height: var(--mc-lh-heading);
+}
+
+/* One visible focus style for links and plain buttons.
+   Bootstrap's own .btn and form-control focus styles take over where they exist. */
+:focus-visible {
+  outline: 2px solid var(--mc-accent);
+  outline-offset: 2px;
+}
+
+.nav-link:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(var(--mc-accent-rgb), 0.25);
+}
+
+/* Buttons: solid accent for the primary action, thin neutral border for the rest. */
+.btn {
+  --bs-btn-border-radius: var(--mc-radius-sm);
+  --bs-btn-font-weight: 500;
+}
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--mc-accent);
+  --bs-btn-border-color: var(--mc-accent);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--mc-accent-hover);
+  --bs-btn-hover-border-color: var(--mc-accent-hover);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--mc-accent-hover);
+  --bs-btn-active-border-color: var(--mc-accent-hover);
+  --bs-btn-disabled-bg: var(--mc-accent);
+  --bs-btn-disabled-border-color: var(--mc-accent);
+  --bs-btn-focus-shadow-rgb: var(--mc-accent-rgb);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--mc-text);
+  --bs-btn-border-color: var(--mc-border-strong);
+  --bs-btn-hover-color: var(--mc-text);
+  --bs-btn-hover-bg: var(--mc-sand);
+  --bs-btn-hover-border-color: var(--mc-border-strong);
+  --bs-btn-active-color: var(--mc-text);
+  --bs-btn-active-bg: var(--mc-sand);
+  --bs-btn-active-border-color: var(--mc-border-strong);
+}
+
+/* Forms */
+.form-control,
+.form-select {
+  background-color: var(--mc-surface);
+  border-radius: var(--mc-radius-sm);
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--mc-surface);
+  border-color: var(--mc-accent);
+  box-shadow: 0 0 0 0.2rem rgba(var(--mc-accent-rgb), 0.2);
+}
+
+.form-label {
+  font-size: var(--mc-fs-secondary);
+  font-weight: 500;
+}
+
+/* Surfaces: a 1px border, no shadow. Use only where grouping is needed. */
+.card {
+  --bs-card-border-color: var(--mc-border);
+  --bs-card-border-radius: var(--mc-radius);
+  --bs-card-bg: var(--mc-surface);
+}
+
+/* Display style for the few editorial headings on public pages (landing, login, signup).
+   Needs head.ejs displayFont: true. Never italic. */
+.display-heading {
+  font-family: var(--mc-font-display);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: -0.01em;
+  color: var(--mc-heading);
+  text-wrap: balance;
+}
+
+/* Type hierarchy */
+.page-title {
+  font-size: var(--mc-fs-page);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Page title block (includes/pageHeader.ejs): title, then one calm line of context. */
+.page-header {
+  margin-bottom: 1.75rem;
+}
+
+.page-header .page-title {
+  margin-bottom: 0.5rem;
+}
+
+.page-sub {
+  max-width: 72ch;
+  margin: 0;
+  text-wrap: pretty;
+  color: var(--mc-text-muted);
+  line-height: 1.55;
+}
+
+.section-title {
+  font-size: var(--mc-fs-section);
+}
+
+.text-meta {
+  font-size: var(--mc-fs-meta);
+  color: var(--mc-text-muted);
+}
+
+/* Tabs and tables */
+.nav-tabs {
+  --bs-nav-link-color: var(--mc-text-muted);
+  --bs-nav-link-hover-color: var(--mc-text);
+  --bs-nav-tabs-link-active-color: var(--mc-text);
+  --bs-nav-link-font-weight: 500;
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: var(--mc-bg);
+  --bs-table-border-color: var(--mc-border);
+}
+
+.table > thead th {
+  font-size: var(--mc-fs-secondary);
+  font-weight: 600;
+  color: var(--mc-text-muted);
+  white-space: nowrap;
+}
+
+/* Keeps visually-hidden header text inside the scrolling wrapper
+   (otherwise it widens the whole page on phones). */
+.table-responsive {
+  position: relative;
+}
+
+/* Danger: only for destructive or high-risk actions. */
+.btn-danger {
+  --bs-btn-bg: var(--mc-danger);
+  --bs-btn-border-color: var(--mc-danger);
+  --bs-btn-hover-bg: #9a3532;
+  --bs-btn-hover-border-color: #9a3532;
+  --bs-btn-active-bg: #9a3532;
+  --bs-btn-active-border-color: #9a3532;
+  --bs-btn-disabled-bg: var(--mc-danger);
+  --bs-btn-disabled-border-color: var(--mc-danger);
+  --bs-btn-focus-shadow-rgb: 179, 64, 60;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--mc-danger);
+  --bs-btn-border-color: var(--mc-danger);
+  --bs-btn-hover-bg: var(--mc-danger);
+  --bs-btn-hover-border-color: var(--mc-danger);
+  --bs-btn-active-bg: #9a3532;
+  --bs-btn-active-border-color: #9a3532;
+  --bs-btn-focus-shadow-rgb: 179, 64, 60;
+}
+
+.modal {
+  --bs-modal-bg: var(--mc-surface);
+  --bs-modal-border-color: var(--mc-border);
+  --bs-modal-header-border-color: var(--mc-border);
+  --bs-modal-footer-border-color: var(--mc-border);
+  --bs-modal-border-radius: var(--mc-radius-lg);
+}
+
+/* Native <progress> styled as a thin meter (no inline styles needed). */
+.meter {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--mc-sand);
+}
+
+.meter::-webkit-progress-bar { background: var(--mc-sand); }
+.meter::-webkit-progress-value { background: var(--mc-accent); }
+.meter::-moz-progress-bar { background: var(--mc-accent); }
+
+/* Status badges: small radius, not pills. */
+.badge {
+  --bs-badge-border-radius: 6px;
+  --bs-badge-font-weight: 600;
+}
+
+/* A bordered list of full-width link rows (landing "free tools", dashboard actions).
+   Markup: ul.link-list > li > a.link-row > span.link-row-title + span.link-row-text (+ chevron icon). */
+.link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-lg);
+  overflow: hidden;
+}
+
+.link-list > li + li {
+  border-top: 1px solid var(--mc-border);
+}
+
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  color: var(--mc-text);
+  text-decoration: none;
+  transition: background-color var(--mc-motion) ease;
+}
+
+.link-row:hover { background: var(--mc-accent-soft); }
+.link-row:active { background: #f3dde1; }
+.link-row:focus-visible { outline-offset: -3px; }
+
+.link-row-title {
+  display: block;
+  font-weight: 600;
+  color: var(--mc-accent);
+}
+
+.link-row:hover .link-row-title {
+  color: var(--mc-accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link-row-text {
+  display: block;
+  font-size: var(--mc-fs-secondary);
+  color: var(--mc-text-muted);
+}
+
+.link-row > .icon:last-child {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--mc-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-row {
+    transition: none;
+  }
+}
+
+/* Trimester colour dots (rose, amber, sage) used in legends. Identifiers, not status. */
+.tri-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+}
+
+.tri-swatch-1 { background: var(--mc-tri-1); }
+.tri-swatch-2 { background: var(--mc-tri-2); }
+.tri-swatch-3 { background: var(--mc-tri-3); }
+
+/* Group label row inside a .link-list. */
+.link-group {
+  padding: 0.625rem 1.25rem;
+  font-size: var(--mc-fs-secondary);
+  font-weight: 600;
+  color: var(--mc-text-muted);
+  background: var(--mc-bg);
+}

@@ -1,0 +1,56 @@
+/* MatriCare design tokens. Single source of truth for colour, type, radius.
+   Loaded before base.css and any page CSS. Contains variables only. */
+:root {
+  /* Brand: rose is for identity and primary actions, never for status. */
+  --mc-accent: #ad4f64;
+  --mc-accent-hover: #964457;
+  --mc-accent-rgb: 173, 79, 100;
+  --mc-accent-soft: #faeef0;
+
+  /* Trimester identifiers (rose, amber, sage). They label the three trimesters; they never signal status. */
+  --mc-tri-1: var(--mc-accent);
+  --mc-tri-2: #b9791a;
+  --mc-tri-3: #5d8c6c;
+
+  /* Neutrals */
+  --mc-bg: #fdf8f5;
+  --mc-surface: #ffffff;
+  --mc-sand: #f5ede3;
+  --mc-sage: #7ba68a;
+  --mc-text: #2c2018;
+  --mc-text-muted: #6b5d52;
+  --mc-heading: #43342c;
+  --mc-border: #e9e0d8;
+  --mc-border-strong: #d6cbc0;
+
+  /* Status: green = normal, amber = attention, red = urgent, blue = info.
+     Each text colour passes WCAG AA (4.5:1) on its own background. */
+  --mc-ok: #3f6b52;
+  --mc-ok-bg: #eaf3ee;
+  --mc-warn: #8a5a10;
+  --mc-warn-bg: #faf1e0;
+  --mc-danger: #b3403c;
+  --mc-danger-bg: #fbeceb;
+  --mc-info: #2f5f8a;
+  --mc-info-bg: #e8f0f7;
+
+  /* Radius: 8 controls, 10 content surfaces, 14 largest surfaces. */
+  --mc-radius-sm: 8px;
+  --mc-radius: 10px;
+  --mc-radius-lg: 14px;
+
+  /* Typography */
+  --mc-font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mc-font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --mc-fs-page: clamp(1.5rem, 1.35rem + 0.5vw, 1.75rem);
+  --mc-fs-section: 1.25rem;
+  --mc-fs-card: 1rem;
+  --mc-fs-body: 0.9375rem;
+  --mc-fs-secondary: 0.8125rem;
+  --mc-fs-meta: 0.75rem;
+
+  --mc-lh-heading: 1.25;
+  --mc-motion: 0.25s;
+
+  --mc-shadow-sm: 0 1px 2px rgba(44, 32, 24, 0.06);
+}

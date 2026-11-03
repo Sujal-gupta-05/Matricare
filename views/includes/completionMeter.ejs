@@ -1,0 +1,9 @@
+<%# Profile completion. Pass: percent (0-100), hint (shown while incomplete). %>
+<section class="mt-4 pt-3 border-top" aria-labelledby="completionLabel">
+  <div class="d-flex justify-content-between small mb-2">
+    <span id="completionLabel">Profile Completion</span>
+    <strong><%= percent %>%</strong>
+  </div>
+  <progress class="meter" max="100" value="<%= percent %>" aria-labelledby="completionLabel"></progress>
+  <% if (percent < 100) { %><p class="small text-body-secondary mt-2 mb-0"><%= hint %></p><% } %>
+</section>

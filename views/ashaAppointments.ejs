@@ -1,136 +1,130 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MatriCare — Appointments</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/dash.css" />
-    <link rel="stylesheet" href="/history.css" />
-    <link rel="stylesheet" href="/asha.css" />
-  </head>
-  <body>
-    <div id="sidebarOverlay" class="sidebar-overlay"></div>
-    <%- include("includes/topbar.ejs") %>
-    <%- include("includes/sidebarAsha.ejs") %>
+<head>
+  <%- include("includes/head", { title: "MatriCare — Appointments", styles: ["/app.css"] }) %>
+</head>
+<body class="app">
+  <%- include("includes/appNav", { active: "asha-appointments" }) %>
 
-    <main class="main-content">
-      <div class="history-page">
+  <main class="app-main">
+    <%- include("includes/pageHeader", { title: "Schedule & Track Check-ups", sub: "Book physical check-up appointments for the mothers under your care and track their status." }) %>
 
-        <a href="/asha/home" class="back-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="13" height="13"><polyline points="15 18 9 12 15 6"/></svg>
-          Back to Dashboard
-        </a>
+    <%- include("includes/flash", { error, success }) %>
 
-        <%- include("includes/pageHero.ejs", { pageBadge: "Appointments", pageTitle: "Schedule &amp; Track <em>Check-ups</em>", pageSub: "Book physical check-up appointments for the mothers under your care and track their status." }) %>
-
-        <% if (error) { %><div class="form-msg error"><%= error %></div><% } %>
-        <% if (success) { %><div class="form-msg success"><%= success %></div><% } %>
-
-        <% if (mothers.length === 0) { %>
-          <div class="empty-state">
-            <div class="empty-icon">📅</div>
-            <h3>Add a mother first</h3>
-            <p>You need at least one mother assigned to your list before you can schedule an appointment.</p>
-            <a href="/asha/mothers" class="empty-cta">Go to My Mothers →</a>
-          </div>
-        <% } else { %>
-
-        <div class="appt-form">
-          <div class="amb-title">Schedule a Check-up</div>
-          <div class="amb-sub">Book an in-person appointment. The mother will be notified automatically.</div>
-          <form action="/asha/appointments" method="POST">
-            <div class="form-row-2">
-              <div>
-                <label>Mother</label>
-                <select name="mother_id" required>
-                  <option value="" disabled <%= !presetMotherId ? 'selected' : '' %>>Select a mother</option>
-                  <% mothers.forEach(m => { %>
-                    <option value="<%= m.mother_id %>" <%= String(presetMotherId) === String(m.mother_id) ? 'selected' : '' %>><%= m.name %></option>
-                  <% }) %>
-                </select>
-              </div>
-              <div>
-                <label>Purpose</label>
-                <input type="text" name="purpose" placeholder="Routine check-up, Ultrasound, etc." required />
-              </div>
+    <% if (mothers.length === 0) { %>
+      <div class="card empty-state">
+        <h2 class="h6 text-body">Add a mother first</h2>
+        <p>You need at least one mother assigned to your list before you can schedule an appointment.</p>
+        <div><a href="/asha/mothers" class="btn btn-primary btn-sm">Go to My Mothers</a></div>
+      </div>
+    <% } else { %>
+      <section class="card mb-4" aria-labelledby="scheduleHeading">
+        <div class="card-body">
+          <h2 class="h6 mb-1" id="scheduleHeading">Schedule a Check-up</h2>
+          <p class="small text-body-secondary">Book an in-person appointment. The mother will be notified automatically.</p>
+          <form action="/asha/appointments" method="POST" class="row g-3">
+            <div class="col-md-6">
+              <label for="apptMother" class="form-label">Mother</label>
+              <select id="apptMother" name="mother_id" class="form-select" required>
+                <option value="" disabled <%= !presetMotherId ? 'selected' : '' %>>Select a mother</option>
+                <% mothers.forEach(m => { %>
+                  <option value="<%= m.mother_id %>" <%= String(presetMotherId) === String(m.mother_id) ? 'selected' : '' %>><%= m.name %></option>
+                <% }) %>
+              </select>
             </div>
-            <div class="form-row-2">
-              <div>
-                <label>Date</label>
-                <input type="date" name="appointment_date" required />
-              </div>
-              <div>
-                <label>Time</label>
-                <input type="time" name="appointment_time" required />
-              </div>
+            <div class="col-md-6">
+              <label for="apptPurpose" class="form-label">Purpose</label>
+              <input type="text" id="apptPurpose" name="purpose" class="form-control" placeholder="Routine check-up, Ultrasound, etc." required />
             </div>
-            <label>Hospital / Health Center</label>
-            <input type="text" name="hospital" placeholder="PHC Sultanwind" />
-            <label>Notes (optional)</label>
-            <textarea name="notes" placeholder="Anything the mother should know or bring"></textarea>
-            <button type="submit" class="appt-submit">Schedule Appointment</button>
+            <div class="col-md-6">
+              <label for="apptDate" class="form-label">Date</label>
+              <input type="date" id="apptDate" name="appointment_date" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+              <label for="apptTime" class="form-label">Time</label>
+              <input type="time" id="apptTime" name="appointment_time" class="form-control" required />
+            </div>
+            <div class="col-12">
+              <label for="apptHospital" class="form-label">Hospital / Health Center</label>
+              <input type="text" id="apptHospital" name="hospital" class="form-control" placeholder="PHC Sultanwind" />
+            </div>
+            <div class="col-12">
+              <label for="apptNotes" class="form-label">Notes (optional)</label>
+              <textarea id="apptNotes" name="notes" class="form-control" rows="2" placeholder="Anything the mother should know or bring"></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary">Schedule Appointment</button>
+            </div>
           </form>
         </div>
+      </section>
 
-        <div class="mothers-toolbar">
-          <div>
-            <h2>All Appointments</h2>
-            <div class="sub"><%= appointments.length %> total</div>
-          </div>
+      <section aria-labelledby="allApptHeading">
+        <div class="mb-3">
+          <h2 class="section-title mb-0" id="allApptHeading">All Appointments</h2>
+          <p class="small text-body-secondary mb-0"><%= appointments.length %> total</p>
         </div>
 
         <% if (appointments.length === 0) { %>
-          <div class="empty-state">
-            <div class="empty-icon">🗓️</div>
-            <h3>No appointments yet</h3>
-            <p>Appointments you schedule will show up here so you can track their status.</p>
+          <div class="card empty-state">
+            <h3 class="h6 text-body">No appointments yet</h3>
+            <p class="mb-0">Appointments you schedule will show up here so you can track their status.</p>
           </div>
         <% } else { %>
-          <div class="appt-list">
-            <% appointments.forEach(a => { %>
-              <div class="appt-item">
-                <div class="appt-item-left">
-                  <div class="appt-item-name"><%= a.mother_name %> — <%= a.purpose || 'Check-up' %></div>
-                  <div class="appt-item-detail">
-                    <%= new Date(a.appointment_date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
-                    <% if (a.appointment_time) { %> at <%= a.appointment_time %><% } %>
-                    <% if (a.hospital) { %> &middot; <%= a.hospital %><% } %>
-                    &middot; <%= a.mother_mobile %>
-                  </div>
-                </div>
-                <span class="appt-status <%= a.status %>"><%= a.status %></span>
-                <% if (a.status === 'Pending' || a.status === 'Confirmed') { %>
-                  <div class="appt-actions">
-                    <% if (a.status === 'Pending') { %>
-                      <form action="/asha/appointments/<%= a.id %>/status" method="POST">
-                        <input type="hidden" name="status" value="Confirmed" />
-                        <button type="submit">Confirm</button>
-                      </form>
-                    <% } %>
-                    <form action="/asha/appointments/<%= a.id %>/status" method="POST">
-                      <input type="hidden" name="status" value="Completed" />
-                      <button type="submit">Mark Done</button>
-                    </form>
-                    <form action="/asha/appointments/<%= a.id %>/status" method="POST">
-                      <input type="hidden" name="status" value="Cancelled" />
-                      <button type="submit">Cancel</button>
-                    </form>
-                  </div>
-                <% } %>
-              </div>
-            <% }) %>
+          <div class="card">
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Appointment</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% appointments.forEach(a => { %>
+                    <tr>
+                      <td>
+                        <div class="fw-medium"><%= a.mother_name %> — <%= a.purpose || 'Check-up' %></div>
+                        <div class="small text-body-secondary">
+                          <%= new Date(a.appointment_date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
+                          <% if (a.appointment_time) { %> at <%= a.appointment_time %><% } %>
+                          <% if (a.hospital) { %> &middot; <%= a.hospital %><% } %>
+                          &middot; <%= a.mother_mobile %>
+                        </div>
+                      </td>
+                      <td><%- include("includes/statusBadge", { status: a.status }) %></td>
+                      <td class="text-end">
+                        <% if (a.status === 'Pending' || a.status === 'Confirmed') { %>
+                          <div class="d-flex flex-wrap justify-content-end gap-2">
+                            <% if (a.status === 'Pending') { %>
+                              <form action="/asha/appointments/<%= a.id %>/status" method="POST">
+                                <input type="hidden" name="status" value="Confirmed" />
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">Confirm</button>
+                              </form>
+                            <% } %>
+                            <form action="/asha/appointments/<%= a.id %>/status" method="POST">
+                              <input type="hidden" name="status" value="Completed" />
+                              <button type="submit" class="btn btn-outline-secondary btn-sm">Mark Done</button>
+                            </form>
+                            <form action="/asha/appointments/<%= a.id %>/status" method="POST">
+                              <input type="hidden" name="status" value="Cancelled" />
+                              <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                            </form>
+                          </div>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
           </div>
         <% } %>
+      </section>
+    <% } %>
+  </main>
 
-        <% } %>
-
-      </div>
-    </main>
-
-    <script src="/dash.js"></script>
-  </body>
+  <%- include("includes/appScripts") %>
+</body>
 </html>

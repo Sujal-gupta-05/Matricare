@@ -1,0 +1,43 @@
+/* Profile forms: village suggestion list. */
+.autocomplete-wrap {
+  position: relative;
+}
+
+.autocomplete-list {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  inset: 100% 0 auto 0;
+  max-height: 220px;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius);
+}
+
+.autocomplete-list.open {
+  display: block;
+}
+
+.autocomplete-list li {
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--mc-radius-sm);
+  cursor: pointer;
+}
+
+.autocomplete-list li:hover {
+  background: var(--mc-sand);
+}
+
+.autocomplete-list li.empty {
+  color: var(--mc-text-muted);
+  font-size: var(--mc-fs-secondary);
+  cursor: default;
+}
+
+.autocomplete-list li.empty:hover {
+  background: none;
+}

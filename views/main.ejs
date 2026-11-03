@@ -1,232 +1,218 @@
+<%
+  const isSignedIn = typeof user !== "undefined" && user;
+  const dashboardHref = isSignedIn && user.role === "asha" ? "/asha/home" : "/home";
+
+  const freeTools = [
+    { href: "/riskTracker", title: "Risk Assessment", text: "Enter your clinical values and get an instant AI risk check. Results are shown on screen only and are not stored." },
+    { href: "/yogaAndExercises", title: "Yoga & Exercises", text: "Trimester-wise prenatal yoga and exercise routines you can follow at home." },
+    { href: "/nutrition", title: "Nutrition Guide", text: "Trimester-wise food guidance and smart help for pregnancy cravings." },
+  ];
+  const forMothers = [
+    ["Risk assessment", "A machine-learning model estimates maternal risk from vital signs, lab values and obstetric history."],
+    ["History and alerts", "Charts and tables of past assessments, with alerts for values outside the normal range."],
+    ["Yoga and nutrition guides", "Trimester-wise guidance compiled from ACOG, CDC, FDA and Mayo Clinic sources."],
+    ["Chat and appointments", "Message your assigned ASHA worker and see the check-ups she schedules."],
+  ];
+  const forAsha = [
+    ["Mother dashboard", "See each mother's latest risk result, pregnancy week and due date in one list."],
+    ["Village registrations", "View the mothers registered in your village and assign yourself to those without an ASHA worker."],
+    ["Appointments", "Schedule check-ups and track whether each one is pending, confirmed, completed or cancelled."],
+    ["Chat", "Message the mothers under your care."],
+  ];
+%>
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MatriCare — Maternal Healthcare Platform</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link href="main.css" rel="stylesheet" />
-  </head>
-  <body>
-    <div class="hero">
-      <div class="hero-text" style="position: relative; z-index: 1">
-        <div class="badge">
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-            <circle cx="5" cy="5" r="4.5" fill="#C4707A" />
-          </svg>
-          Maternal Healthcare Platform
-        </div>
-        <h1>Nurturing every step of your <em>journey</em></h1>
-        <p>
-          MatriCare uses AI to detect pregnancy complications early, connects
-          you with ASHA workers, and guides you through every trimester with
-          care.
-        </p>
-          <div class="btn-row">
-            <% if (typeof user !== 'undefined' && user) { %>
-              <a href="<%= user.role === 'asha' ? '/asha/home' : '/home' %>" class="btn-primary btn-link">Go to Dashboard →</a>
-            <% } else { %>
-              <button class="btn-primary" id="signupBtn">Sign Up →</button>
-              <button class="btn-outline" id="loginBtn">Log In</button>
+<head>
+  <%- include("includes/head", {
+    title: "MatriCare — Maternal Healthcare Platform",
+    displayFont: true,
+    styles: ["/main.css"]
+  }) %>
+</head>
+<body class="landing">
+  <a class="visually-hidden-focusable landing-skip" href="#main">Skip to main content</a>
+
+  <header class="landing-nav">
+    <div class="container-xl d-flex align-items-center justify-content-between gap-3 py-2">
+      <%- include("includes/brand", { brandMargin: 0 }) %>
+      <nav class="landing-nav-links d-none d-md-flex gap-4" aria-label="On this page">
+        <a href="#free-tools">Free tools</a>
+        <a href="#features">What it does</a>
+        <% if (!isSignedIn) { %><a href="#join">Create an account</a><% } %>
+      </nav>
+      <div class="d-flex gap-2">
+        <% if (isSignedIn) { %>
+          <a href="<%= dashboardHref %>" class="btn btn-primary btn-sm">Go to Dashboard</a>
+        <% } else { %>
+          <a href="/login" class="btn btn-outline-secondary btn-sm">Log In</a>
+          <a href="/signup" class="btn btn-primary btn-sm">Sign Up</a>
+        <% } %>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="landing-hero py-5" aria-labelledby="heroHeading">
+      <div class="container-xl">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <p class="label-caps label-rose mb-3">Maternal healthcare platform</p>
+            <h1 class="display-heading landing-title mb-3" id="heroHeading">Check your pregnancy risk. Stay close to your ASHA worker.</h1>
+            <p class="landing-lead">
+              MatriCare turns clinical values into a risk assessment, keeps a history of your results,
+              and connects mothers with the ASHA workers who support them.
+            </p>
+            <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+              <% if (isSignedIn) { %>
+                <a href="<%= dashboardHref %>" class="btn btn-primary btn-lg">Go to Dashboard</a>
+                <a href="/riskTracker" class="btn btn-outline-secondary btn-lg">Run a risk check</a>
+              <% } else { %>
+                <a href="/signup" class="btn btn-primary btn-lg">Sign Up</a>
+                <a href="/login" class="btn btn-outline-secondary btn-lg">Log In</a>
+                <a href="/riskTracker" class="text-link d-inline-flex align-items-center gap-1">Try the free risk check <%- include("includes/icon", { name: "chevron-right", size: 16 }) %></a>
+              <% } %>
+            </div>
+            <% if (!isSignedIn) { %>
+              <p class="small text-body-secondary mt-3 mb-0">The risk check, yoga and nutrition guides need no account.</p>
             <% } %>
-            <a href="/riskTracker" class="btn-sage btn-link">🩺 Free Risk Check</a>
           </div>
-          <% if (!(typeof user !== 'undefined' && user)) { %>
-          <p class="hero-note">No account needed for the risk check, yoga or nutrition guides.</p>
-          <% } %>
-      </div>
-    </div>
 
-    <div class="sections">
-      <div class="section-label">Try it now — no account needed</div>
-      <div class="section-title">Free tools for every mother</div>
-      <p class="section-sub">
-        Check your pregnancy risk, follow safe prenatal exercises and plan your
-        meals without signing up. Create an account only when you want your
-        history saved and your ASHA worker connected.
+          <div class="col-lg-5">
+            <figure class="hero-visual mx-auto mb-0 mt-2 mt-lg-0 text-center">
+              <%# Concept diagram of the profile page's trimester ring: 40 weeks in three trimesters. No personal data. %>
+              <svg class="d-block w-100 h-auto" viewBox="0 0 200 200" role="img" aria-labelledby="ringTitle">
+                <title id="ringTitle">Diagram: a pregnancy of 40 weeks divided into three trimesters</title>
+                <g transform="rotate(-90 100 100)" fill="none" stroke-width="18">
+                  <circle class="ring-seg-1" cx="100" cy="100" r="80" stroke-dasharray="157.4 345.3" stroke-dashoffset="0" />
+                  <circle class="ring-seg-2" cx="100" cy="100" r="80" stroke-dasharray="169.9 332.8" stroke-dashoffset="-163.4" />
+                  <circle class="ring-seg-3" cx="100" cy="100" r="80" stroke-dasharray="157.4 345.3" stroke-dashoffset="-339.3" />
+                </g>
+                <text class="ring-number" x="100" y="104" text-anchor="middle">40</text>
+                <text class="ring-caption" x="100" y="124" text-anchor="middle">weeks</text>
+              </svg>
+              <figcaption>
+                <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-1 gap-md-4 small text-body-secondary mt-3 mb-0">
+                  <li><span class="tri-swatch tri-swatch-1 me-1"></span>1st trimester</li>
+                  <li><span class="tri-swatch tri-swatch-2 me-1"></span>2nd trimester</li>
+                  <li><span class="tri-swatch tri-swatch-3 me-1"></span>3rd trimester</li>
+                </ul>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-5" id="free-tools" aria-labelledby="freeHeading">
+      <div class="container-xl">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <h2 class="display-heading landing-h2 mb-3" id="freeHeading">Free tools, no account needed</h2>
+            <p class="text-body-secondary">Use these on their own. Create an account when you want your history saved and your ASHA worker connected.</p>
+          </div>
+          <div class="col-lg-8">
+            <ul class="link-list">
+              <% freeTools.forEach((tool) => { %>
+                <li>
+                  <a href="<%= tool.href %>" class="link-row">
+                    <span>
+                      <span class="link-row-title"><%= tool.title %></span>
+                      <span class="link-row-text"><%= tool.text %></span>
+                    </span>
+                    <%- include("includes/icon", { name: "chevron-right", size: 18 }) %>
+                  </a>
+                </li>
+              <% }) %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pb-5" id="features" aria-labelledby="featuresHeading">
+      <div class="container-xl">
+        <h2 class="display-heading landing-h2 mb-4" id="featuresHeading">What MatriCare does</h2>
+        <div class="audience-panel row g-0">
+          <div class="audience-col col-md-6 p-4">
+            <p class="label-caps label-rose mb-2">For mothers</p>
+            <ul class="feature-list list-unstyled mb-0">
+              <% forMothers.forEach(([title, text]) => { %>
+                <li class="py-3"><span class="d-block fw-semibold"><%= title %></span><span class="text-body-secondary"><%= text %></span></li>
+              <% }) %>
+            </ul>
+          </div>
+          <div class="audience-col col-md-6 p-4">
+            <p class="label-caps label-sage mb-2">For ASHA workers</p>
+            <ul class="feature-list list-unstyled mb-0">
+              <% forAsha.forEach(([title, text]) => { %>
+                <li class="py-3"><span class="d-block fw-semibold"><%= title %></span><span class="text-body-secondary"><%= text %></span></li>
+              <% }) %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <% if (!isSignedIn) { %>
+      <section class="pb-5" id="join" aria-labelledby="joinHeading">
+        <div class="container-xl">
+          <h2 class="display-heading landing-h2 mb-4" id="joinHeading">Create an account</h2>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="role-card role-card--mother d-flex flex-column h-100 p-4">
+                <h3 class="h5">Pregnant mother</h3>
+                <p class="text-body-secondary">Run health assessments, review your history and alerts, follow the yoga and nutrition guides, and message your ASHA worker.</p>
+                <a href="/signup?role=mother" class="btn btn-primary align-self-start mt-auto">Join as a Mother</a>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="role-card role-card--asha d-flex flex-column h-100 p-4">
+                <h3 class="h5">ASHA worker</h3>
+                <p class="text-body-secondary">Manage the mothers under your care, see their latest risk results, schedule check-ups and chat with them. New accounts are reviewed by an admin first.</p>
+                <a href="/signup?role=asha" class="btn btn-sage align-self-start mt-auto">Join as an ASHA Worker</a>
+              </div>
+            </div>
+          </div>
+          <p class="small text-body-secondary mt-3 mb-0">Already registered? <a href="/login">Log in</a></p>
+        </div>
+      </section>
+    <% } %>
+  </main>
+
+  <footer class="landing-footer py-5">
+    <div class="container-xl">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <%- include("includes/brand", { brandMargin: 2 }) %>
+          <p class="small text-body-secondary mb-0">A maternal healthcare platform for mothers and ASHA workers.</p>
+        </div>
+        <div class="col-6 col-md-3 offset-md-1">
+          <p class="small fw-semibold text-body-secondary mb-2">Free tools</p>
+          <ul class="list-unstyled small mb-0">
+            <li class="mb-1"><a href="/riskTracker">Risk Assessment</a></li>
+            <li class="mb-1"><a href="/yogaAndExercises">Yoga &amp; Exercises</a></li>
+            <li class="mb-1"><a href="/nutrition">Nutrition Guide</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-3">
+          <p class="small fw-semibold text-body-secondary mb-2">Account</p>
+          <ul class="list-unstyled small mb-0">
+            <% if (isSignedIn) { %>
+              <li class="mb-1"><a href="<%= dashboardHref %>">Dashboard</a></li>
+            <% } else { %>
+              <li class="mb-1"><a href="/login">Log in</a></li>
+              <li class="mb-1"><a href="/signup">Sign up</a></li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
+      <p class="text-meta border-top pt-3 mt-4 mb-0">
+        MatriCare is for research and educational purposes. Risk predictions come from a machine-learning model and do not replace professional medical advice. Always consult your doctor.
+        &copy; <%= new Date().getFullYear() %> MatriCare.
       </p>
-
-      <div class="features-grid free-grid">
-        <a href="/riskTracker" class="feat-card free-card">
-          <div class="feat-icon fi-red">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-            </svg>
-          </div>
-          <h3>Risk Assessment</h3>
-          <p>Enter your clinical values and get an instant AI risk check. Results are shown on screen only and are not stored.</p>
-          <span class="free-card-cta">Check my risk →</span>
-        </a>
-        <a href="/yogaAndExercises" class="feat-card free-card">
-          <div class="feat-icon fi-green">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="4.5" r="1.8" />
-              <path d="M12 8v6" />
-              <path d="M12 8c-2.2 1-3.6 2.6-4.5 5" />
-              <path d="M12 8c2.2 1 3.6 2.6 4.5 5" />
-              <path d="M12 14c-1.4 1.6-2 3.4-1.6 5.5" />
-              <path d="M12 14c1.4 1.6 2 3.4 1.6 5.5" />
-            </svg>
-          </div>
-          <h3>Yoga &amp; Exercises</h3>
-          <p>Trimester-wise prenatal yoga and exercise routines you can follow at home.</p>
-          <span class="free-card-cta">Open guide →</span>
-        </a>
-        <a href="/nutrition" class="feat-card free-card">
-          <div class="feat-icon fi-amber">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.667 0-.43-.163-.813-.434-1.1-.268-.28-.43-.663-.43-1.088 0-.924.746-1.671 1.67-1.671h1.979c3.07 0 5.567-2.497 5.567-5.567C21.5 6.01 17.28 2 12 2z" />
-              <circle cx="8.5" cy="10.5" r="1" />
-              <circle cx="12.5" cy="7.5" r="1" />
-              <circle cx="15.5" cy="11.5" r="1" />
-            </svg>
-          </div>
-          <h3>Nutrition Guide</h3>
-          <p>Trimester-wise food guidance and smart help for pregnancy cravings.</p>
-          <span class="free-card-cta">Open guide →</span>
-        </a>
-      </div>
-
-      <div class="section-label">Core Features</div>
-      <div class="section-title">Everything you need, in one place</div>
-      <p class="section-sub">
-        From AI-powered complication detection to guided yoga and your nearest
-        ASHA worker — MatriCare wraps maternal care into a single compassionate
-        platform.
-      </p>
-
-      <div class="features-grid">
-        <div class="feat-card">
-          <div class="feat-icon fi-red">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 3v6a4 4 0 0 0 8 0V3" />
-              <path d="M10 9v3a4 4 0 0 0 8 0v-1" />
-              <circle cx="20" cy="9.5" r="1.6" />
-            </svg>
-          </div>
-          <h3>ML Complication Detection</h3>
-          <p>
-            AI models trained on maternal health data flag potential risks like
-            preeclampsia, gestational diabetes, and anemia early.
-          </p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon fi-green">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="4.5" r="1.8" />
-              <path d="M12 8v6" />
-              <path d="M12 8c-2.2 1-3.6 2.6-4.5 5" />
-              <path d="M12 8c2.2 1 3.6 2.6 4.5 5" />
-              <path d="M12 14c-1.4 1.6-2 3.4-1.6 5.5" />
-              <path d="M12 14c1.4 1.6 2 3.4 1.6 5.5" />
-            </svg>
-          </div>
-          <h3>Prenatal Yoga & Exercises</h3>
-          <p>
-            Trimester-appropriate yoga routines guided by certified experts,
-            safely tailored for each stage of pregnancy.
-          </p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon fi-blue">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z" />
-              <circle cx="12" cy="9" r="2.4" />
-            </svg>
-          </div>
-          <h3>Nearby ASHA Centres</h3>
-          <p>
-            Locate accredited ASHA workers and health centres near you, with
-            contact details and availability.
-          </p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon fi-amber">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 20V11" />
-              <path d="M11 20V6" />
-              <path d="M18 20v-7" />
-              <path d="M4 20h14" />
-            </svg>
-          </div>
-          <h3>Health Tracking</h3>
-          <p>
-            Log vitals like blood pressure, weight, and fetal movement. Visual
-            trends help you and your ASHA spot changes early.
-          </p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon fi-purple">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
-              <path d="M9 12l2 2 4-4" />
-            </svg>
-          </div>
-          <h3>Expert Guidance</h3>
-          <p>
-            Certified OB-GYNs and midwives provide curated advice, exercise
-            plans, and nutrition tips inside the app.
-          </p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon fi-pink">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 5h16v11H8l-4 4V5z" />
-            </svg>
-          </div>
-          <h3>ASHA Worker Portal</h3>
-          <p>
-            Dedicated dashboard for ASHA workers to monitor assigned patients,
-            receive alerts, and coordinate care.
-          </p>
-        </div>
-      </div>
-
-      <div class="section-label">Two User Journeys</div>
-      <div class="section-title">Built for both sides of care</div>
-      <div class="users-row">
-        <div class="user-card uc-mother">
-          <h3>Pregnant Mother</h3>
-          <p>
-            Track your health, follow guided exercises, get AI-powered risk
-            alerts, and stay connected with your ASHA worker — all in your
-            language.
-          </p>
-          <div class="tag-list">
-            <span class="tag tag-rose">Health Dashboard</span>
-            <span class="tag tag-rose">Yoga Routines</span>
-            <span class="tag tag-rose">Risk Alerts</span>
-            <span class="tag tag-rose">Find ASHA</span>
-          </div>
-          <a href="/signup?role=mother" class="card-link">Join as a Mother →</a>
-        </div>
-        <div class="user-card uc-asha">
-          <h3>ASHA Worker</h3>
-          <p>
-            Manage your caseload, receive instant alerts on patient vitals, view
-            complication flags, and coordinate with local health centres.
-          </p>
-          <div class="tag-list">
-            <span class="tag tag-sage">Patient Overview</span>
-            <span class="tag tag-sage">Complication Flags</span>
-            <span class="tag tag-sage">Visit Logs</span>
-            <span class="tag tag-sage">Referral Tools</span>
-          </div>
-          <a href="/signup?role=asha" class="card-link">Join as an ASHA Worker →</a>
-        </div>
-      </div>
-
-      <div class="footer-cta">
-        <h2>Every pregnancy deserves expert care</h2>
-        <p>
-          Join thousands of mothers and ASHA workers already using MatriCare
-          across India.
-        </p>
-      </div>
     </div>
-  </body>
-  <script src="main.js"></script>
+  </footer>
+
+  <%- include("includes/bootstrapJs") %>
+</body>
 </html>

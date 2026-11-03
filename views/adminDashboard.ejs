@@ -1,131 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard · MatriCare</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/admin.css" />
+  <%- include("includes/head", { title: "Admin Dashboard · MatriCare" }) %>
 </head>
 <body>
-  <div class="admin-topbar">
-    <div class="brand">
-      <div class="dot">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z" />
-        </svg>
-      </div>
-      <div>
-        Matri<em>Care</em>
-        <small>Admin Console</small>
-      </div>
-    </div>
-    <div class="admin-topbar-right">
-      <span>Signed in as <strong><%= admin.name %></strong></span>
-      <a href="/admin/logout" class="admin-btn ghost small">Log out</a>
-    </div>
-  </div>
+  <%- include("includes/adminTopbar") %>
 
-  <main class="admin-main">
-    <h1 class="admin-page-title">ASHA Registrations</h1>
-    <p class="admin-page-sub">Review new sign-ups before they can access their dashboard or be assigned mothers.</p>
+  <main class="container-xl py-4">
+    <h1 class="page-title mb-1">ASHA Registrations</h1>
+    <p class="text-body-secondary mb-4">Review new sign-ups before they can access their dashboard or be assigned mothers.</p>
 
     <% if (success) { %>
-      <div class="admin-success"><%= success %></div>
+      <div class="alert alert-success" role="alert"><%= success %></div>
     <% } %>
 
-    <div class="admin-stats">
-      <div class="stat-card pending">
-        <div class="num"><%= counts.pending %></div>
-        <div class="label">Awaiting review</div>
-      </div>
-      <div class="stat-card approved">
-        <div class="num"><%= counts.approved %></div>
-        <div class="label">Approved ASHAs</div>
-      </div>
-      <div class="stat-card rejected">
-        <div class="num"><%= counts.rejected %></div>
-        <div class="label">Rejected</div>
-      </div>
-    </div>
-
-    <div class="admin-tabs">
-      <div class="admin-tab active" data-panel="panel-pending">
-        Pending <span class="count-pill"><%= pending.length %></span>
-      </div>
-      <div class="admin-tab" data-panel="panel-approved">
-        Approved <span class="count-pill"><%= approved.length %></span>
-      </div>
-      <div class="admin-tab" data-panel="panel-rejected">
-        Rejected <span class="count-pill"><%= rejected.length %></span>
-      </div>
-    </div>
-
-    <!-- Pending -->
-    <div class="admin-tab-panel active" id="panel-pending">
-      <% if (pending.length === 0) { %>
-        <div class="empty-state">No pending registrations right now.</div>
-      <% } else { %>
-        <div class="asha-list">
-          <% pending.forEach(asha => { %>
-            <div class="asha-row">
-              <div class="asha-row-info">
-                <span class="name"><%= asha.name %></span>
-                <span class="meta"><%= asha.mobile %> &middot; <%= asha.district || "District not set" %> &middot; Code: <%= asha.employee_code || "—" %></span>
-              </div>
-              <div class="asha-row-actions">
-                <a href="/admin/asha/<%= asha.id %>" class="admin-btn ghost small">Review</a>
-              </div>
-            </div>
-          <% }) %>
+    <div class="card mb-4">
+      <div class="row g-0 text-center">
+        <div class="col-4 py-3 border-end">
+          <div class="h3 mb-0 text-warning"><%= counts.pending %></div>
+          <div class="small text-body-secondary">Awaiting review</div>
         </div>
-      <% } %>
+        <div class="col-4 py-3 border-end">
+          <div class="h3 mb-0 text-success"><%= counts.approved %></div>
+          <div class="small text-body-secondary">Approved ASHAs</div>
+        </div>
+        <div class="col-4 py-3">
+          <div class="h3 mb-0 text-danger"><%= counts.rejected %></div>
+          <div class="small text-body-secondary">Rejected</div>
+        </div>
+      </div>
     </div>
 
-    <!-- Approved -->
-    <div class="admin-tab-panel" id="panel-approved">
-      <% if (approved.length === 0) { %>
-        <div class="empty-state">No approved ASHAs yet.</div>
-      <% } else { %>
-        <div class="asha-list">
-          <% approved.forEach(asha => { %>
-            <div class="asha-row">
-              <div class="asha-row-info">
-                <span class="name"><%= asha.name %> <span class="status-pill approved">Approved</span></span>
-                <span class="meta"><%= asha.mobile %> &middot; <%= asha.district || "District not set" %> &middot; Code: <%= asha.employee_code || "—" %></span>
-              </div>
-              <div class="asha-row-actions">
-                <a href="/admin/asha/<%= asha.id %>" class="admin-btn ghost small">View</a>
-              </div>
-            </div>
-          <% }) %>
-        </div>
-      <% } %>
-    </div>
+    <ul class="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#panel-pending" aria-controls="panel-pending" aria-selected="true">
+          Pending <span class="ms-1 text-body-secondary"><%= pending.length %></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#panel-approved" aria-controls="panel-approved" aria-selected="false">
+          Approved <span class="ms-1 text-body-secondary"><%= approved.length %></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#panel-rejected" aria-controls="panel-rejected" aria-selected="false">
+          Rejected <span class="ms-1 text-body-secondary"><%= rejected.length %></span>
+        </button>
+      </li>
+    </ul>
 
-    <!-- Rejected -->
-    <div class="admin-tab-panel" id="panel-rejected">
-      <% if (rejected.length === 0) { %>
-        <div class="empty-state">No rejected registrations.</div>
-      <% } else { %>
-        <div class="asha-list">
-          <% rejected.forEach(asha => { %>
-            <div class="asha-row">
-              <div class="asha-row-info">
-                <span class="name"><%= asha.name %> <span class="status-pill rejected">Rejected</span></span>
-                <span class="meta"><%= asha.mobile %> &middot; <%= asha.district || "District not set" %></span>
-              </div>
-              <div class="asha-row-actions">
-                <a href="/admin/asha/<%= asha.id %>" class="admin-btn ghost small">View</a>
-              </div>
-            </div>
-          <% }) %>
-        </div>
-      <% } %>
+    <div class="tab-content pt-3">
+      <div class="tab-pane show active" id="panel-pending" role="tabpanel">
+        <% if (pending.length === 0) { %>
+          <p class="text-body-secondary py-4 mb-0">No pending registrations right now.</p>
+        <% } else { %>
+          <%- include("includes/adminAshaTable", { rows: pending, actionLabel: "Review", showCode: true }) %>
+        <% } %>
+      </div>
+
+      <div class="tab-pane" id="panel-approved" role="tabpanel">
+        <% if (approved.length === 0) { %>
+          <p class="text-body-secondary py-4 mb-0">No approved ASHAs yet.</p>
+        <% } else { %>
+          <%- include("includes/adminAshaTable", { rows: approved, actionLabel: "View", showCode: true, statusLabel: "Approved", statusClass: "text-success" }) %>
+        <% } %>
+      </div>
+
+      <div class="tab-pane" id="panel-rejected" role="tabpanel">
+        <% if (rejected.length === 0) { %>
+          <p class="text-body-secondary py-4 mb-0">No rejected registrations.</p>
+        <% } else { %>
+          <%- include("includes/adminAshaTable", { rows: rejected, actionLabel: "View", showCode: false, statusLabel: "Rejected", statusClass: "text-danger" }) %>
+        <% } %>
+      </div>
     </div>
   </main>
 
-  <script src="/admin.js"></script>
+  <%- include("includes/bootstrapJs") %>
 </body>
 </html>

@@ -1,27 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title><%= status %> — MatriCare</title>
-    <style>
-      body { font-family: system-ui, sans-serif; background: #faf6f2; color: #3b2f2f;
-             display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-      .box { text-align: center; padding: 32px; max-width: 420px; }
-      h1 { font-size: 3.5rem; margin: 0 0 8px; }
-      p { font-size: 1.05rem; margin: 8px 0; }
-      small { color: #8a7b7b; }
-      a { color: #b5566b; text-decoration: none; font-weight: 600; }
-    </style>
+    <%- include("includes/head", { title: status + " — MatriCare" }) %>
   </head>
   <body>
-    <div class="box">
-      <h1><%= status %></h1>
-      <p><%= message %></p>
-      <% if (typeof requestId !== "undefined" && requestId) { %>
-        <p><small>Reference: <%= requestId %></small></p>
-      <% } %>
-      <p><a href="<%= typeof homeUrl !== 'undefined' ? homeUrl : '/' %>">&larr; Back to home</a></p>
-    </div>
+    <main class="container">
+      <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-12 col-sm-9 col-md-6 col-lg-5 text-center py-5">
+          <p class="small text-body-secondary mb-2">Error <%= status %></p>
+          <h1 class="page-title mb-3"><%= message %></h1>
+          <% if (typeof requestId !== "undefined" && requestId) { %>
+            <p class="small text-body-secondary mb-4">Reference: <%= requestId %></p>
+          <% } %>
+          <a class="btn btn-primary" href="<%= typeof homeUrl !== 'undefined' ? homeUrl : '/' %>">&larr; Back to home</a>
+        </div>
+      </div>
+    </main>
   </body>
 </html>

@@ -1,26 +1,20 @@
 <%#
-  Shared "Verified Sources" block shown at the bottom of the Nutrition and
-  Yoga pages. Pass: sourcesIntro, sources [{ org, title, url }], sourcesNote.
+  "Verified sources" block for the Nutrition and Yoga pages.
+  Pass: sourcesIntro, sources [{ org, title, url }], sourcesNote.
 %>
-<section class="sources-section" id="sources" aria-labelledby="sourcesHeading">
-  <div class="sources-head">
-    <span class="sources-badge">Verified Sources</span>
-    <h2 class="sources-title" id="sourcesHeading">Where this information comes from</h2>
-    <p class="sources-intro"><%= sourcesIntro %></p>
-  </div>
+<section class="mt-5" id="sources" aria-labelledby="sourcesHeading">
+  <h2 class="section-title mb-1" id="sourcesHeading">Where this information comes from</h2>
+  <p class="small text-body-secondary"><%= sourcesIntro %></p>
 
-  <ol class="sources-list">
-    <% sources.forEach((s, i) => { %>
-      <li class="source-item">
-        <span class="source-num"><%= i + 1 %></span>
-        <div class="source-body">
-          <div class="source-org"><%= s.org %></div>
-          <div class="source-doc">&ldquo;<%= s.title %>&rdquo;</div>
-          <a class="source-link" href="<%= s.url %>" target="_blank" rel="noopener noreferrer"><%= s.url %></a>
-        </div>
+  <ol class="small ps-3">
+    <% sources.forEach((s) => { %>
+      <li class="mb-2">
+        <strong><%= s.org %></strong><br />
+        &ldquo;<%= s.title %>&rdquo;<br />
+        <a class="text-break" href="<%= s.url %>" target="_blank" rel="noopener noreferrer"><%= s.url %></a>
       </li>
     <% }) %>
   </ol>
 
-  <p class="sources-note"><%= sourcesNote %></p>
+  <p class="text-meta"><%= sourcesNote %></p>
 </section>
