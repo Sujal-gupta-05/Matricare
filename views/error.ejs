@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include("includes/head", { title: status + " — MatriCare" }) %>
+  </head>
+  <body>
+    <main class="container">
+      <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-12 col-sm-9 col-md-6 col-lg-5 text-center py-5">
+          <p class="small text-body-secondary mb-2">Error <%= status %></p>
+          <h1 class="page-title mb-3"><%= message %></h1>
+          <% if (typeof requestId !== "undefined" && requestId) { %>
+            <p class="small text-body-secondary mb-4">Reference: <%= requestId %></p>
+          <% } %>
+          <a class="btn btn-primary" href="<%= typeof homeUrl !== 'undefined' ? homeUrl : '/' %>">&larr; Back to home</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

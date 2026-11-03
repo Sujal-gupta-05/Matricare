@@ -1,0 +1,15 @@
+<%#
+  Status label with one meaning per colour:
+  green = normal/done, amber = needs attention, red = urgent,
+  blue = informational, grey = inactive. Pass: status (text shown) and optionally badgeTone to force a colour
+  (success, warning, danger, info, secondary).
+%>
+<%
+  const TONES = {
+    pending: "warning", confirmed: "info", completed: "success", cancelled: "secondary",
+    "no risk": "success", "low risk": "success", "mid risk": "warning", "high risk": "danger",
+    approved: "success", rejected: "danger",
+  };
+  const resolved = typeof badgeTone !== "undefined" ? badgeTone : (TONES[String(status).toLowerCase()] || "secondary");
+%>
+<span class="badge bg-<%= resolved %>-subtle text-<%= resolved %>-emphasis border border-<%= resolved %>-subtle"><%= status %></span>

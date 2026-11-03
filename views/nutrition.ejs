@@ -1,118 +1,98 @@
+<%
+  const trimesters = [
+    { n: 1, weeks: "Weeks 1–12", ordinal: "1st", tag: "Folic Acid & Food Safety" },
+    { n: 2, weeks: "Weeks 13–27", ordinal: "2nd", tag: "Iron, Protein & Calcium" },
+    { n: 3, weeks: "Weeks 28–40", ordinal: "3rd", tag: "Calcium, Vitamin D & DHA" },
+  ];
+  const detailTabs = [
+    ["overview", "Overview"], ["produce", "Fruits & Vegetables"], ["protein", "Protein, Dairy & Fish"],
+    ["street", "Fast & Street Food"], ["sweets", "Sweet / Sugary Foods"], ["avoid", "Foods to Avoid"],
+  ];
+  const cravings = [
+    ["sweet", "Sweet"], ["salty", "Salty"], ["cold", "Cold / Icy"], ["junk", "Junk Food"],
+    ["sour", "Sour"], ["spicy", "Spicy"], ["meat", "Meat / Protein"], ["crunchy", "Crunchy"],
+  ];
+%>
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MatriCare - Nutrition</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="dash.css" />
-    <link rel="stylesheet" href="nutrition.css" />
-  </head>
-  <body>
-    <div id="sidebarOverlay" class="sidebar-overlay"></div>
-    <%- include("includes/topbar.ejs") %>
-    <%- include("includes/sidebar.ejs") %>
+<head>
+  <%- include("includes/head", { title: "MatriCare - Nutrition", styles: ["/app.css", "/nutrition.css"] }) %>
+</head>
+<body class="app">
+  <%- include("includes/appNav", { active: "nutrition" }) %>
 
-    <div class="main-content" id="mainContent">
-      <%- include("includes/pageHero.ejs", { pageBadge: "Nutrition Guide", pageTitle: "Pregnancy <em>Nutrition</em>", pageSub: "A trimester-wise nutrition guide compiled from verified medical sources." }) %>
+  <main class="app-main">
+    <%- include("includes/pageHeader", { title: "Pregnancy Nutrition", sub: "A trimester-wise nutrition guide compiled from verified medical sources." }) %>
 
-      <section class="trim-section">
-        <div class="trim-intro">
-          <p class="trim-label">Choose below</p>
-          <h2 class="trim-heading">Which trimester are you in?</h2>
-        </div>
-        <div class="trim-cards">
-          <button class="trim-card" data-trim="1">
-            <div class="trim-card-bg bg1"></div>
-            <span class="trim-week">Weeks 1–12</span>
-            <span class="trim-num">1<sup>st</sup></span>
-            <span class="trim-name">Trimester</span>
-            <span class="trim-tag">Folic Acid &amp; Food Safety</span>
-            <div class="trim-arrow">&#8594;</div>
-          </button>
-          <button class="trim-card" data-trim="2">
-            <div class="trim-card-bg bg2"></div>
-            <span class="trim-week">Weeks 13–27</span>
-            <span class="trim-num">2<sup>nd</sup></span>
-            <span class="trim-name">Trimester</span>
-            <span class="trim-tag">Iron, Protein &amp; Calcium</span>
-            <div class="trim-arrow">&#8594;</div>
-          </button>
-          <button class="trim-card" data-trim="3">
-            <div class="trim-card-bg bg3"></div>
-            <span class="trim-week">Weeks 28–40</span>
-            <span class="trim-num">3<sup>rd</sup></span>
-            <span class="trim-name">Trimester</span>
-            <span class="trim-tag">Calcium, Vitamin D &amp; DHA</span>
-            <div class="trim-arrow">&#8594;</div>
-          </button>
-        </div>
-      </section>
-
-      <section class="detail-section" id="detailSection">
-        <div class="detail-panel" id="detailPanel">
-          <button class="back-btn" id="backBtn">&#8592; Change Trimester</button>
-          <div class="panel-trim-title" id="panelTrimTitle"></div>
-          <div class="panel-tabs" id="panelTabs">
-            <button class="ptab active" data-ptab="overview">&#x1F4CA; Overview</button>
-            <button class="ptab" data-ptab="produce">&#x1F957; Fruits &amp; Vegetables</button>
-            <button class="ptab" data-ptab="protein">&#x1F969; Protein, Dairy &amp; Fish</button>
-            <button class="ptab" data-ptab="street">&#x1F35F; Fast &amp; Street Food</button>
-            <button class="ptab" data-ptab="sweets">&#x1F36C; Sweet / Sugary Foods</button>
-            <button class="ptab" data-ptab="avoid">&#x1F6AB; Foods to Avoid</button>
+    <section aria-labelledby="trimHeading">
+      <h2 class="section-title mb-3" id="trimHeading">Which trimester are you in?</h2>
+      <div class="row row-cols-1 row-cols-md-3 g-3">
+        <% trimesters.forEach((t) => { %>
+          <div class="col">
+            <button type="button" class="card trim-card w-100 text-start p-3" data-trim="<%= t.n %>">
+              <span class="text-meta"><%= t.weeks %></span>
+              <span class="fs-5 fw-semibold"><%= t.ordinal %> Trimester</span>
+              <span class="small text-body-secondary"><%= t.tag %></span>
+            </button>
           </div>
-          <div class="ptab-content active" id="ptab-overview"></div>
-          <div class="ptab-content" id="ptab-produce"></div>
-          <div class="ptab-content" id="ptab-protein"></div>
-          <div class="ptab-content" id="ptab-street"></div>
-          <div class="ptab-content" id="ptab-sweets"></div>
-          <div class="ptab-content" id="ptab-avoid"></div>
-        </div>
-      </section>
-
-      <%- include("includes/sources.ejs", {
-        sourcesIntro: "The information on this page has been compiled and cross-checked against the following three authoritative medical sources.",
-        sources: [
-          { org: "ACOG — American College of Obstetricians and Gynecologists", title: "Nutrition During Pregnancy", url: "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy" },
-          { org: "CDC — Centers for Disease Control and Prevention", title: "Safer Food Choices for Pregnant Women", url: "https://www.cdc.gov/food-safety/foods/pregnant-women.html" },
-          { org: "FDA — U.S. Food and Drug Administration", title: "Food Safety for Pregnant Women and Their Unborn Babies", url: "https://www.fda.gov/food/people-risk-foodborne-illness/food-safety-pregnant-women-and-their-unborn-babies" }
-        ],
-        sourcesNote: "This guide is for educational use and is not a substitute for personalized medical advice. Always consult an OB/GYN or licensed healthcare provider."
-      }) %>
-
-      <%- include("includes/pageFooter.ejs") %>
-    </div>
-
-    <button class="craving-fab" id="cravingFab">
-      <span>&#x1F924;</span>
-      <span>Craving something?</span>
-    </button>
-
-    <div class="craving-overlay" id="cravingOverlay"></div>
-
-    <div class="craving-drawer" id="cravingDrawer">
-      <div class="drawer-handle"></div>
-      <div class="drawer-header">
-        <div>
-          <h3 class="drawer-title">What are you craving?</h3>
-          <p class="drawer-sub">Pick one - we will give you a healthy swap right away.</p>
-        </div>
-        <button class="drawer-close" id="drawerClose">&#x2715;</button>
+        <% }) %>
       </div>
-      <div class="craving-chips" id="cravingChips">
-        <button class="chip" data-craving="sweet">&#x1F36B; Sweet</button>
-        <button class="chip" data-craving="salty">&#x1F9C2; Salty</button>
-        <button class="chip" data-craving="cold">&#x1F366; Cold / Icy</button>
-        <button class="chip" data-craving="junk">&#x1F35F; Junk Food</button>
-        <button class="chip" data-craving="sour">&#x1F34B; Sour</button>
-        <button class="chip" data-craving="spicy">&#x1F336;&#xFE0F; Spicy</button>
-        <button class="chip" data-craving="meat">&#x1F969; Meat / Protein</button>
-        <button class="chip" data-craving="crunchy">&#x1F968; Crunchy</button>
-      </div>
-      <div class="craving-result" id="cravingResult"></div>
-    </div>
+    </section>
 
-    <script src="dash.js"></script>
-    <script src="nutrition.js"></script>
-  </body>
+    <section class="mt-4" id="detailSection" aria-labelledby="panelTrimTitle" hidden>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="section-title mb-0" id="panelTrimTitle"></h2>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="backBtn">Change Trimester</button>
+      </div>
+
+      <ul class="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap" role="tablist">
+        <% detailTabs.forEach(([key, label], i) => { %>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link<%= i === 0 ? ' active' : '' %>" id="ptabBtn-<%= key %>" type="button" role="tab"
+              data-bs-toggle="tab" data-bs-target="#ptab-<%= key %>" aria-controls="ptab-<%= key %>" aria-selected="<%= i === 0 %>"><%= label %></button>
+          </li>
+        <% }) %>
+      </ul>
+      <div class="tab-content pt-3">
+        <% detailTabs.forEach(([key], i) => { %>
+          <div class="tab-pane<%= i === 0 ? ' show active' : '' %>" id="ptab-<%= key %>" role="tabpanel"></div>
+        <% }) %>
+      </div>
+    </section>
+
+    <%- include("includes/sources", {
+      sourcesIntro: "The information on this page has been compiled and cross-checked against the following three authoritative medical sources.",
+      sources: [
+        { org: "ACOG — American College of Obstetricians and Gynecologists", title: "Nutrition During Pregnancy", url: "https://www.acog.org/womens-health/faqs/nutrition-during-pregnancy" },
+        { org: "CDC — Centers for Disease Control and Prevention", title: "Safer Food Choices for Pregnant Women", url: "https://www.cdc.gov/food-safety/foods/pregnant-women.html" },
+        { org: "FDA — U.S. Food and Drug Administration", title: "Food Safety for Pregnant Women and Their Unborn Babies", url: "https://www.fda.gov/food/people-risk-foodborne-illness/food-safety-pregnant-women-and-their-unborn-babies" }
+      ],
+      sourcesNote: "This guide is for educational use and is not a substitute for personalized medical advice. Always consult an OB/GYN or licensed healthcare provider."
+    }) %>
+  </main>
+
+  <button type="button" class="btn btn-primary position-fixed bottom-0 end-0 m-3 shadow-sm" id="cravingFab"
+    data-bs-toggle="offcanvas" data-bs-target="#cravingDrawer" aria-controls="cravingDrawer">Craving something?</button>
+
+  <div class="offcanvas offcanvas-bottom craving-drawer" tabindex="-1" id="cravingDrawer" aria-labelledby="cravingTitle">
+    <div class="offcanvas-header">
+      <div>
+        <h2 class="h5 mb-0" id="cravingTitle">What are you craving?</h2>
+        <p class="small text-body-secondary mb-0">Pick one - we will give you a healthy swap right away.</p>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div class="d-flex flex-wrap gap-2 mb-3" id="cravingChips">
+        <% cravings.forEach(([key, label]) => { %>
+          <button type="button" class="btn btn-outline-secondary btn-sm chip" data-craving="<%= key %>"><%= label %></button>
+        <% }) %>
+      </div>
+      <div id="cravingResult" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <%- include("includes/appScripts") %>
+  <script type="module" src="/nutrition.js"></script>
+</body>
 </html>

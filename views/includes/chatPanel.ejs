@@ -1,0 +1,25 @@
+<%#
+  Chat window shared by the mother and ASHA pages (behaviour in public/chat.js).
+  Pass: roomId, userId, name, sub.
+%>
+<section class="chat-shell card" id="chatRoot" data-room-id="<%= roomId %>" data-user-id="<%= userId %>">
+  <header class="chat-header">
+    <span class="avatar" aria-hidden="true"><%= name.charAt(0).toUpperCase() %></span>
+    <div class="min-w-0">
+      <div class="fw-semibold text-truncate"><%= name %></div>
+      <div class="text-meta text-truncate"><%= sub %></div>
+    </div>
+  </header>
+
+  <div class="chat-messages" id="chatMessages" aria-live="polite">
+    <p class="chat-empty">Loading conversation…</p>
+  </div>
+
+  <p class="chat-status" id="chatStatus" role="status" hidden></p>
+
+  <form class="chat-input-row" id="chatForm">
+    <label for="chatInput" class="visually-hidden">Message</label>
+    <input type="text" id="chatInput" class="form-control" placeholder="Type a message…" autocomplete="off" required />
+    <button type="submit" class="btn btn-primary" aria-label="Send"><%- include("icon", { name: "send", size: 16 }) %></button>
+  </form>
+</section>

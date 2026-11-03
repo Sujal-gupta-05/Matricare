@@ -1,0 +1,3 @@
+<%# Success / error messages passed in the query string. Pass: error, success (either may be empty). %>
+<% if (typeof error !== "undefined" && error) { %><div class="alert alert-danger" role="alert"><%= error %></div><% } %>
+<% if (typeof success !== "undefined" && success) { %><div class="alert alert-success" role="alert"><%= success %></div><% } %>

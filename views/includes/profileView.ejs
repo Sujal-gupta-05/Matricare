@@ -1,0 +1,9 @@
+<%# Read-only profile details. Pass: items = [[label, value], ...]. %>
+<dl class="row row-cols-1 row-cols-sm-2 g-3 mb-0">
+  <% items.forEach(([label, value]) => { %>
+    <div class="col">
+      <dt class="text-meta fw-medium mb-1"><%= label %></dt>
+      <dd class="mb-0 text-break"><%= value %></dd>
+    </div>
+  <% }) %>
+</dl>

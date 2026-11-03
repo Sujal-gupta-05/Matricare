@@ -1,0 +1,157 @@
+/* Login and signup. Loads after Bootstrap, tokens.css and base.css.
+   Below 992px only the form shows; from 992px a context column sits beside it. */
+.auth-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.auth-aside {
+  display: none;
+}
+
+.auth-main {
+  flex: 1;
+  padding: 1.5rem 1.25rem 3rem;
+  background: var(--mc-surface);
+}
+
+.auth-panel {
+  max-width: 26rem;
+  margin: 0 auto;
+}
+
+@media (min-width: 992px) {
+  .auth-layout {
+    display: grid;
+    grid-template-columns: minmax(22rem, 5fr) 7fr;
+  }
+
+  /* Both columns start at the same height, so the logo and the form heading share a top line.
+     The form is anchored near the top (not centred) so it doesn't jump between signup steps. */
+  .auth-aside {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(3rem, 14vh, 7rem) 3rem 3rem;
+    background: var(--mc-accent-soft);
+    border-right: 1px solid var(--mc-border);
+  }
+
+  .auth-main {
+    padding: clamp(3rem, 14vh, 7rem) 3rem 3rem;
+  }
+}
+
+.auth-aside-body {
+  max-width: 28rem;
+  padding-top: 3.5rem;
+}
+
+.auth-statement {
+  margin-bottom: 1rem;
+  font-size: clamp(2rem, 1.4rem + 1.6vw, 2.75rem);
+  line-height: 1.15;
+}
+
+/* ── Form controls: 44px touch targets, 16px text (stops iOS zooming on focus) ── */
+.auth-form .form-control,
+.auth-form .btn {
+  min-height: 2.75rem;
+}
+
+.auth-form .form-label {
+  font-size: var(--mc-fs-body);
+}
+
+/* ── Signup stepper ──────────────────────────────────────────────── */
+.auth-steps {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-steps li {
+  flex: 1;
+  padding-top: 0.5rem;
+  border-top: 3px solid var(--mc-border);
+  font-size: var(--mc-fs-secondary);
+  color: var(--mc-text-muted);
+}
+
+.auth-steps .is-done,
+.auth-steps .is-current {
+  border-top-color: var(--mc-accent);
+}
+
+.auth-steps .is-current {
+  font-weight: 600;
+  color: var(--mc-heading);
+}
+
+/* ── Role choice: radio rows with a filled check mark when selected ── */
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-border-strong);
+  border-radius: var(--mc-radius);
+  cursor: pointer;
+  transition: border-color var(--mc-motion) ease, background-color var(--mc-motion) ease;
+}
+
+.role-option:hover {
+  border-color: var(--mc-accent);
+}
+
+.role-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: transparent;
+  border: 2px solid var(--mc-border-strong);
+  border-radius: 50%;
+}
+
+.btn-check:checked + .role-option {
+  background: var(--mc-accent-soft);
+  border-color: var(--mc-accent);
+  box-shadow: inset 0 0 0 1px var(--mc-accent);
+}
+
+.btn-check:checked + .role-option .role-mark {
+  color: #fff;
+  background: var(--mc-accent);
+  border-color: var(--mc-accent);
+}
+
+.btn-check:focus-visible + .role-option {
+  outline: 2px solid var(--mc-accent);
+  outline-offset: 2px;
+}
+
+/* ── Password strength: the label always says it in words too ── */
+.strength-label {
+  min-width: 3.5rem;
+  text-align: right;
+}
+
+.meter.is-weak::-webkit-progress-value { background: var(--mc-danger); }
+.meter.is-fair::-webkit-progress-value,
+.meter.is-good::-webkit-progress-value { background: var(--mc-warn); }
+.meter.is-strong::-webkit-progress-value { background: var(--mc-ok); }
+.meter.is-weak::-moz-progress-bar { background: var(--mc-danger); }
+.meter.is-fair::-moz-progress-bar,
+.meter.is-good::-moz-progress-bar { background: var(--mc-warn); }
+.meter.is-strong::-moz-progress-bar { background: var(--mc-ok); }
+
+@media (prefers-reduced-motion: reduce) {
+  .role-option {
+    transition: none;
+  }
+}

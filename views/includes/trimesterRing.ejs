@@ -1,0 +1,89 @@
+<%#
+  Pregnancy progress ring (profile page and dashboard). The ONE place for the trimester boundaries and the arc geometry.
+  Pass: week     the server's profile.pregnancy_week (utils/pregnancy.js derives it from due_date on every read)
+        dueDate  profile.due_date
+        actionHref + actionLabel (optional): offered when progress can't be shown
+  It never invents a week or due date. With no usable data it explains why instead of drawing a ring.
+%>
+<%
+  // Trimesters as inclusive week ranges. 13/14/13 is the original ring's split (ACOG counts the first trimester
+  // through week 13). The Nutrition and Yoga guides say 1–12 / 13–27 / 28–40; to match them, change the numbers here.
+  const TRIMESTERS = [
+    { n: 1, ordinal: "1st", from: 1, to: 13 },
+    { n: 2, ordinal: "2nd", from: 14, to: 27 },
+    { n: 3, ordinal: "3rd", from: 28, to: 40 },
+  ];
+  const FULL_TERM = 40;
+  const MAX_WEEK = 42; // utils/pregnancy.js stops counting at 42, so 42 means "42 or later"
+  const RADIUS = 80;
+  const GAP = 5; // visible gap between trimester segments, in arc length
+  const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+  // Callers may leave either value out; treat that the same as "unknown".
+  const weekInput = typeof week !== "undefined" ? week : null;
+  const dueInput = typeof dueDate !== "undefined" ? dueDate : null;
+
+  const weekNumber = Number(weekInput);
+  const due = dueInput ? new Date(dueInput) : null;
+  const hasDueDate = due !== null && !Number.isNaN(due.getTime());
+  const hasWeek = Number.isInteger(weekNumber) && weekNumber >= 1 && weekNumber <= MAX_WEEK;
+  const available = hasDueDate && hasWeek;
+  const pastDue = available && weekNumber > FULL_TERM;
+  const current = available ? TRIMESTERS.find((t) => weekNumber >= t.from && weekNumber <= t.to) || TRIMESTERS[2] : null;
+
+  const arcs = TRIMESTERS.map((t) => {
+    const weeks = t.to - t.from + 1;
+    const visibleLength = (weeks / FULL_TERM) * CIRCUMFERENCE - GAP;
+    const completedWeeks = available ? Math.max(0, Math.min(weeks, weekNumber - (t.from - 1))) : 0;
+    const filledLength = (visibleLength * completedWeeks) / weeks;
+    return {
+      ...t,
+      offset: -(((t.from - 1) / FULL_TERM) * CIRCUMFERENCE).toFixed(2),
+      track: `${visibleLength.toFixed(2)} ${(CIRCUMFERENCE - visibleLength).toFixed(2)}`,
+      fill: `${filledLength.toFixed(2)} ${(CIRCUMFERENCE - filledLength).toFixed(2)}`,
+    };
+  });
+
+  const weekLabel = weekNumber === MAX_WEEK ? MAX_WEEK + "+" : String(weekNumber);
+  const statusText = pastDue ? "Past your expected due date" : available ? current.ordinal + " trimester" : "";
+  const dueText = hasDueDate ? due.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "";
+  const reason = dueInput && !hasDueDate
+    ? "Your due date couldn't be read. Re-enter your pregnancy week in your profile."
+    : hasDueDate && !hasWeek
+      ? "Your pregnancy week couldn't be worked out from your due date."
+      : "Add your pregnancy week in your profile to see your progress.";
+%>
+<% if (!available) { %>
+  <div>
+    <p class="fw-semibold mb-1">Progress isn't available yet</p>
+    <p class="small text-body-secondary<%= typeof actionHref !== "undefined" && actionHref ? " mb-3" : " mb-0" %>"><%= reason %></p>
+    <% if (typeof actionHref !== "undefined" && actionHref) { %><a href="<%= actionHref %>" class="btn btn-primary btn-sm"><%= actionLabel %></a><% } %>
+  </div>
+<% } else { %>
+  <div class="trimester-ring">
+    <svg class="trimester-ring-svg" viewBox="0 0 200 200" role="img" aria-labelledby="ringTitle">
+      <title id="ringTitle">Pregnancy progress: week <%= weekLabel %><%= pastDue ? "" : " of " + FULL_TERM %>, <%= pastDue ? "past the expected due date" : current.ordinal + " trimester" %>.</title>
+      <g transform="rotate(-90 100 100)" fill="none" stroke-width="16">
+        <% arcs.forEach((a) => { %>
+          <circle class="ring-track" cx="100" cy="100" r="<%= RADIUS %>" stroke-dasharray="<%= a.track %>" stroke-dashoffset="<%= a.offset %>" />
+          <circle class="ring-fill-<%= a.n %>" cx="100" cy="100" r="<%= RADIUS %>" stroke-dasharray="<%= a.fill %>" stroke-dashoffset="<%= a.offset %>" />
+        <% }) %>
+      </g>
+      <text class="ring-eyebrow" x="100" y="86" text-anchor="middle">Week</text>
+      <text class="ring-week" x="100" y="121" text-anchor="middle"><%= weekLabel %></text>
+      <text class="ring-of" x="100" y="143" text-anchor="middle"><%= pastDue ? "past 40" : "of " + FULL_TERM %></text>
+    </svg>
+
+    <div class="trimester-ring-info">
+      <p class="fw-semibold mb-1"><%= statusText %></p>
+      <p class="small text-body-secondary mb-0">Expected due date: <%= dueText %></p>
+      <ul class="ring-legend">
+        <% TRIMESTERS.forEach((t) => { %>
+          <li<%- available && t.n === current.n ? ' aria-current="true"' : "" %>>
+            <span class="tri-swatch tri-swatch-<%= t.n %>"></span><%= t.ordinal %> trimester · weeks <%= t.from %>–<%= t.to %>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+<% } %>

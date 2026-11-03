@@ -9,7 +9,7 @@
 - `controllers/adminController.js`
 - `routes/adminRoutes.js`
 - `scripts/createAdmin.js`
-- `public/admin.css`, `public/admin.js`
+- `public/adminReview.js`
 - `views/adminLogin.ejs`, `views/adminDashboard.ejs`, `views/adminAshaDetail.ejs`, `views/ashaPendingApproval.ejs`
 
 **Modified files** (copy over your existing ones)

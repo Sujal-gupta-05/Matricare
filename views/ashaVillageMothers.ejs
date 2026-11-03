@@ -1,144 +1,130 @@
+<%
+  const filters = [
+    { key: "all", label: "All" },
+    { key: "unassigned", label: "Unassigned" },
+    { key: "mine", label: "Assigned to me" },
+    { key: "other", label: "Other ASHA" },
+  ];
+  const assignmentTone = { unassigned: "warning", mine: "success", other: "secondary" };
+%>
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MatriCare — Village Mothers</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/dash.css" />
-    <link rel="stylesheet" href="/history.css" />
-    <link rel="stylesheet" href="/asha.css" />
-  </head>
-  <body>
-    <div id="sidebarOverlay" class="sidebar-overlay"></div>
-    <%- include("includes/topbar.ejs") %>
-    <%- include("includes/sidebarAsha.ejs") %>
+<head>
+  <%- include("includes/head", { title: "MatriCare — Village Mothers", styles: ["/app.css"] }) %>
+</head>
+<body class="app">
+  <%- include("includes/appNav", { active: "asha-village" }) %>
 
-    <main class="main-content">
-      <div class="history-page">
+  <main class="app-main">
+    <%- include("includes/pageHeader", { title: "Mothers in " + ashaProfile.village, sub: "Every registered mother in your area — and whether an ASHA worker has been assigned to her yet." }) %>
 
-        <a href="/asha/home" class="back-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="13" height="13"><polyline points="15 18 9 12 15 6"/></svg>
-          Back to Dashboard
-        </a>
+    <%- include("includes/flash", { error, success }) %>
 
-        <%- include("includes/pageHero.ejs", { pageBadge: "Village Mothers", pageTitle: 'Mothers in <em>' + ashaProfile.village + '</em>', pageSub: "Every registered mother in your area — and whether an ASHA worker has been assigned to her yet." }) %>
+    <div class="btn-group mb-3" role="group" aria-label="Area">
+      <a href="/asha/village-mothers?scope=village&status=<%= filter %>" class="btn btn-outline-secondary btn-sm<%= areaScope === 'village' ? ' active' : '' %>">
+        <%= ashaProfile.village %>, <%= ashaProfile.district %>
+      </a>
+      <a href="/asha/village-mothers?scope=pincode&status=<%= filter %>" class="btn btn-outline-secondary btn-sm<%= areaScope === 'pincode' ? ' active' : '' %>">
+        Whole pincode <%= ashaProfile.pincode || '' %>
+      </a>
+    </div>
 
-        <% if (error) { %><div class="form-msg error"><%= error %></div><% } %>
-        <% if (success) { %><div class="form-msg success"><%= success %></div><% } %>
-
-        <!-- Scope toggle: exact village vs whole pincode -->
-        <div class="vm-scope">
-          <a href="/asha/village-mothers?scope=village&status=<%= filter %>" class="vm-scope-btn <%= areaScope === 'village' ? 'active' : '' %>">
-            📍 <%= ashaProfile.village %>, <%= ashaProfile.district %>
+    <ul class="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap mb-3">
+      <% filters.forEach((t) => { %>
+        <li class="nav-item">
+          <a href="/asha/village-mothers?scope=<%= areaScope %>&status=<%= t.key %>" class="nav-link<%= filter === t.key ? ' active' : '' %>">
+            <%= t.label %> <span class="ms-1 text-body-secondary"><%= counts[t.key] %></span>
           </a>
-          <a href="/asha/village-mothers?scope=pincode&status=<%= filter %>" class="vm-scope-btn <%= areaScope === 'pincode' ? 'active' : '' %>">
-            Whole pincode <%= ashaProfile.pincode || '' %>
-          </a>
-        </div>
+        </li>
+      <% }) %>
+    </ul>
 
-        <!-- Status summary + filter tabs -->
-        <div class="vm-tabs">
-          <% [
-            { key: 'all',        label: 'All' },
-            { key: 'unassigned', label: 'Unassigned' },
-            { key: 'mine',       label: 'Assigned to me' },
-            { key: 'other',      label: 'Other ASHA' },
-          ].forEach(t => { %>
-            <a href="/asha/village-mothers?scope=<%= areaScope %>&status=<%= t.key %>"
-               class="vm-tab <%= filter === t.key ? 'active' : '' %> vm-tab-<%= t.key %>">
-              <%= t.label %> <span class="vm-count"><%= counts[t.key] %></span>
-            </a>
-          <% }) %>
-        </div>
+    <% if (areaScope === 'pincode') { %>
+      <p class="small text-body-secondary">Pincode view is read-only — switch back to your village to assign a mother to yourself.</p>
+    <% } %>
 
-        <% if (areaScope === 'pincode') { %>
-          <div class="vm-note">Pincode view is read-only — switch back to your village to assign a mother to yourself.</div>
-        <% } %>
-
-        <% if (mothers.length === 0) { %>
-          <div class="empty-state">
-            <div class="empty-icon">🏡</div>
-            <h3>No mothers to show here</h3>
-            <p>
-              <% if (counts.all === 0) { %>
-                No registered mothers have <%= areaScope === 'pincode' ? 'this pincode' : 'this village' %> on their profile yet.
-              <% } else { %>
-                No mothers match this filter.
-              <% } %>
-              <% if (missingLocation > 0) { %>
-                <br /><%= missingLocation %> registered mother<%= missingLocation === 1 ? '' : 's' %> haven't added a location yet, so they can't appear in any list.
-              <% } %>
-            </p>
-          </div>
-        <% } else { %>
-          <div class="mothers-grid">
-            <% mothers.forEach(m => { %>
-              <div class="mother-card">
-                <div class="mc-top">
-                  <div class="mc-avatar"><%= m.name.charAt(0).toUpperCase() %></div>
-                  <div>
-                    <div class="mc-name"><%= m.name %></div>
-                    <div class="mc-sub">
-                      <%# Contact number is only shown for mothers who are mine or unassigned %>
-                      <% if (m.assignment !== 'other') { %><%= m.mobile %><% } else { %>📍 <%= m.village %><% } %>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="mc-meta">
-                  <% if (m.pregnancy_week) { %><span class="mc-meta-item">Week <%= m.pregnancy_week %></span><% } %>
-                  <% if (m.due_date) { %><span class="mc-meta-item">Due <%= new Date(m.due_date).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %></span><% } %>
-                  <% if (areaScope === 'pincode' && m.assignment !== 'other') { %><span class="mc-meta-item">📍 <%= m.village %></span><% } %>
-                </div>
-
-                <!-- Assignment status -->
-                <% if (m.assignment === 'unassigned') { %>
-                  <span class="assign-chip unassigned"><span class="dot"></span>No ASHA assigned</span>
-                <% } else if (m.assignment === 'mine') { %>
-                  <span class="assign-chip mine"><span class="dot"></span>Assigned to you</span>
-                <% } else { %>
-                  <span class="assign-chip other"><span class="dot"></span>Assigned to <%= m.assigned_asha_name %></span>
-                <% } %>
-
-                <%# Risk is only shown for mothers the ASHA can already see: hers, or unassigned (for triage) %>
-                <% if (m.assignment !== 'other') { %>
-                  <% if (m.latest_label) { %>
-                    <span class="risk-chip <%= m.latest_prediction === 1 ? 'danger' : 'safe' %>">
-                      <span class="dot"></span><%= m.latest_label %>
-                    </span>
-                  <% } else { %>
-                    <span class="risk-chip neutral"><span class="dot"></span>No assessment yet</span>
-                  <% } %>
-                <% } %>
-
-                <div class="mc-actions">
-                  <% if (m.assignment === 'mine') { %>
-                    <a href="/asha/mothers/<%= m.mother_id %>" class="mc-btn primary">View Logs</a>
-                    <a href="/asha/chat/<%= m.mother_id %>" class="mc-btn">Chat</a>
-                  <% } else if (m.assignment === 'unassigned' && areaScope === 'village') { %>
-                    <form action="/asha/village-mothers/<%= m.mother_id %>/assign" method="POST" style="flex:1; display:flex;">
-                      <input type="hidden" name="scope" value="<%= areaScope %>" />
-                      <input type="hidden" name="status" value="<%= filter %>" />
-                      <button type="submit" class="mc-btn primary" style="flex:1; cursor:pointer;">Assign to me</button>
-                    </form>
-                  <% } else { %>
-                    <span class="mc-btn disabled">
-                      <%= m.assignment === 'other' ? 'Managed by another ASHA' : 'Switch to village view to assign' %>
-                    </span>
-                  <% } %>
-                </div>
-              </div>
-            <% }) %>
-          </div>
-        <% } %>
-
+    <% if (mothers.length === 0) { %>
+      <div class="card empty-state">
+        <h2 class="h6 text-body">No mothers to show here</h2>
+        <p class="mb-0">
+          <% if (counts.all === 0) { %>
+            No registered mothers have <%= areaScope === 'pincode' ? 'this pincode' : 'this village' %> on their profile yet.
+          <% } else { %>
+            No mothers match this filter.
+          <% } %>
+          <% if (missingLocation > 0) { %>
+            <br /><%= missingLocation %> registered mother<%= missingLocation === 1 ? '' : 's' %> haven't added a location yet, so they can't appear in any list.
+          <% } %>
+        </p>
       </div>
-    </main>
+    <% } else { %>
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Mother</th>
+                <th scope="col">Week</th>
+                <th scope="col" class="d-none d-md-table-cell">Due</th>
+                <th scope="col">Assignment</th>
+                <th scope="col">Latest assessment</th>
+                <th scope="col"><span class="visually-hidden">Action</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% mothers.forEach((m) => { %>
+                <tr>
+                  <td>
+                    <div class="fw-medium"><%= m.name %></div>
+                    <%# Contact number is only shown for mothers who are mine or unassigned %>
+                    <div class="text-meta">
+                      <% if (m.assignment !== 'other') { %><%= m.mobile %><% } else { %><%= m.village %><% } %>
+                      <% if (areaScope === 'pincode' && m.assignment !== 'other') { %> &middot; <%= m.village %><% } %>
+                    </div>
+                  </td>
+                  <td><%= m.pregnancy_week || "—" %></td>
+                  <td class="d-none d-md-table-cell"><%= m.due_date ? new Date(m.due_date).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : "—" %></td>
+                  <td>
+                    <%- include("includes/statusBadge", {
+                      status: m.assignment === 'unassigned' ? 'No ASHA assigned' : m.assignment === 'mine' ? 'Assigned to you' : 'Assigned to ' + m.assigned_asha_name,
+                      badgeTone: assignmentTone[m.assignment]
+                    }) %>
+                  </td>
+                  <td>
+                    <%# Risk is only shown for mothers the ASHA can already see: hers, or unassigned (for triage) %>
+                    <% if (m.assignment !== 'other') { %>
+                      <% if (m.latest_label) { %>
+                        <%- include("includes/statusBadge", { status: m.latest_label, badgeTone: m.latest_prediction === 1 ? "danger" : "success" }) %>
+                      <% } else { %>
+                        <%- include("includes/statusBadge", { status: "No assessment yet", badgeTone: "secondary" }) %>
+                      <% } %>
+                    <% } %>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <% if (m.assignment === 'mine') { %>
+                      <a href="/asha/mothers/<%= m.mother_id %>" class="btn btn-primary btn-sm">View Logs</a>
+                      <a href="/asha/chat/<%= m.mother_id %>" class="btn btn-outline-secondary btn-sm">Chat</a>
+                    <% } else if (m.assignment === 'unassigned' && areaScope === 'village') { %>
+                      <form action="/asha/village-mothers/<%= m.mother_id %>/assign" method="POST" class="d-inline">
+                        <input type="hidden" name="scope" value="<%= areaScope %>" />
+                        <input type="hidden" name="status" value="<%= filter %>" />
+                        <button type="submit" class="btn btn-primary btn-sm">Assign to me</button>
+                      </form>
+                    <% } else { %>
+                      <span class="small text-body-secondary">
+                        <%= m.assignment === 'other' ? 'Managed by another ASHA' : 'Switch to village view to assign' %>
+                      </span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </main>
 
-    <script src="/dash.js"></script>
-  </body>
+  <%- include("includes/appScripts") %>
+</body>
 </html>

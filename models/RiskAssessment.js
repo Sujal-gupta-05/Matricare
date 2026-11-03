@@ -1,4 +1,5 @@
 const db = require("../config/db");
+const logger = require("../utils/logger");
 
 async function latestForUser(userId) {
   const [rows] = await db.execute(
@@ -70,7 +71,7 @@ async function recordAssessment(userId, formBody, prediction) {
     await conn.commit();
   } catch (err) {
     await conn.rollback();
-    console.error("Failed to save assessment:", err.message);
+    logger.error({ err }, "Failed to save risk assessment");
   } finally {
     conn.release();
   }

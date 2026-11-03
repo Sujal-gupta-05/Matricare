@@ -1,268 +1,124 @@
+<%
+  // Input ids are the field names sent to POST /predict — do not rename.
+  const sections = [
+    { title: "Patient Demographics", fields: [
+      { id: "Age", name: "Age", unit: "(years)", min: 10, max: 65, placeholder: "e.g. 28", tip: "Your current age in years." },
+      { id: "G", name: "G", unit: "Gravida", min: 0, max: 20, placeholder: "e.g. 2", tip: "Total number of times you have been pregnant, including this pregnancy." },
+      { id: "P", name: "P", unit: "Para", min: 0, max: 20, placeholder: "e.g. 1", tip: "Number of times you have given birth after 20 weeks of pregnancy." },
+      { id: "L", name: "L", unit: "Living", min: 0, max: 20, placeholder: "e.g. 1", tip: "Number of your children who are currently alive." },
+      { id: "A", name: "A", unit: "Abortion", min: 0, max: 20, placeholder: "e.g. 0", tip: "Number of pregnancies that ended in a miscarriage or abortion." },
+      { id: "D", name: "D", unit: "Death", min: 0, max: 20, placeholder: "e.g. 0", tip: "Number of children who passed away after birth." },
+    ] },
+    { title: "Vital Signs", fields: [
+      { id: "SystolicBP", name: "Systolic BP", unit: "(mmHg)", min: 50, max: 260, placeholder: "e.g. 120", tip: "The top number in a blood pressure reading — the pressure in your arteries when your heart beats." },
+      { id: "DiastolicBP", name: "Diastolic BP", unit: "(mmHg)", min: 30, max: 160, placeholder: "e.g. 80", tip: "The bottom number in a blood pressure reading — the pressure in your arteries when your heart rests between beats." },
+      { id: "BodyTemp", name: "Body Temp", unit: "(°F)", min: 90, max: 110, step: "0.1", placeholder: "e.g. 98.6", tip: "Your body temperature, usually measured in Fahrenheit. Normal is around 98.6°F." },
+      { id: "HeartRate", name: "Heart Rate", unit: "(bpm)", min: 30, max: 220, placeholder: "e.g. 75", tip: "How many times your heart beats in one minute." },
+      { id: "RR", name: "RR", unit: "(breaths/min)", min: 5, max: 60, placeholder: "e.g. 16", tip: "Respiratory rate — how many breaths you take in one minute." },
+    ] },
+    { title: "Lab Values", fields: [
+      { id: "RBS", name: "RBS", unit: "(mg/dL)", min: 20, max: 600, placeholder: "e.g. 100", hint: "Random Blood Sugar", tip: "Random Blood Sugar — the amount of sugar (glucose) in your blood at any time of day, not necessarily fasting." },
+      { id: "HB", name: "HB", unit: "(g/dL)", min: 2, max: 20, step: "0.1", placeholder: "e.g. 12", hint: "Hemoglobin", tip: "Hemoglobin — the protein in your blood that carries oxygen. Low levels can mean anemia." },
+      { id: "HBA1C", name: "HBA1C", unit: "(%)", min: 3, max: 15, step: "0.1", placeholder: "e.g. 5.5", hint: "Glycated Hemoglobin", tip: "Your average blood sugar level over the past 2–3 months. Used to check for diabetes risk." },
+    ] },
+  ];
+%>
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MatriCare — Health Risk Tracker</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="dash.css" />
-    <link rel="stylesheet" href="riskTracker.css" />
-  </head>
-  <body>
-    <div id="sidebarOverlay" class="sidebar-overlay"></div>
-    <%- include("includes/topbar.ejs") %> <%- include("includes/sidebar.ejs") %>
+<head>
+  <%- include("includes/head", { title: "MatriCare — Health Risk Tracker", styles: ["/app.css", "/riskTracker.css"] }) %>
+</head>
+<body class="app">
+  <%- include("includes/appNav", { active: "risk" }) %>
 
-    <main class="main-content">
-      <div class="tracker-page">
+  <main class="app-main">
+    <%- include("includes/pageHeader", { title: "Track Your Health", sub: "Enter your clinical values below. Our model will assess your maternal risk level instantly." }) %>
 
-        <!-- Back link -->
-        <a href="<%= isGuest ? '/' : '/home' %>" class="back-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-          <%= isGuest ? 'Back to Home' : 'Back to Dashboard' %>
-        </a>
+    <% if (isGuest) { %>
+      <div class="alert alert-info" role="note">
+        You're using MatriCare as a <strong>guest</strong>. Your result appears only on this screen and is <strong>not saved</strong> anywhere.
+        <a href="/signup?role=mother">Sign up</a> or <a href="/login">log in</a> to keep a history of your assessments.
+      </div>
+    <% } %>
 
-        <%- include("includes/pageHero.ejs", {
-          pageBadge: "Health Tracker",
-          pageTitle: 'Track Your <em>Health</em>',
-          pageSub: "Enter your clinical values below. Our model will assess your maternal risk level instantly."
-        }) %>
+    <div class="row g-4">
+      <div class="col-xl-8">
+        <form class="card" id="trackerForm" novalidate>
+          <div class="card-body p-4">
+            <p class="small text-body-secondary mb-4">All 14 values are required. Hover, tap or focus a label for a plain-language explanation.</p>
 
-        <% if (isGuest) { %>
-        <div class="guest-banner">
-          <span class="guest-banner-icon">👋</span>
-          <div>
-            You're using MatriCare as a <strong>guest</strong>. Your result appears only on
-            this screen and is <strong>not saved</strong> anywhere.
-            <a href="/signup?role=mother">Sign up</a> or <a href="/login">log in</a>
-            to keep a history of your assessments.
-          </div>
-        </div>
-        <% } %>
-
-        <div class="tracker-card">
-
-          <!-- SECTION 1 — Demographics -->
-          <div class="form-section">
-            <div class="form-section-label">Patient Demographics</div>
-            <div class="fields-grid">
-
-              <div class="field">
-                <label data-tooltip="Your current age in years."><span class="param-name">Age</span> <span>(years)</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="Age" placeholder="e.g. 28" min="10" max="65" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
+            <% sections.forEach((section) => { %>
+              <fieldset class="mb-4">
+                <legend class="tracker-legend"><%= section.title %></legend>
+                <div class="row g-3 tracker-fields">
+                  <% section.fields.forEach((f) => { %>
+                    <div class="col-6 col-md-4">
+                      <label for="<%= f.id %>" class="form-label" tabindex="0" data-bs-toggle="tooltip" data-bs-title="<%= f.tip %>">
+                        <strong><%= f.name %></strong> <span class="fw-normal text-body-secondary"><%= f.unit %></span>
+                      </label>
+                      <input type="number" class="form-control" id="<%= f.id %>" min="<%= f.min %>" max="<%= f.max %>"<% if (f.step) { %> step="<%= f.step %>"<% } %> placeholder="<%= f.placeholder %>" autocomplete="off" />
+                      <div class="invalid-feedback">Required</div>
+                      <% if (f.hint) { %><div class="form-text"><%= f.hint %></div><% } %>
+                    </div>
+                  <% }) %>
                 </div>
-                <span class="field-msg">Required</span>
-              </div>
+              </fieldset>
+            <% }) %>
 
-              <div class="field">
-                <label data-tooltip="Total number of times you have been pregnant, including this pregnancy."><span class="param-name">G</span> <span>Gravida</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="G" placeholder="e.g. 2" min="0" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-              </div>
-
-              <div class="field">
-                <label data-tooltip="Number of times you have given birth after 20 weeks of pregnancy."><span class="param-name">P</span> <span>Para</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="P" placeholder="e.g. 1" min="0" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-              </div>
-
-              <div class="field">
-                <label data-tooltip="Number of your children who are currently alive."><span class="param-name">L</span> <span>Living</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="L" placeholder="e.g. 1" min="0" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-              </div>
-
-              <div class="field">
-                <label data-tooltip="Number of pregnancies that ended in a miscarriage or abortion."><span class="param-name">A</span> <span>Abortion</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="A" placeholder="e.g. 0" min="0" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-              </div>
-
-              <div class="field">
-                <label data-tooltip="Number of children who passed away after birth."><span class="param-name">D</span> <span>Death</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="D" placeholder="e.g. 0" min="0" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- SECTION 2 — Vital Signs -->
-          <div class="form-section">
-            <div class="form-section-label">Vital Signs</div>
-            <div class="fields-grid">
-
-              <div class="field">
-                <label data-tooltip="The top number in a blood pressure reading — the pressure in your arteries when your heart beats."><span class="param-name">Systolic BP</span> <span>(mmHg)</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="SystolicBP" placeholder="e.g. 120" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-              </div>
-
-              <div class="field">
-                <label data-tooltip="The bottom number in a blood pressure reading — the pressure in your arteries when your heart rests between beats."><span class="param-name">Diastolic BP</span> <span>(mmHg)</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="DiastolicBP" placeholder="e.g. 80" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-              </div>
-
-              <div class="field">
-                <label data-tooltip="Your body temperature, usually measured in Fahrenheit. Normal is around 98.6°F."><span class="param-name">Body Temp</span> <span>(°F)</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="BodyTemp" placeholder="e.g. 98.6" step="0.1" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-              </div>
-
-              <div class="field">
-                <label data-tooltip="How many times your heart beats in one minute."><span class="param-name">Heart Rate</span> <span>(bpm)</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="HeartRate" placeholder="e.g. 75" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-              </div>
-
-              <div class="field">
-                <label data-tooltip="Respiratory rate — how many breaths you take in one minute."><span class="param-name">RR</span> <span>(breaths/min)</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="RR" placeholder="e.g. 16" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- SECTION 3 — Lab Values -->
-          <div class="form-section">
-            <div class="form-section-label">Lab Values</div>
-            <div class="fields-grid">
-
-              <div class="field">
-                <label data-tooltip="Random Blood Sugar — the amount of sugar (glucose) in your blood at any time of day, not necessarily fasting."><span class="param-name">RBS</span> <span>(mg/dL)</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="RBS" placeholder="e.g. 100" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-                <span class="hint">Random Blood Sugar</span>
-              </div>
-
-              <div class="field">
-                <label data-tooltip="Hemoglobin — the protein in your blood that carries oxygen. Low levels can mean anemia."><span class="param-name">HB</span> <span>(g/dL)</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="HB" placeholder="e.g. 12" step="0.1" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-                <span class="hint">Hemoglobin</span>
-              </div>
-
-              <div class="field">
-                <label data-tooltip="Your average blood sugar level over the past 2–3 months. Used to check for diabetes risk."><span class="param-name">HBA1C</span> <span>(%)</span></label>
-                <div class="input-wrap">
-                  <input type="number" id="HBA1C" placeholder="e.g. 5.5" step="0.1" autocomplete="off" />
-                  <span class="field-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-                  <span class="field-error-icon"><svg viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8"/><line x1="8" y1="2" x2="2" y2="8"/></svg></span>
-                </div>
-                <span class="field-msg">Required</span>
-                <span class="hint">Glycated Hemoglobin</span>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- Submit -->
-          <div class="form-footer">
-            <button class="submit-btn" id="submitBtn" onclick="runPrediction()">
-              <span class="btn-spinner"></span>
-              Run Risk Assessment
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <span class="spinner-border spinner-border-sm me-1" id="submitSpinner" aria-hidden="true" hidden></span>
+              <span id="submitLabel">Run Risk Assessment</span>
             </button>
           </div>
-        </div>
-
-        <!-- Result card — IDs/classes preserved exactly -->
-        <div id="resultCard">
-          <div class="result-row">
-            <div class="result-icon-circle" id="resultIcon"></div>
-            <div>
-              <div class="result-title" id="resultTitle"></div>
-              <div class="result-sub" id="resultSub">Based on the values you entered</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="disclaimer">
-          ⚕️ <strong>Medical Disclaimer:</strong> This tool is for research and
-          educational purposes only. Predictions are generated by a machine
-          learning model and should not replace professional clinical judgment
-          or diagnosis. Always consult your doctor.
-        </div>
-
-        <% if (isGuest) { %>
-        <!-- Guest: nothing was saved, so offer an account instead of History -->
-        <div id="guestSavePrompt" style="display:none;">
-          <p>Want to keep this result and track changes over time?</p>
-          <div class="guest-save-actions">
-            <a href="/signup?role=mother" class="primary">Create free account</a>
-            <a href="/login">Log in</a>
-          </div>
-        </div>
-        <% } else { %>
-        <div id="historyPrompt" style="display:none;">
-          <a href="/history">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="15" height="15"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 0 .5-4"/><polyline points="3 3 3 7 7 7"/></svg>
-            View in History
-          </a>
-        </div>
-        <% } %>
-
-        <%- include("includes/pageFooter.ejs") %>
+        </form>
       </div>
-    </main>
 
-    <script src="riskTracker.js"></script>
-    <script src="dash.js"></script>
-  </body>
+      <aside class="col-xl-4" aria-label="Result and information">
+        <div class="tracker-aside">
+          <section class="result-panel result-clear" id="resultCard" role="status" hidden>
+            <p class="result-eyebrow">Assessment result</p>
+            <div class="d-flex align-items-start gap-2">
+              <span class="result-icon" aria-hidden="true">
+                <span class="result-icon-risk"><%- include("includes/icon", { name: "warning", size: 22 }) %></span>
+                <span class="result-icon-clear"><%- include("includes/icon", { name: "check", size: 22 }) %></span>
+                <span class="result-icon-error"><%- include("includes/icon", { name: "info", size: 22 }) %></span>
+              </span>
+              <div>
+                <h2 class="result-title" id="resultTitle"></h2>
+                <p class="mb-0" id="resultSub"></p>
+              </div>
+            </div>
+            <p class="result-meta" id="resultMeta" hidden></p>
+            <p class="result-note">This is a model estimate, not a diagnosis.</p>
+
+            <% if (isGuest) { %>
+              <div class="result-actions" id="guestSavePrompt" hidden>
+                <p class="small mb-2">Want to keep this result and track changes over time?</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <a href="/signup?role=mother" class="btn btn-primary btn-sm">Create free account</a>
+                  <a href="/login" class="btn btn-outline-secondary btn-sm">Log in</a>
+                </div>
+              </div>
+            <% } else { %>
+              <div class="result-actions" id="historyPrompt" hidden>
+                <a href="/history" class="btn btn-outline-secondary btn-sm">View in History</a>
+              </div>
+            <% } %>
+          </section>
+
+          <section class="about-panel" aria-labelledby="aboutHeading">
+            <h2 class="h6" id="aboutHeading">About this assessment</h2>
+            <p class="small text-body-secondary">A machine-learning model estimates maternal risk from vital signs, lab values and obstetric history.<% if (!isGuest) { %> Your results are saved to your assessment history.<% } %></p>
+            <p class="small text-body-secondary mb-0">
+              <strong class="text-body">Medical Disclaimer:</strong> This tool is for research and educational purposes only. Predictions are generated by a machine learning model and should not replace professional clinical judgment or diagnosis. Always consult your doctor.
+            </p>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <%- include("includes/appScripts") %>
+  <script type="module" src="/riskTracker.js"></script>
+</body>
 </html>

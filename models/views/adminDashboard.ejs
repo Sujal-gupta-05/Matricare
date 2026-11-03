@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include("includes/head", { title: "Admin Dashboard · MatriCare" }) %>
+</head>
+<body>
+  <%- include("includes/adminTopbar") %>
+
+  <main class="container-xl py-4">
+    <h1 class="page-title mb-1">ASHA Registrations</h1>
+    <p class="text-body-secondary mb-4">Review new sign-ups before they can access their dashboard or be assigned mothers.</p>
+
+    <% if (success) { %>
+      <div class="alert alert-success" role="alert"><%= success %></div>
+    <% } %>
+
+    <div class="card mb-4">
+      <div class="row g-0 text-center">
+        <div class="col-4 py-3 border-end">
+          <div class="h3 mb-0 text-warning"><%= counts.pending %></div>
+          <div class="small text-body-secondary">Awaiting review</div>
+        </div>
+        <div class="col-4 py-3 border-end">
+          <div class="h3 mb-0 text-success"><%= counts.approved %></div>
+          <div class="small text-body-secondary">Approved ASHAs</div>
+        </div>
+        <div class="col-4 py-3">
+          <div class="h3 mb-0 text-danger"><%= counts.rejected %></div>
+          <div class="small text-body-secondary">Rejected</div>
+        </div>
+      </div>
+    </div>
+
+    <ul class="nav nav-tabs flex-nowrap overflow-x-auto overflow-y-hidden text-nowrap" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#panel-pending" aria-controls="panel-pending" aria-selected="true">
+          Pending <span class="ms-1 text-body-secondary"><%= pending.length %></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#panel-approved" aria-controls="panel-approved" aria-selected="false">
+          Approved <span class="ms-1 text-body-secondary"><%= approved.length %></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#panel-rejected" aria-controls="panel-rejected" aria-selected="false">
+          Rejected <span class="ms-1 text-body-secondary"><%= rejected.length %></span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content pt-3">
+      <div class="tab-pane show active" id="panel-pending" role="tabpanel">
+        <% if (pending.length === 0) { %>
+          <p class="text-body-secondary py-4 mb-0">No pending registrations right now.</p>
+        <% } else { %>
+          <%- include("includes/adminAshaTable", { rows: pending, actionLabel: "Review", showCode: true }) %>
+        <% } %>
+      </div>
+
+      <div class="tab-pane" id="panel-approved" role="tabpanel">
+        <% if (approved.length === 0) { %>
+          <p class="text-body-secondary py-4 mb-0">No approved ASHAs yet.</p>
+        <% } else { %>
+          <%- include("includes/adminAshaTable", { rows: approved, actionLabel: "View", showCode: true, statusLabel: "Approved", statusClass: "text-success" }) %>
+        <% } %>
+      </div>
+
+      <div class="tab-pane" id="panel-rejected" role="tabpanel">
+        <% if (rejected.length === 0) { %>
+          <p class="text-body-secondary py-4 mb-0">No rejected registrations.</p>
+        <% } else { %>
+          <%- include("includes/adminAshaTable", { rows: rejected, actionLabel: "View", showCode: false, statusLabel: "Rejected", statusClass: "text-danger" }) %>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <%- include("includes/bootstrapJs") %>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<%#
+  One labelled input. Pass f = { name, label, type?, id?, value?, placeholder?, pattern?, inputmode?,
+  maxlength?, min?, max?, step?, title?, hint?, statusId?, suggestionsId?, col? }.
+  statusId adds a live status line, suggestionsId adds the village autocomplete list.
+%>
+<%
+  const fieldId = f.id || f.name;
+  const attr = (name, value) => (value !== undefined && value !== null && value !== "" ? ` ${name}="${String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")}"` : "");
+%>
+<div class="<%= f.col || 'col-md-6' %>">
+  <label for="<%= fieldId %>" class="form-label"><%= f.label %></label>
+  <% if (f.suggestionsId) { %><div class="autocomplete-wrap"><% } %>
+  <input type="<%= f.type || 'text' %>" class="form-control" name="<%= f.name %>" id="<%= fieldId %>"<%- attr("inputmode", f.inputmode) %><%- attr("maxlength", f.maxlength) %><%- attr("min", f.min) %><%- attr("max", f.max) %><%- attr("step", f.step) %><%- attr("pattern", f.pattern) %><%- attr("title", f.title) %><%- attr("placeholder", f.placeholder) %><%- f.suggestionsId ? ' autocomplete="off"' : '' %> value="<%= f.value === undefined || f.value === null ? '' : f.value %>" required />
+  <% if (f.suggestionsId) { %><ul id="<%= f.suggestionsId %>" class="autocomplete-list"></ul></div><% } %>
+  <% if (f.statusId) { %><div id="<%= f.statusId %>" class="form-text" role="status"></div><% } %>
+  <% if (f.hint) { %><div class="form-text"><%= f.hint %></div><% } %>
+</div>

@@ -1,0 +1,189 @@
+<%#
+  Assessment history shared by the mother's History page and the ASHA's mother page:
+  summary strip, Charts / Table tabs, charts (drawn by public/history.js) and three tables.
+  Pass: assessments (oldest to newest), emptyText, showRunLink (true on the mother's own page).
+%>
+<%
+  const dateFmt = { day: "numeric", month: "short", year: "numeric" };
+  const fmtDate = (d) => new Date(d).toLocaleDateString("en-IN", dateFmt);
+  const fmtTime = (d) => new Date(d).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+  // Colour an out-of-range value: amber = outside normal, red = needs attention.
+  // For invertLow (haemoglobin) a LOW value is the dangerous one.
+  const levelOf = (v, min, max, danger, invertLow) => {
+    if (invertLow) return v < min ? "danger" : v > max ? "mod" : "safe";
+    if (danger !== null && v >= danger) return "danger";
+    return v > max || v < min ? "mod" : "safe";
+  };
+  const LEVEL = {
+    safe: { cls: "", hint: "" },
+    mod: { cls: "text-warning fw-semibold", hint: "outside normal range" },
+    danger: { cls: "text-danger fw-semibold", hint: "needs attention" },
+  };
+  const cell = (val, level, text) => {
+    if (val === null || val === undefined) return "—";
+    const { cls, hint } = LEVEL[level];
+    return `<span class="${cls}">${text}${hint ? ` <span class="visually-hidden">(${hint})</span>` : ""}</span>`;
+  };
+  const value = (val, min, max, danger, unit, invertLow) =>
+    cell(val, levelOf(parseFloat(val), min, max, danger, invertLow), `${parseFloat(val)} ${unit}`);
+  const hba1c = (val) => {
+    const v = parseFloat(val);
+    return cell(val, v < 5.7 ? "safe" : v < 6.5 ? "mod" : "danger", `${v}%`);
+  };
+
+  const charts = [
+    { id: "chartBP", title: "Blood Pressure", sub: "Systolic (mmHg) & Diastolic (mmHg) — Normal: 90–120 / 60–80" },
+    { id: "chartRBS", title: "Blood Sugar (RBS)", sub: "mg/dL — Normal: 70–140" },
+    { id: "chartHR", title: "Heart Rate", sub: "bpm — Normal: 60–100" },
+    { id: "chartHB", title: "Hemoglobin (HB)", sub: "g/dL — Normal: 11–16" },
+    { id: "chartHBA1C", title: "HbA1c", sub: "% — Normal: <5.7" },
+    { id: "chartTemp", title: "Body Temperature", sub: "°F — Normal: 97–99" },
+    { id: "chartRR", title: "Respiratory Rate (RR)", sub: "breaths/min — Normal: 12–20" },
+  ];
+  const vitals = [
+    ["Systolic BP", "Normal 90–120 mmHg", "systolic_bp", 90, 120, 140, "mmHg"],
+    ["Diastolic BP", "Normal 60–80 mmHg", "diastolic_bp", 60, 80, 90, "mmHg"],
+    ["Body Temp", "Normal 97–99 °F", "body_temp", 97, 99, 100.5, "°F"],
+    ["Heart Rate", "Normal 60–100 bpm", "heart_rate", 60, 100, 120, "bpm"],
+    ["RR", "Normal 12–20 /min", "rr", 12, 20, 25, "/min"],
+  ];
+  const obstetric = [["Age", "age"], ["Gravida (G)", "gravida"], ["Para (P)", "para"], ["Living (L)", "living"], ["Abortion (A)", "abortion"], ["Death (D)", "death"]];
+  const newestFirst = assessments ? assessments.slice().reverse() : [];
+%>
+
+<% if (!assessments || assessments.length === 0) { %>
+  <div class="card empty-state">
+    <h2 class="h6 text-body">No assessments yet</h2>
+    <p class="mb-0"><%= emptyText %></p>
+    <% if (showRunLink) { %><div class="mt-3"><a href="/riskTracker" class="btn btn-primary btn-sm">Run First Assessment</a></div><% } %>
+  </div>
+<% } else { %>
+  <%
+    const total = assessments.length;
+    const highRisk = assessments.filter((a) => a.prediction === 1).length;
+    const latest = assessments[assessments.length - 1];
+    const latestBadge = include("statusBadge", { status: latest.risk_label, badgeTone: latest.prediction === 1 ? "danger" : "success" });
+  %>
+  <div id="assessmentHistory" data-assessments="<%= JSON.stringify(assessments) %>">
+    <%- include("statStrip", { stats: [
+      { label: "Total Assessments", value: total, note: "Last 30 records" },
+      { label: "High-Risk Results", value: highRisk, tone: highRisk > 0 ? "danger" : "success", note: (total - highRisk) + " clear" },
+      { label: "Latest Result", valueHtml: latestBadge, note: fmtDate(latest.assessed_at) },
+    ] }) %>
+
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="btnChart" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#chartView" aria-controls="chartView" aria-selected="true">Charts</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="btnTable" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#tableView" aria-controls="tableView" aria-selected="false">Table</button>
+      </li>
+    </ul>
+
+    <div class="tab-content pt-3">
+      <div class="tab-pane show active" id="chartView" role="tabpanel">
+        <p class="small text-body-secondary d-flex flex-wrap gap-3 mb-3">
+          <span><span class="legend-dot is-safe"></span> Safe / Normal</span>
+          <span><span class="legend-dot is-mod"></span> Moderate risk</span>
+          <span><span class="legend-dot is-danger"></span> High risk</span>
+        </p>
+        <div class="row row-cols-1 row-cols-lg-2 g-3">
+          <% charts.forEach((c) => { %>
+            <div class="col">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h3 class="h6 mb-0"><%= c.title %></h3>
+                  <p class="text-meta"><%= c.sub %></p>
+                  <div class="chart-wrap"><canvas id="<%= c.id %>"></canvas></div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tableView" role="tabpanel">
+        <h3 class="h6 mb-2">Results</h3>
+        <div class="card mb-4"><div class="table-responsive">
+          <table class="table history-table align-middle mb-0">
+            <thead><tr>
+              <th scope="col">Date</th>
+              <th scope="col">Result</th>
+              <th scope="col">High-risk probability<div class="text-meta fw-normal">Estimated by the model</div></th>
+            </tr></thead>
+            <tbody>
+              <% newestFirst.forEach((a) => { %>
+                <tr>
+                  <td class="text-nowrap"><%= fmtDate(a.assessed_at) %><div class="text-meta"><%= fmtTime(a.assessed_at) %></div></td>
+                  <td><%- include("statusBadge", { status: a.risk_label, badgeTone: a.prediction === 1 ? "danger" : "success" }) %></td>
+                  <td><%= Number.isFinite(parseFloat(a.prob_high_risk)) ? parseFloat(a.prob_high_risk).toFixed(1) + "%" : "—" %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div></div>
+
+        <h3 class="h6 mb-2">Vital Signs</h3>
+        <div class="card mb-4"><div class="table-responsive">
+          <table class="table history-table align-middle mb-0">
+            <thead><tr>
+              <th scope="col">Date</th>
+              <% vitals.forEach((v) => { %><th scope="col"><%= v[0] %><div class="text-meta fw-normal"><%= v[1] %></div></th><% }) %>
+            </tr></thead>
+            <tbody>
+              <% newestFirst.forEach((a) => { %>
+                <tr>
+                  <td class="text-nowrap"><%= fmtDate(a.assessed_at) %><div class="text-meta"><%= fmtTime(a.assessed_at) %></div></td>
+                  <% vitals.forEach((v) => { %><td><%- value(a[v[2]], v[3], v[4], v[5], v[6]) %></td><% }) %>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div></div>
+
+        <h3 class="h6 mb-2">Lab Values</h3>
+        <div class="card mb-4"><div class="table-responsive">
+          <table class="table history-table align-middle mb-0">
+            <thead><tr>
+              <th scope="col">Date</th>
+              <th scope="col">Blood Sugar (RBS)<div class="text-meta fw-normal">Normal 70–140 mg/dL</div></th>
+              <th scope="col">Hemoglobin (HB)<div class="text-meta fw-normal">Normal 11–16 g/dL</div></th>
+              <th scope="col">HbA1c<div class="text-meta fw-normal">Normal &lt;5.7 %</div></th>
+            </tr></thead>
+            <tbody>
+              <% newestFirst.forEach((a) => { %>
+                <tr>
+                  <td class="text-nowrap"><%= fmtDate(a.assessed_at) %></td>
+                  <td><%- value(a.rbs, 70, 140, 200, "mg/dL") %></td>
+                  <td><%- value(a.hb, 11, 16, null, "g/dL", true) %></td>
+                  <td><%- hba1c(a.hba1c) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div></div>
+
+        <h3 class="h6 mb-2">Obstetric History <span class="fw-normal text-body-secondary">(at time of assessment)</span></h3>
+        <div class="card"><div class="table-responsive">
+          <table class="table history-table align-middle mb-0">
+            <thead><tr>
+              <th scope="col">Date</th>
+              <% obstetric.forEach((o) => { %><th scope="col"><%= o[0] %></th><% }) %>
+            </tr></thead>
+            <tbody>
+              <% newestFirst.forEach((a) => { %>
+                <tr>
+                  <td class="text-nowrap"><%= fmtDate(a.assessed_at) %></td>
+                  <% obstetric.forEach((o) => { %>
+                    <td class="<%= o[1] === 'abortion' && a.abortion > 0 ? 'text-warning fw-semibold' : o[1] === 'death' && a.death > 0 ? 'text-danger fw-semibold' : '' %>"><%= a[o[1]] %></td>
+                  <% }) %>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+    </div>
+  </div>
+<% } %>

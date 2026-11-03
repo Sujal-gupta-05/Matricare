@@ -32,9 +32,7 @@ the form.
 - `models/AshaProfile.js` — `upsert()` now also saves `pincode` / `state`
 - `views/ashaSetupProfile.ejs` — added Pincode + State fields, wired up the script
 - `views/adminAshaDetail.ejs` — admin can now see Pincode/State too
-- `public/setupProfile.css` — added `.field select` styling (kept for
-  future use even though this version doesn't use a `<select>`, so any
-  dropdown you add later already matches the rest of the form)
+- `public/profile.css` — styles for the village suggestion list
 
 ## Install steps
 

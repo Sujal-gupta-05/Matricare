@@ -1,0 +1,135 @@
+<%#
+  Sidebar + topbar for every signed-in (and guest) product page.
+  Pass: active (key of the current nav item, see the lists below).
+  Reads from the page's own data: user, profile, ashaProfile, greeting,
+  alertCount, totalMothers, upcomingAppointments.
+%>
+<%
+  const isGuest = typeof user === "undefined" || !user;
+  const isAsha = !isGuest && user.role === "asha";
+
+  const navGuest = [
+    { title: "Explore", items: [
+      { key: "landing", href: "/", icon: "home", label: "Home" },
+      { key: "risk", href: "/riskTracker", icon: "activity", label: "Risk Assessment" },
+      { key: "yoga", href: "/yogaAndExercises", icon: "person", label: "Yoga & Exercises" },
+      { key: "nutrition", href: "/nutrition", icon: "utensils", label: "Nutrition Guide" },
+    ] },
+  ];
+  const navMother = [
+    { title: "Overview", items: [
+      { key: "dashboard", href: "/home", icon: "home", label: "Dashboard" },
+      { key: "risk", href: "/riskTracker", icon: "activity", label: "Health Tracker" },
+      { key: "history", href: "/history", icon: "clock", label: "History" },
+      { key: "alerts", href: "/alerts", icon: "bell", label: "Alerts", count: typeof alertCount !== "undefined" ? alertCount : 0, tone: "warning" },
+    ] },
+    { title: "Wellness", items: [
+      { key: "yoga", href: "/yogaAndExercises", icon: "person", label: "Yoga & Exercises" },
+      { key: "nutrition", href: "/nutrition", icon: "utensils", label: "Nutrition Guide" },
+    ] },
+    { title: "Support", items: [
+      { key: "chat", href: "/chat", icon: "message", label: "Chat with ASHA" },
+      { key: "appointments", href: "/appointments", icon: "calendar", label: "Appointments" },
+    ] },
+  ];
+  const navAsha = [
+    { title: "Overview", items: [
+      { key: "asha-home", href: "/asha/home", icon: "home", label: "Dashboard" },
+      { key: "asha-mothers", href: "/asha/mothers", icon: "users", label: "My Mothers", count: typeof totalMothers !== "undefined" ? totalMothers : 0, tone: "secondary" },
+      { key: "asha-village", href: "/asha/village-mothers", icon: "map-pin", label: "Village Mothers" },
+      { key: "asha-appointments", href: "/asha/appointments", icon: "calendar", label: "Appointments", count: typeof upcomingAppointments !== "undefined" ? upcomingAppointments : 0, tone: "secondary" },
+    ] },
+    { title: "Account", items: [
+      { key: "asha-profile", href: "/asha/setup-profile?edit=true", icon: "user", label: "My Profile" },
+    ] },
+  ];
+  const sections = isGuest ? navGuest : isAsha ? navAsha : navMother;
+  const profileHref = isAsha ? "/asha/setup-profile" : "/setup-profile";
+
+  let footLabel = "Nothing you enter is saved";
+  if (!isGuest && isAsha) {
+    footLabel = typeof ashaProfile !== "undefined" && ashaProfile && ashaProfile.health_center ? ashaProfile.health_center : "ASHA Worker";
+  } else if (!isGuest) {
+    footLabel = typeof profile !== "undefined" && profile ? "Week " + profile.pregnancy_week : "Profile Incomplete";
+  }
+%>
+<%# Topbar first so the sidebar toggle is the first tab stop; the sidebar is fixed, so its position is unaffected. %>
+<header class="app-topbar">
+  <%# Opens the drawer on mobile. On desktop it only shows while the sidebar is collapsed; while expanded, the collapse button inside the sidebar is the single control (public/shell.js). %>
+  <button type="button" class="btn btn-outline-secondary btn-sm app-toggle" id="sidebarToggle" aria-controls="appSidebar" aria-expanded="false" aria-label="Open menu" title="Open menu">
+    <%- include("icon", { name: "menu", size: 18 }) %>
+  </button>
+
+  <p class="app-topbar-title mb-0 text-truncate">
+    <%= isGuest ? "Welcome" : greeting %>, <strong><%= isGuest ? "Guest" : user.name %></strong>
+  </p>
+
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <% if (typeof profile !== "undefined" && profile && profile.pregnancy_week) { %>
+      <span class="small text-body-secondary d-none d-sm-inline">Week <%= profile.pregnancy_week %></span>
+    <% } %>
+    <% if (isGuest) { %>
+      <a href="/login" class="btn btn-outline-secondary btn-sm">Log in</a>
+      <a href="/signup?role=mother" class="btn btn-primary btn-sm">Sign up</a>
+    <% } else { %>
+      <a href="<%= profileHref %>" class="btn btn-outline-secondary btn-sm" title="Profile" aria-label="Profile">
+        <%- include("icon", { name: "user", size: 16 }) %>
+      </a>
+    <% } %>
+  </div>
+</header>
+
+<aside class="app-sidebar">
+  <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="appSidebar" aria-label="Main navigation">
+    <div class="offcanvas-header">
+      <%- include("brand", { brandMargin: 0 }) %>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Close menu"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <div class="app-sidebar-brand d-none d-lg-flex">
+        <%- include("brand", { brandMargin: 0 }) %>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="sidebarCollapseBtn" aria-controls="appSidebar" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <%- include("icon", { name: "panel-left", size: 16 }) %>
+        </button>
+      </div>
+
+      <nav class="app-nav" aria-label="Primary">
+        <% sections.forEach((section) => { %>
+          <p class="nav-section"><%= section.title %></p>
+          <ul class="nav flex-column">
+            <% section.items.forEach((item) => { %>
+              <li class="nav-item">
+                <a class="nav-link<%= item.key === active ? ' active' : '' %>" href="<%= item.href %>"<%- item.key === active ? ' aria-current="page"' : '' %>>
+                  <%- include("icon", { name: item.icon }) %>
+                  <span><%= item.label %></span>
+                  <% if (item.count > 0) { %>
+                    <span class="badge ms-auto bg-<%= item.tone %>-subtle text-<%= item.tone %>-emphasis"><%= item.count %></span>
+                  <% } %>
+                </a>
+              </li>
+            <% }) %>
+          </ul>
+        <% }) %>
+      </nav>
+
+      <% if (isGuest) { %>
+        <div class="app-guest-cta">
+          <p class="small text-body-secondary mb-2">Create an account to save your history and connect with your ASHA worker.</p>
+          <a href="/signup?role=mother" class="btn btn-primary btn-sm w-100 mb-2">Create free account</a>
+          <a href="/login" class="btn btn-outline-secondary btn-sm w-100">I already have one</a>
+        </div>
+      <% } %>
+
+      <div class="app-sidebar-foot">
+        <div class="small fw-semibold text-truncate"><%= isGuest ? "Guest" : user.name %></div>
+        <div class="text-meta text-truncate mb-2"><%= footLabel %></div>
+        <% if (!isGuest) { %>
+          <a href="/logout" class="app-nav-logout">
+            <%- include("icon", { name: "log-out", size: 16 }) %> Log out
+          </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</aside>

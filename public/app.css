@@ -1,0 +1,293 @@
+/* App shell (sidebar + topbar) and components shared by signed-in pages.
+   Colours, radius and type come from tokens.css; layout comes from Bootstrap. */
+:root {
+  --sidebar-w: 248px;
+  --topbar-h: 56px;
+}
+
+/* Sidebar: a drawer below 992px, a fixed column above it. */
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Bootstrap defines these on the drawer element itself, so they must be overridden here,
+   not on the wrapper. 85vw leaves a strip of backdrop to tap on small phones. */
+.app-sidebar .offcanvas-lg {
+  --bs-offcanvas-width: min(280px, 85vw);
+  --bs-offcanvas-bg: var(--mc-surface);
+}
+
+.app-sidebar .offcanvas-header {
+  display: flex;
+  border-bottom: 1px solid var(--mc-border);
+}
+
+.app-sidebar .offcanvas-header .btn-close {
+  margin-left: auto;
+}
+
+.app-sidebar .offcanvas-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: 0.75rem;
+  overflow-y: auto;
+}
+
+.app-nav .nav-section {
+  margin: 0;
+  padding: 0.875rem 0.75rem 0.25rem;
+  font-size: var(--mc-fs-meta);
+  font-weight: 600;
+  color: var(--mc-text-muted);
+}
+
+.app-nav .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--mc-radius-sm);
+  color: var(--mc-text);
+}
+
+.app-nav .nav-link:hover {
+  background: var(--mc-sand);
+}
+
+.app-nav .nav-link.active {
+  background: var(--mc-accent-soft);
+  color: var(--mc-accent);
+  font-weight: 600;
+}
+
+.app-guest-cta {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius);
+}
+
+.app-sidebar-brand {
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.app-sidebar-foot {
+  margin-top: auto;
+  padding: 0.75rem 0.75rem 0;
+  border-top: 1px solid var(--mc-border);
+}
+
+.app-nav-logout {
+  display: inline-flex;
+  text-decoration: none;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--mc-fs-secondary);
+  color: var(--mc-text-muted);
+}
+
+.app-nav-logout:hover {
+  color: var(--mc-danger);
+}
+
+@media (min-width: 992px) {
+  .app-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar-w);
+    background: var(--mc-surface);
+    border-right: 1px solid var(--mc-border);
+    z-index: 1030;
+  }
+
+  .app-sidebar .offcanvas-lg {
+    flex-grow: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-sidebar .offcanvas-header {
+    display: none;
+  }
+
+  body.app {
+    padding-left: var(--sidebar-w);
+    transition: padding-left var(--mc-motion) ease;
+  }
+
+  /* Collapsed (state saved by shell.js, applied early by shellInit.js). visibility keeps the
+     hidden links out of the keyboard tab order once the slide-out finishes. */
+  .app-sidebar {
+    transition: transform var(--mc-motion) ease;
+  }
+
+  html.sidebar-collapsed .app-sidebar {
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform var(--mc-motion) ease, visibility 0s linear var(--mc-motion);
+  }
+
+  html.sidebar-collapsed body.app {
+    padding-left: 0;
+  }
+
+  /* One control at a time: the sidebar has its own collapse button, so the topbar
+     button is only needed to bring a collapsed sidebar back. */
+  html:not(.sidebar-collapsed) .app-toggle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  html.sidebar-collapsed .app-sidebar,
+  body.app {
+    transition: none;
+  }
+}
+
+/* Topbar and page area */
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: var(--topbar-h);
+  padding: 0 1rem;
+  background: var(--mc-surface);
+  border-bottom: 1px solid var(--mc-border);
+}
+
+.app-topbar-title {
+  font-size: var(--mc-fs-body);
+}
+
+.app-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+@media (min-width: 768px) {
+  .app-main {
+    padding: 2rem 2rem 3rem;
+  }
+}
+
+/* Shared components */
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.empty-state {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--mc-text-muted);
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--mc-sand);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1px;
+  background: var(--mc-border);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius);
+  overflow: hidden;
+}
+
+.stat-strip > div {
+  padding: 1rem;
+  text-align: center;
+  background: var(--mc-surface);
+}
+
+.avatar-lg {
+  width: 56px;
+  height: 56px;
+  font-size: 1.25rem;
+}
+
+.stat-value-badge {
+  font-size: var(--mc-fs-body);
+  padding: 0.25rem 0 0.125rem;
+}
+
+/* Pregnancy progress ring (includes/trimesterRing.ejs). */
+.trimester-ring {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.trimester-ring-svg {
+  flex: 0 0 auto;
+  width: 11rem;
+  max-width: 100%;
+}
+
+.trimester-ring-info {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.ring-track { stroke: var(--mc-sand); }
+.ring-fill-1 { stroke: var(--mc-tri-1); }
+.ring-fill-2 { stroke: var(--mc-tri-2); }
+.ring-fill-3 { stroke: var(--mc-tri-3); }
+
+.ring-eyebrow,
+.ring-of {
+  font-size: 13px;
+  fill: var(--mc-text-muted);
+}
+
+.ring-week {
+  font-size: 44px;
+  font-weight: 600;
+  fill: var(--mc-heading);
+}
+
+.ring-legend {
+  margin: 0.875rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mc-fs-secondary);
+  color: var(--mc-text-muted);
+}
+
+.ring-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.ring-legend [aria-current="true"] {
+  font-weight: 600;
+  color: var(--mc-text);
+}
