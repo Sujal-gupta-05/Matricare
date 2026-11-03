@@ -10,11 +10,12 @@ const User = require("../models/User");
 const { getGreeting } = require("../utils/pregnancy");
 const ExpressError = require("../utils/ExpressError");
 
-module.exports.renderSetupProfile = async (req, res) => {
+// Shared by the normal page load and by a failed save. formValues = what the person had
+// typed, so a failed save shows the form filled in instead of blank.
+async function renderProfileForm(req, res, { error = null, formValues = null } = {}) {
   const ashaProfile = await AshaProfile.findByUserId(req.session.user.id);
   // Pre-fill Contact Number with the mobile she signed up with, so
-  // she isn't asked to type the same number twice — she can still
-  // change it if her contact number is different from her login number.
+  // she isn't asked to type the same number twice.
   const account = await User.findById(req.session.user.id);
 
   res.render("ashaSetupProfile", {
@@ -22,10 +23,14 @@ module.exports.renderSetupProfile = async (req, res) => {
     greeting: getGreeting(),
     ashaProfile,
     signupMobile: account ? account.mobile : "",
-    editing: req.query.edit === "true",
-    error: req.query.error || null, // validation / duplicate message from a failed save
+    editing: req.query.edit === "true" || Boolean(formValues), // keep the form open on errors
+    error,
+    formValues,
   });
-};
+}
+
+module.exports.renderSetupProfile = (req, res) =>
+  renderProfileForm(req, res, { error: req.query.error || null });
 
 module.exports.saveSetupProfile = async (req, res) => {
   try {
@@ -38,8 +43,11 @@ module.exports.saveSetupProfile = async (req, res) => {
   } catch (err) {
     // employee_code is UNIQUE — the only expected failure here.
     if (err.code === "ER_DUP_ENTRY") {
-      const msg = "That employee code is already registered to another account.";
-      return res.redirect(`/asha/setup-profile?edit=true&error=${encodeURIComponent(msg)}`);
+      res.status(409);
+      return renderProfileForm(req, res, {
+        error: "That employee code is already registered to another account.",
+        formValues: req.body, // keep everything she typed
+      });
     }
     throw err; // anything else -> central error handler
   }

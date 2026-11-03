@@ -69,7 +69,9 @@ function renderSuggestions(filterText) {
 }
 
 function watchVillageField() {
-  villageInput.addEventListener("focus", () => renderSuggestions(villageInput.value));
+  // On focus, show ALL villages for the pincode (even if one is already selected).
+  // Only filter while the person is actually typing.
+  villageInput.addEventListener("focus", () => renderSuggestions(""));
   villageInput.addEventListener("input", () => renderSuggestions(villageInput.value));
   villageInput.addEventListener("blur", () => setTimeout(closeSuggestions, HIDE_DELAY_MS));
   villageInput.addEventListener("keydown", (event) => {
@@ -82,8 +84,6 @@ function applyOffices(offices) {
   if (stateInput) stateInput.value = offices[0].State || "";
   if (districtInput) districtInput.value = offices[0].District || "";
   villages = offices.map((office) => office.Name);
-  // Don't overwrite a village that's already typed or saved.
-  if (villageInput && !villageInput.value) villageInput.value = villages[0];
   const plural = offices.length > 1 ? "s" : "";
   setStatus(`Found ${offices.length} location${plural} for this pincode — click the village field to pick one.`, false);
 }

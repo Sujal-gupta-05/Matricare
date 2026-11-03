@@ -71,6 +71,6 @@ module.exports.logout = (req, res, next) => {
     // Belt-and-braces: also drop the (now meaningless) session cookie
     // from the browser so nothing lingers client-side after logout.
     res.clearCookie("connect.sid");
-    res.redirect("/login");
+    res.redirect("/?loggedout=1");
   });
 };

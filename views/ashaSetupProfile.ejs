@@ -4,7 +4,10 @@
   const percent = Math.round((filled / fields.length) * 100);
   const isComplete = percent === 100;
   const showForm = editing || !isComplete;
-  const val = (key) => (ashaProfile ? (ashaProfile[key] ?? "") : "");
+  const val = (key) =>
+    locals.formValues && locals.formValues[key] !== undefined
+      ? locals.formValues[key]
+      : (ashaProfile ? (ashaProfile[key] ?? "") : "");
   const status = ashaProfile ? ashaProfile.status : null;
 
   const formFields = [
@@ -15,7 +18,7 @@
     { name: "village", label: "Village", value: val("village"), suggestionsId: "villageSuggestions" },
     { name: "health_center", label: "Health Center", placeholder: "PHC Sultanwind", value: val("health_center") },
     { name: "qualification", label: "Qualification", placeholder: "ANM / GNM / 10+2", value: val("qualification") },
-    { name: "phone", label: "Contact Number", type: "tel", pattern: "[6-9][0-9]{9}", placeholder: "9876543210", value: ashaProfile && ashaProfile.phone ? ashaProfile.phone : signupMobile },
+    { name: "phone", label: "Contact Number", type: "tel", pattern: "[6-9][0-9]{9}", placeholder: "9876543210", value: locals.formValues && locals.formValues.phone !== undefined ? locals.formValues.phone : (ashaProfile && ashaProfile.phone ? ashaProfile.phone : signupMobile) },
   ];
   const viewItems = ashaProfile ? [
     ["Name", user.name], ["Role", "ASHA Worker"], ["Employee Code", ashaProfile.employee_code], ["Pincode", ashaProfile.pincode],

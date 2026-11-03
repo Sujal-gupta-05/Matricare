@@ -214,5 +214,16 @@
   </footer>
 
   <%- include("includes/bootstrapJs") %>
+  <% if (typeof loggedOut !== "undefined" && loggedOut) { %>
+    <script>
+      // Just logged out: clean the URL and keep Back from walking through
+      // the old logged-in pages (each would only redirect to /login).
+      history.replaceState(null, "", "/");
+      history.pushState(null, "", "/");
+      window.addEventListener("popstate", function () {
+        history.pushState(null, "", "/");
+      });
+    </script>
+  <% } %>
 </body>
 </html>

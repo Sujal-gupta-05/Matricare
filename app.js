@@ -109,7 +109,12 @@ process.on("SIGTERM", () => {
 });
 
 // ── Routes ────────────────────────────────────────────────────────
-app.get("/", (req, res) => res.render("main", { user: req.session.user || null }));
+app.get("/", (req, res) =>
+  res.render("main", {
+    user: req.session.user || null,
+    loggedOut: req.query.loggedout === "1",
+  })
+);
 
 app.use("/", authRoutes);
 app.use("/", motherRoutes);
