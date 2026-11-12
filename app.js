@@ -109,6 +109,15 @@ process.on("SIGTERM", () => {
 });
 
 // ── Routes ────────────────────────────────────────────────────────
+// ── Health check (Render / UptimeRobot) ───────────────────────────
+
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "OK",
+    message: "MatriCare server is running",
+  });
+});
+
 app.get("/", (req, res) =>
   res.render("main", {
     user: req.session.user || null,
