@@ -83,30 +83,43 @@ app.use((req, res, next) => {
   next();
 });
 
-// ── Auto-start the Python ML model server alongside Express ────────
-const modelScript = path.join(__dirname, "ml-service", "model_server.py");
-const pythonBin = process.platform === "win32" ? "python" : "python3";
-// model_server.py reads PORT, which is the SAME variable Express uses. Give the
-// child its own value so the two servers never fight over one port.
-const modelProcess = spawn(pythonBin, [modelScript], {
-  stdio: "inherit",
-  env: { ...process.env, PORT: String(env.MODEL_PORT) },
-});
 
-modelProcess.on("error", (err) => {
-  logger.error({ err }, "Could not start model server — make sure Python3 and model_server.py are present");
-});
+// ── Auto-start Python ML server (local development only) ──────────
+let modelProcess = null;
 
-const shutdownModelServer = () => modelProcess.kill();
-process.on("exit", shutdownModelServer);
-process.on("SIGINT", () => {
-  shutdownModelServer();
-  process.exit();
-});
-process.on("SIGTERM", () => {
-  shutdownModelServer();
-  process.exit();
-});
+if (env.START_LOCAL_MODEL) {
+  const modelScript = path.join(__dirname, "ml-service", "model_server.py");
+  const pythonBin = process.platform === "win32" ? "python" : "python3";
+
+  modelProcess = spawn(pythonBin, [modelScript], {
+    stdio: "inherit",
+    env: { ...process.env, PORT: String(env.MODEL_PORT) },
+  });
+
+  modelProcess.on("error", (err) => {
+    logger.error(
+      { err },
+      "Could not start model server — make sure Python3 and model_server.py are present"
+    );
+  });
+
+  const shutdownModelServer = () => {
+    if (modelProcess && !modelProcess.killed) {
+      modelProcess.kill();
+    }
+  };
+
+  process.on("exit", shutdownModelServer);
+  process.on("SIGINT", () => {
+    shutdownModelServer();
+    process.exit();
+  });
+  process.on("SIGTERM", () => {
+    shutdownModelServer();
+    process.exit();
+  });
+}
+
 
 // ── Routes ────────────────────────────────────────────────────────
 // ── Health check (Render / UptimeRobot) ───────────────────────────

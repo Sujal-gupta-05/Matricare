@@ -19,8 +19,9 @@ const schema = Joi.object({
   DB_NAME: Joi.string().required(),
 
   SESSION_SECRET: Joi.string().min(32),
-  MODEL_SERVICE_URL: Joi.string().uri().default("http://127.0.0.1:5001"),
+    MODEL_SERVICE_URL: Joi.string().uri().default("http://127.0.0.1:5001"),
   MODEL_PORT: Joi.number().port().default(5001),
+  START_LOCAL_MODEL: Joi.boolean().default(true),
   LOG_LEVEL: Joi.string().valid("fatal", "error", "warn", "info", "debug", "trace"),
 }).unknown(true); // other variables on the machine are fine
 
