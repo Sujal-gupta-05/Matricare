@@ -67,8 +67,10 @@ function chartOptions([yMin, yMax]) {
         },
       },
     },
-    scales: { x: { ...axis, ticks: { ...axis.ticks, maxRotation: 30 } }, y: { ...axis, min: yMin, max: yMax } },
-  };
+scales: {
+  x: { ...axis, ticks: { ...axis.ticks, maxRotation: 30 } },
+  y: { ...axis, suggestedMin: yMin, suggestedMax: yMax, grace: "5%" },
+},  };
 }
 
 function lineDataset(label, data, color, pointBorder, pointFill) {
@@ -82,7 +84,7 @@ function lineDataset(label, data, color, pointBorder, pointFill) {
     pointBorderWidth: 2,
     pointBackgroundColor: pointFill,
     pointBorderColor: pointBorder,
-    tension: 0.35,
+cubicInterpolationMode: "monotone",
     fill: false,
     spanGaps: true,
   };

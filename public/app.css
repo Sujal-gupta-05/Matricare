@@ -291,3 +291,70 @@
   font-weight: 600;
   color: var(--mc-text);
 }
+
+
+/* =========================================
+   MatriCare — Exercise cards
+   All 18 images are 928x1152 (portrait), so one frame with that exact ratio
+   fits every card: no cropping, no letterboxing, identical card heights.
+   ========================================= */
+
+.yoga-exercise-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius);
+  background: var(--mc-surface);
+}
+
+.yoga-exercise-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 928 / 1152;
+  object-fit: contain; /* safety net: never crops the pose */
+  background: var(--mc-sand, #f3ece2); /* only visible while the image loads */
+}
+
+.yoga-exercise-card .card-body {
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+}
+
+.yoga-exercise-title {
+  margin-bottom: 0.4rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.yoga-exercise-card .card-body p {
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.yoga-exercise-card .btn {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+/* Hover lift only on devices that actually hover */
+@media (hover: hover) and (pointer: fine) {
+  .yoga-exercise-card {
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+
+  .yoga-exercise-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(40, 35, 30, 0.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yoga-exercise-card {
+    transition: none;
+  }
+
+  .yoga-exercise-card:hover {
+    transform: none;
+  }
+}
