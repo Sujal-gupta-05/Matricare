@@ -7,6 +7,13 @@ warnings.filterwarnings("ignore")
 app = Flask(__name__)
 CORS(app)
 
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({
+        'status': 'OK',
+        'message': 'MatriCare ML service is running'
+    }), 200
+
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "random_forest_model.pkl")
 model = joblib.load(MODEL_PATH)
 
